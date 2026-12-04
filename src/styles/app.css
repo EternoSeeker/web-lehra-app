@@ -181,7 +181,12 @@ button {
   gap: 6px;
 }
 
+.segmented button:disabled {
+  cursor: default;
+}
+
 .segmented button[aria-checked='true'],
+.segmented button[aria-pressed='true'],
 .sa-key[aria-checked='true'],
 .taal-tab[aria-checked='true'] {
   background: linear-gradient(180deg, rgba(242, 140, 40, 0.32), rgba(242, 140, 40, 0.16));

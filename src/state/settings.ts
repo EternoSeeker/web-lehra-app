@@ -1,5 +1,6 @@
 import { getTaal } from '../data/taals';
 import { getLehra, lehrasForTaal } from '../data/lehras';
+import { DEFAULT_REEDS, REEDS, type ReedStops } from '../audio/instruments/harmonium';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import type { Volumes } from '../audio/mixer';
 import { clampBpm } from '../music/tapTempo';
@@ -17,6 +18,8 @@ export interface Settings {
   tanpuraFirst: TanpuraFirst;
   /** Seconds for one round of four plucks. */
   tanpuraCycle: number;
+  /** Harmonium reed banks used for the lehra. */
+  reeds: ReedStops;
   volumes: Volumes;
 }
 
@@ -34,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tanpuraOn: false,
   tanpuraFirst: 'P',
   tanpuraCycle: 5,
+  reeds: DEFAULT_REEDS,
   volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, metronome: 0.6 },
 };
 
@@ -79,6 +83,11 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
   const v = (raw.volumes ?? {}) as Partial<Volumes>;
   const vol = (k: keyof Volumes) => (typeof v[k] === 'number' ? clamp01(v[k]) : d.volumes[k]);
   const first = raw.tanpuraFirst;
+  const r = (raw.reeds ?? {}) as Partial<ReedStops>;
+  const reeds = Object.fromEntries(
+    REEDS.map((k) => [k, typeof r[k] === 'boolean' ? r[k] : d.reeds[k]]),
+  ) as ReedStops;
+  if (!REEDS.some((k) => reeds[k])) reeds.male = true;
   return {
     taalId,
     lehraId,
@@ -90,6 +99,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     tanpuraOn: typeof raw.tanpuraOn === 'boolean' ? raw.tanpuraOn : d.tanpuraOn,
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,
     tanpuraCycle: num(raw.tanpuraCycle, d.tanpuraCycle, TANPURA_CYCLE_MIN, TANPURA_CYCLE_MAX),
+    reeds,
     volumes: { master: vol('master'), lehra: vol('lehra'), tanpura: vol('tanpura'), metronome: vol('metronome') },
   };
 }

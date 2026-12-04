@@ -42,6 +42,17 @@ describe('settings', () => {
     expect(s.volumes).toMatchObject({ master: 1, lehra: 0, tanpura: DEFAULT_SETTINGS.volumes.tanpura });
   });
 
+  it('keeps harmonium reeds valid, with at least one drawn', () => {
+    expect(sanitize({}).reeds).toEqual(DEFAULT_SETTINGS.reeds);
+    expect(sanitize({ reeds: { bass: false, male: false, female: true } }).reeds).toEqual({
+      bass: false,
+      male: false,
+      female: true,
+    });
+    expect(sanitize({ reeds: { bass: false, male: false, female: false } }).reeds.male).toBe(true);
+    expect(sanitize({ reeds: { bass: 'yes' } as never }).reeds.bass).toBe(DEFAULT_SETTINGS.reeds.bass);
+  });
+
   it('picks a lehra that belongs to the taal', () => {
     const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-chandrakauns' });
     expect(s.lehraId).toBe('jhaptaal-kirwani');

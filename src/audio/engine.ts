@@ -2,7 +2,7 @@ import type { Lehra, Taal } from '../data/types';
 import { compileLehra, type NoteEvent } from '../music/sequence';
 import { swaraFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
-import { Harmonium } from './instruments/harmonium';
+import { Harmonium, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
 import type { Instrument } from './instruments/types';
@@ -20,6 +20,7 @@ export interface EngineConfig {
   tanpuraOn: boolean;
   tanpuraFirst: TanpuraFirst;
   tanpuraCycle: number;
+  reeds: ReedStops;
   volumes: Volumes;
 }
 
@@ -42,6 +43,8 @@ const START_DELAY = 0.08;
 export class LehraEngine {
   private ctx: AudioContext | null = null;
   private mixer!: Mixer;
+  private harmonium!: Harmonium;
+  /** Plays the lehra. A sample-based instrument could replace the harmonium here. */
   private lehraVoice!: Instrument;
   private metronome!: Metronome;
   private tanpuraStrings!: TanpuraStrings;
@@ -66,7 +69,8 @@ export class LehraEngine {
       const ctx = new AudioContext({ latencyHint: 'interactive' });
       this.ctx = ctx;
       this.mixer = new Mixer(ctx);
-      this.lehraVoice = new Harmonium(ctx);
+      this.harmonium = new Harmonium(ctx);
+      this.lehraVoice = this.harmonium;
       this.lehraVoice.output.connect(this.mixer.channels.lehra);
       this.metronome = new Metronome(ctx);
       this.metronome.output.connect(this.mixer.channels.metronome);
@@ -122,6 +126,7 @@ export class LehraEngine {
     const now = ctx.currentTime;
     this.mixer.setVolumes(next.volumes);
     this.scheduler.setBpm(next.bpm);
+    this.harmonium.setReeds(next.reeds);
 
     if (prev && this.playing && (next.taal !== prev.taal || next.lehra !== prev.lehra)) {
       // Changing taal or lehra restarts from sam.

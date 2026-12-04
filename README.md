@@ -35,6 +35,8 @@ npm run build    # type-check and build to dist/ (static, host anywhere)
   speed control.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
   and other matras (soft tick).
+- **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
+  combination), as with the stops on a hand harmonium.
 - **Mixer:** volume for lehra, tanpura, metronome and master; lehra on/off.
 - **Other:** settings saved in the browser; keyboard shortcuts; the screen stays
   awake while playing; works on phones.
@@ -110,7 +112,10 @@ traditional compositions. Please check and correct them by ear.
   clock.
 - `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
   each beat into metronome clicks and lehra notes.
-- `src/audio/instruments/`: harmonium-like reed voice, additive-synthesis
+- `src/audio/instruments/`: harmonium voice (sawtooth-like reed through a
+  band-pass body, after the virtual harmonium at playthenote.com, with
+  selectable reed banks slightly out of tune with each other, valve air noise,
+  bellows drift and a small room), additive-synthesis
   tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
   and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
   so a recorded-sample instrument can replace either one later.

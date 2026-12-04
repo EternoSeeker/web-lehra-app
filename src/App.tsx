@@ -37,6 +37,7 @@ export default function App() {
       tanpuraOn: settings.tanpuraOn,
       tanpuraFirst: settings.tanpuraFirst,
       tanpuraCycle: settings.tanpuraCycle,
+      reeds: settings.reeds,
       volumes: settings.volumes,
     }),
     [taal, lehra, settings],
@@ -133,6 +134,8 @@ export default function App() {
             onVolume={(channel, value) => dispatch({ type: 'setVolume', channel, value })}
             lehraOn={settings.lehraOn}
             onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
+            reeds={settings.reeds}
+            onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
           />
         </div>
       </main>
