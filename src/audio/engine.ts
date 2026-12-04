@@ -1,0 +1,194 @@
+import type { Lehra, Taal } from '../data/types';
+import { compileLehra, type NoteEvent } from '../music/sequence';
+import { swaraFrequency } from '../music/swara';
+import { beatInfo } from '../music/taal';
+import { Harmonium } from './instruments/harmonium';
+import { Metronome } from './instruments/metronome';
+import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
+import type { Instrument } from './instruments/types';
+import { Mixer, type Volumes } from './mixer';
+import { Scheduler, type ScheduledBeat } from './scheduler';
+import { Ticker } from './ticker';
+
+export interface EngineConfig {
+  taal: Taal;
+  lehra: Lehra;
+  bpm: number;
+  saHz: number;
+  lehraOn: boolean;
+  metronomeOn: boolean;
+  tanpuraOn: boolean;
+  tanpuraFirst: TanpuraFirst;
+  tanpuraCycle: number;
+  volumes: Volumes;
+}
+
+/** What the display needs, sampled on every animation frame. */
+export interface Frame {
+  beat: ScheduledBeat | null;
+  pluck: Pluck | null;
+  /** Seconds played in this session (accumulates across Play/Stop). */
+  practiceSeconds: number;
+}
+
+const START_DELAY = 0.08;
+
+/**
+ * Owns the AudioContext and everything that makes sound. The lehra and the
+ * metronome share one beat scheduler so they cannot drift apart; the tanpura
+ * runs on its own slow cycle. The AudioContext is created on the first user
+ * gesture (`unlock`), as browsers require.
+ */
+export class LehraEngine {
+  private ctx: AudioContext | null = null;
+  private mixer!: Mixer;
+  private lehraVoice!: Instrument;
+  private metronome!: Metronome;
+  private tanpuraStrings!: TanpuraStrings;
+  private tanpura!: TanpuraPlayer;
+  private scheduler!: Scheduler;
+  private readonly ticker: Ticker;
+  private config: EngineConfig;
+  private compiled: NoteEvent[][];
+  private playStart = 0;
+  private practiced = 0;
+  playing = false;
+
+  constructor(config: EngineConfig) {
+    this.config = config;
+    this.compiled = compileLehra(config.lehra);
+    this.ticker = new Ticker(this.onTick);
+  }
+
+  /** Create or resume the AudioContext. Call from a click or key handler. */
+  unlock(): AudioContext {
+    if (!this.ctx) {
+      const ctx = new AudioContext({ latencyHint: 'interactive' });
+      this.ctx = ctx;
+      this.mixer = new Mixer(ctx);
+      this.lehraVoice = new Harmonium(ctx);
+      this.lehraVoice.output.connect(this.mixer.channels.lehra);
+      this.metronome = new Metronome(ctx);
+      this.metronome.output.connect(this.mixer.channels.metronome);
+      this.tanpuraStrings = new TanpuraStrings(ctx);
+      this.tanpuraStrings.output.connect(this.mixer.channels.tanpura);
+      this.tanpura = new TanpuraPlayer(this.tanpuraStrings);
+      this.scheduler = new Scheduler({
+        getTime: () => ctx.currentTime,
+        onBeat: this.onBeat,
+        bpm: this.config.bpm,
+        matras: this.config.taal.matras,
+      });
+      this.applyConfig(this.config, null);
+    }
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    return this.ctx;
+  }
+
+  play(): void {
+    const ctx = this.unlock();
+    this.scheduler.setMatras(this.config.taal.matras);
+    this.playStart = ctx.currentTime + START_DELAY;
+    this.scheduler.start(this.playStart);
+    this.playing = true;
+    this.syncTicker();
+  }
+
+  stop(): void {
+    if (!this.ctx || !this.playing) return;
+    const now = this.ctx.currentTime;
+    this.practiced += Math.max(0, now - this.playStart);
+    this.scheduler.stop();
+    this.lehraVoice.stop(now);
+    this.metronome.stop(now);
+    this.playing = false;
+    this.syncTicker();
+  }
+
+  resetPractice(): void {
+    this.practiced = 0;
+    if (this.ctx && this.playing) this.playStart = this.ctx.currentTime;
+  }
+
+  update(next: EngineConfig): void {
+    const prev = this.config;
+    this.config = next;
+    if (next.lehra !== prev.lehra) this.compiled = compileLehra(next.lehra);
+    if (this.ctx) this.applyConfig(next, prev);
+  }
+
+  private applyConfig(next: EngineConfig, prev: EngineConfig | null): void {
+    const ctx = this.ctx!;
+    const now = ctx.currentTime;
+    this.mixer.setVolumes(next.volumes);
+    this.scheduler.setBpm(next.bpm);
+
+    if (prev && this.playing && (next.taal !== prev.taal || next.lehra !== prev.lehra)) {
+      // Changing taal or lehra restarts from sam.
+      this.lehraVoice.stop(now);
+      this.metronome.stop(now);
+      this.scheduler.setMatras(next.taal.matras);
+      this.scheduler.start(now + START_DELAY);
+    }
+    if (prev && this.playing && !next.lehraOn && prev.lehraOn) this.lehraVoice.stop(now);
+
+    const t = this.tanpura;
+    const retune = t.saHz !== next.saHz || t.first !== next.tanpuraFirst;
+    t.saHz = next.saHz;
+    t.first = next.tanpuraFirst;
+    t.cycleSeconds = next.tanpuraCycle;
+    if (retune) this.tanpuraStrings.load(next.saHz);
+    if (next.tanpuraOn && !t.on) t.start(now);
+    else if (!next.tanpuraOn && t.on) t.stop(now);
+    else if (retune) t.retune(now);
+
+    this.syncTicker();
+  }
+
+  private syncTicker(): void {
+    if (this.playing || this.tanpura?.on) this.ticker.start();
+    else this.ticker.stop();
+  }
+
+  private readonly onTick = (): void => {
+    if (!this.ctx) return;
+    this.scheduler.tick();
+    this.tanpura.tick(this.ctx.currentTime);
+  };
+
+  private readonly onBeat = (beat: ScheduledBeat, spb: number): void => {
+    const { taal, metronomeOn, lehraOn, saHz } = this.config;
+    if (metronomeOn) this.metronome.click(beatInfo(taal, beat.index).kind, beat.time);
+    if (!lehraOn) return;
+    for (const ev of this.compiled[beat.index] ?? []) {
+      this.lehraVoice.noteOn(
+        swaraFrequency(saHz, ev.semitones),
+        beat.time + ev.offset * spb,
+        ev.duration * spb,
+      );
+    }
+  };
+
+  /** Audio-clock time of what is being heard right now (allows for output latency). */
+  private audibleTime(): number {
+    const ctx = this.ctx!;
+    return ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0);
+  }
+
+  getFrame(): Frame {
+    if (!this.ctx) return { beat: null, pluck: null, practiceSeconds: this.practiced };
+    const t = this.audibleTime();
+    const running = this.playing ? Math.max(0, t - this.playStart) : 0;
+    return {
+      beat: this.playing ? this.scheduler.beatAt(t) : null,
+      pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
+      practiceSeconds: this.practiced + running,
+    };
+  }
+
+  dispose(): void {
+    this.ticker.dispose();
+    void this.ctx?.close();
+    this.ctx = null;
+  }
+}

@@ -1,0 +1,91 @@
+import { useEffect, useRef } from 'react';
+
+export interface ShortcutHandlers {
+  togglePlay: () => void;
+  nudgeBpm: (delta: number) => void;
+  tap: () => void;
+  toggleTanpura: () => void;
+  toggleMetronome: () => void;
+  toggleLehra: () => void;
+}
+
+export const SHORTCUTS: [key: string, action: string][] = [
+  ['Space', 'Play / stop'],
+  ['↑ ↓', 'Tempo ±1'],
+  ['← →', 'Tempo ±5'],
+  ['T', 'Tap tempo'],
+  ['D', 'Tanpura (drone)'],
+  ['M', 'Metronome'],
+  ['L', 'Lehra'],
+];
+
+function isTextField(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+  if (el instanceof HTMLInputElement) return el.type !== 'checkbox' && el.type !== 'radio' && el.type !== 'button';
+  return false;
+}
+
+/**
+ * Global keyboard shortcuts. Ignored while typing in a field or adjusting a
+ * slider (where arrows already have a meaning). Space always means play/stop,
+ * even when a button has focus, so it never "clicks" the last button pressed.
+ */
+export function useShortcuts(handlers: ShortcutHandlers): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTextField(e.target)) return;
+      const h = ref.current;
+      switch (e.key) {
+        case ' ':
+          if (!e.repeat) h.togglePlay();
+          break;
+        case 'ArrowUp':
+          h.nudgeBpm(1);
+          break;
+        case 'ArrowDown':
+          h.nudgeBpm(-1);
+          break;
+        case 'ArrowRight':
+          h.nudgeBpm(5);
+          break;
+        case 'ArrowLeft':
+          h.nudgeBpm(-5);
+          break;
+        case 't':
+        case 'T':
+          if (!e.repeat) h.tap();
+          break;
+        case 'd':
+        case 'D':
+          if (!e.repeat) h.toggleTanpura();
+          break;
+        case 'm':
+        case 'M':
+          if (!e.repeat) h.toggleMetronome();
+          break;
+        case 'l':
+        case 'L':
+          if (!e.repeat) h.toggleLehra();
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    };
+    // Stop a focused button from also being activated by the space key.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ' && !isTextField(e.target)) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+}

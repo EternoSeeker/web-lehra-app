@@ -1,0 +1,92 @@
+import { useId, type ReactNode } from 'react';
+
+export function Panel(props: { title: string; accent?: string; className?: string; children: ReactNode; actions?: ReactNode }) {
+  const id = useId();
+  return (
+    <section className={`panel ${props.className ?? ''}`} aria-labelledby={id}>
+      <header className="panel-head">
+        <h2 id={id}>
+          {props.title}
+          {props.accent && (
+            <span className="deva" lang="hi">
+              {props.accent}
+            </span>
+          )}
+        </h2>
+        {props.actions}
+      </header>
+      {props.children}
+    </section>
+  );
+}
+
+export function Toggle(props: { label: string; checked: boolean; onChange: (on: boolean) => void; hint?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={props.checked}
+      className="toggle"
+      title={props.hint}
+      onClick={() => props.onChange(!props.checked)}
+    >
+      <span className="toggle-track" aria-hidden="true">
+        <span className="toggle-thumb" />
+      </span>
+      <span className="toggle-label">{props.label}</span>
+    </button>
+  );
+}
+
+export function Slider(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  display?: string;
+  onChange: (v: number) => void;
+  ariaValueText?: string;
+}) {
+  const id = useId();
+  return (
+    <div className="slider">
+      <label htmlFor={id}>{props.label}</label>
+      <input
+        id={id}
+        type="range"
+        min={props.min}
+        max={props.max}
+        step={props.step ?? 1}
+        value={props.value}
+        aria-valuetext={props.ariaValueText ?? props.display}
+        onChange={(e) => props.onChange(Number(e.target.value))}
+      />
+      <output htmlFor={id}>{props.display ?? props.value}</output>
+    </div>
+  );
+}
+
+export function Segmented<T extends string>(props: {
+  label: string;
+  value: T;
+  options: { value: T; label: ReactNode; title?: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="segmented" role="radiogroup" aria-label={props.label}>
+      {props.options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === props.value}
+          title={o.title}
+          onClick={() => props.onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

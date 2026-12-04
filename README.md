@@ -1,0 +1,113 @@
+# Lehra · लहरा
+
+A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
+the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
+and a large matra display.
+
+All sound is synthesized in the browser with the Web Audio API. No audio files
+are needed, and any Sa and tempo work.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # unit tests
+npm run build    # type-check and build to dist/ (static, host anywhere)
+```
+
+## Features
+
+- **Taals:** Teental (16) and Jhaptaal (10), with one lehra each.
+- **Display:** taal chakra with the current matra, bol, sam, tali and khali
+  marks; full-cycle notation with theka bols and sargam; avartan counter;
+  practice timer.
+- **Laya:** 30–300 BPM by slider, typed value, ±1 or ±5, tap tempo, or ½× / 2×.
+  Changes apply while playing.
+- **Sa:** any of the 12 keys (also labelled safed/kali) plus ±50 cents of fine
+  tuning. Lehra and tanpura follow it together.
+- **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
+  speed control.
+- **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
+  and other matras (soft tick).
+- **Mixer:** volume for lehra, tanpura, metronome and master; lehra on/off.
+- **Other:** settings saved in the browser; keyboard shortcuts; the screen stays
+  awake while playing; works on phones.
+
+| Key | Action |
+|---|---|
+| Space | Play / stop |
+| ↑ / ↓ | Tempo ±1 |
+| ← / → | Tempo ±5 |
+| T | Tap tempo |
+| D | Tanpura on/off |
+| M | Metronome on/off |
+| L | Lehra on/off |
+
+## Adding a taal
+
+Add an entry to `src/data/taals.ts`:
+
+```ts
+{
+  id: 'rupak',
+  name: 'Rupak',
+  nameDevanagari: 'रूपक',
+  matras: 7,
+  vibhags: [3, 2, 2],         // must add up to matras
+  marks: ['X', '1', '2'],     // one per vibhag: 'X' sam, '0' khali, numbers for tali
+  theka: ['Tin', 'Tin', 'Na', 'Dhi', 'Na', 'Dhi', 'Na'],
+}
+```
+
+Rupak begins on khali. Here sam is still marked `X`, as the app requires; the
+metronome plays the sam sound on beat 1.
+
+## Adding a lehra
+
+Add an entry to `src/data/lehras.ts` with one string per matra:
+
+```ts
+{
+  id: 'rupak-yaman',
+  taalId: 'rupak',
+  name: 'Yaman lehra',
+  raga: 'Yaman',
+  ragaNotes: ['S', 'R', 'G', 'M', 'P', 'D', 'N'],
+  beats: ['N', 'R', 'G', 'M', 'G', 'R', 'S'],
+}
+```
+
+Notation:
+
+| Write | Meaning |
+|---|---|
+| `S R G m P D N` | shuddha swaras (`m` is shuddha Ma) |
+| `r g d n` | komal Re, Ga, Dha, Ni |
+| `M` | tivra Ma |
+| `S'` / `.N` | upper / lower octave (repeat the mark for two octaves) |
+| `-` | hold the previous note |
+| `"g m"` | two or more notes sharing one matra equally |
+
+`npm test` checks that every lehra has exactly one entry per matra of its taal,
+uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
+listed for a taal is that taal's default.
+
+The two lehras included are **simple drafts written for this app**, not
+traditional compositions. Please check and correct them by ear.
+
+## How it works
+
+- `src/audio/scheduler.ts`: lookahead scheduler. A Web Worker
+  (`ticker.worker.ts`) ticks every 25 ms; each tick schedules beats that fall
+  within the next 120 ms on the audio clock, so timing never depends on timer
+  accuracy and continues in background tabs. Lehra and metronome share this one
+  clock.
+- `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
+  each beat into metronome clicks and lehra notes.
+- `src/audio/instruments/`: harmonium-like reed voice, additive-synthesis
+  tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
+  and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
+  so a recorded-sample instrument can replace either one later.
+- `src/music/`: notation parsing, swara frequencies, taal structure and tap
+  tempo. These are pure functions with unit tests.
