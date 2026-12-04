@@ -7,6 +7,11 @@ and a large matra display.
 All sound is synthesized in the browser with the Web Audio API. No audio files
 are needed, and any Sa and tempo work.
 
+**Live app:** https://eternoseeker.github.io/web-lehra-app/
+
+Every push to `main` runs the tests, builds the app and publishes it to GitHub
+Pages (`.github/workflows/deploy.yml`).
+
 ## Run
 
 ```bash
