@@ -10,6 +10,11 @@ export interface NoteEvent {
   /** Length in matras, including any held `-`. */
   duration: number;
   semitones: number;
+  /**
+   * The next note (wrapping round to sam) is the same swara, so the player
+   * lifts the key briefly to strike it again instead of sustaining.
+   */
+  restrike: boolean;
 }
 
 /**
@@ -29,9 +34,13 @@ export function compileLehra(lehra: Lehra): NoteEvent[][] {
         last.duration += step;
         return;
       }
-      last = { beat: b, offset: k * step, duration: step, semitones: tok.semitones };
+      last = { beat: b, offset: k * step, duration: step, semitones: tok.semitones, restrike: false };
       byBeat[b].push(last);
     });
+  });
+  const all = byBeat.flat();
+  all.forEach((ev, i) => {
+    ev.restrike = all.length > 1 && all[(i + 1) % all.length].semitones === ev.semitones;
   });
   return byBeat;
 }

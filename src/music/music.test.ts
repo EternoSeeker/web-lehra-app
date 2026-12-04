@@ -97,13 +97,21 @@ describe('compileLehra', () => {
 
   it('extends held notes and splits divided matras', () => {
     const byBeat = compileLehra(lehra);
-    expect(byBeat[0]).toEqual([{ beat: 0, offset: 0, duration: 2, semitones: 0 }]);
+    const r = { restrike: false };
+    expect(byBeat[0]).toEqual([{ beat: 0, offset: 0, duration: 2, semitones: 0, ...r }]);
     expect(byBeat[1]).toEqual([]);
     expect(byBeat[2]).toEqual([
-      { beat: 2, offset: 0, duration: 0.5, semitones: 3 },
-      { beat: 2, offset: 0.5, duration: 0.5, semitones: 5 },
+      { beat: 2, offset: 0, duration: 0.5, semitones: 3, ...r },
+      { beat: 2, offset: 0.5, duration: 0.5, semitones: 5, ...r },
     ]);
-    expect(byBeat[3]).toEqual([{ beat: 3, offset: 0, duration: 1, semitones: 7 }]);
+    expect(byBeat[3]).toEqual([{ beat: 3, offset: 0, duration: 1, semitones: 7, ...r }]);
+  });
+
+  it('marks repeated swaras for re-striking, including across sam', () => {
+    const byBeat = compileLehra({ ...lehra, beats: ['S', 'S', 'R R', 'G S'] });
+    expect(byBeat.flat().map((e) => e.restrike)).toEqual([true, false, true, false, false, true]);
+    // A different octave is a different note.
+    expect(compileLehra({ ...lehra, beats: ['S', "S'"] }).flat().map((e) => e.restrike)).toEqual([false, false]);
   });
 
   it('rejects a lehra that starts with a hold', () => {

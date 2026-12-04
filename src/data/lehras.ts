@@ -1,24 +1,39 @@
 import type { Lehra } from './types';
 
 /*
- * Draft lehras. These are simple original melodies written to fit each
- * taal, not traditional compositions; correct them by ear as needed.
- * See the notation guide in ./types.ts.
+ * Lehras. The first listed for a taal is its default. See the notation guide
+ * in the README.
  */
+const KHAMAJ = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
+const DESH = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
+
 export const LEHRAS: Lehra[] = [
   {
-    id: 'teental-chandrakauns',
+    id: 'teental-desh',
     taalId: 'teental',
-    name: 'Chandrakauns lehra',
-    raga: 'Chandrakauns',
-    ragaNotes: ['S', 'g', 'm', 'd', 'N'],
+    name: 'Desh lehra',
+    raga: 'Desh',
+    ragaNotes: DESH,
     beats: [
-      "S'", '-', 'N', 'd',
-      'm', '-', 'g', 'm',
-      'g', 'S', '.N', 'S',
-      'g', 'm', 'd', 'N',
+      "S'", "S'", "S'", "P N S' R'",
+      'n', 'P', 'R m', 'P D',
+      'm', 'G', 'R R', '.N S',
+      'R', 'm', 'P', 'N N',
     ],
   },
+  {
+    id: 'rupak-khamaj',
+    taalId: 'rupak',
+    name: 'Khamaj lehra',
+    raga: 'Khamaj',
+    ragaNotes: KHAMAJ,
+    beats: [
+      "S'", "S'", "R'",
+      'N', "S'",
+      'D', 'n',
+    ],
+  },
+  // A simple original melody written for this app, not a traditional composition.
   {
     id: 'jhaptaal-kirwani',
     taalId: 'jhaptaal',

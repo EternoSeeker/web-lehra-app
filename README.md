@@ -23,7 +23,7 @@ npm run build    # type-check and build to dist/ (static, host anywhere)
 
 ## Features
 
-- **Taals:** Teental (16) and Jhaptaal (10), with one lehra each.
+- **Taals:** Teental (16), Jhaptaal (10) and Rupak (7), with one lehra each.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
   marks; full-cycle notation with theka bols and sargam; avartan counter;
   practice timer.
@@ -57,18 +57,18 @@ Add an entry to `src/data/taals.ts`:
 
 ```ts
 {
-  id: 'rupak',
-  name: 'Rupak',
-  nameDevanagari: 'रूपक',
-  matras: 7,
-  vibhags: [3, 2, 2],         // must add up to matras
-  marks: ['X', '1', '2'],     // one per vibhag: 'X' sam, '0' khali, numbers for tali
-  theka: ['Tin', 'Tin', 'Na', 'Dhi', 'Na', 'Dhi', 'Na'],
+  id: 'dadra',
+  name: 'Dadra',
+  nameDevanagari: 'दादरा',
+  matras: 6,
+  vibhags: [3, 3],            // must add up to matras
+  marks: ['X', '0'],          // one per vibhag: 'X' sam, '0' khali, numbers for tali
+  theka: ['Dha', 'Dhi', 'Na', 'Dha', 'Ti', 'Na'],
 }
 ```
 
-Rupak begins on khali. Here sam is still marked `X`, as the app requires; the
-metronome plays the sam sound on beat 1.
+The first vibhag must be marked `X`, even for a taal like Rupak whose sam
+falls on khali; the metronome plays the sam sound on beat 1.
 
 ## Adding a lehra
 
@@ -76,12 +76,12 @@ Add an entry to `src/data/lehras.ts` with one string per matra:
 
 ```ts
 {
-  id: 'rupak-yaman',
-  taalId: 'rupak',
+  id: 'dadra-yaman',
+  taalId: 'dadra',
   name: 'Yaman lehra',
   raga: 'Yaman',
   ragaNotes: ['S', 'R', 'G', 'M', 'P', 'D', 'N'],
-  beats: ['N', 'R', 'G', 'M', 'G', 'R', 'S'],
+  beats: ['N', 'R', 'G', 'M', 'R', 'S'],
 }
 ```
 
@@ -96,12 +96,15 @@ Notation:
 | `-` | hold the previous note |
 | `"g m"` | two or more notes sharing one matra equally |
 
+The same swara written twice in a row (`S S`, `"R R"`) is struck twice, with a
+short break between; use `-` to sustain instead.
+
 `npm test` checks that every lehra has exactly one entry per matra of its taal,
 uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
 listed for a taal is that taal's default.
 
-The two lehras included are **simple drafts written for this app**, not
-traditional compositions. Please check and correct them by ear.
+The Teental lehra is in raga Desh and the Rupak lehra in Khamaj. The Jhaptaal (Kirwani) lehra
+is a simple draft written for this app, not a traditional composition.
 
 ## How it works
 

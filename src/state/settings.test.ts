@@ -54,7 +54,7 @@ describe('settings', () => {
   });
 
   it('picks a lehra that belongs to the taal', () => {
-    const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-chandrakauns' });
+    const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-desh' });
     expect(s.lehraId).toBe('jhaptaal-kirwani');
   });
 

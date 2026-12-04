@@ -29,6 +29,21 @@ export const TAALS: Taal[] = [
       'Dhi', 'Dhi', 'Na',
     ],
   },
+  {
+    // Rupak's sam falls on khali; it is marked X here because the app needs a
+    // sam mark on beat 1, and the metronome plays the sam sound there.
+    id: 'rupak',
+    name: 'Rupak',
+    nameDevanagari: 'रूपक',
+    matras: 7,
+    vibhags: [3, 2, 2],
+    marks: ['X', '1', '2'],
+    theka: [
+      'Tin', 'Tin', 'Na',
+      'Dhi', 'Na',
+      'Dhi', 'Na',
+    ],
+  },
 ];
 
 export function getTaal(id: string): Taal | undefined {

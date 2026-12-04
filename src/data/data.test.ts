@@ -14,9 +14,10 @@ describe('taal data', () => {
     expect(validateTaal(taal)).toEqual([]);
   });
 
-  it('has Teental with 16 and Jhaptaal with 10 matras', () => {
+  it('has Teental with 16, Jhaptaal with 10 and Rupak with 7 matras', () => {
     expect(TAALS.find((t) => t.id === 'teental')?.matras).toBe(16);
     expect(TAALS.find((t) => t.id === 'jhaptaal')?.matras).toBe(10);
+    expect(TAALS.find((t) => t.id === 'rupak')?.matras).toBe(7);
   });
 
   it.each(TAALS.map((t) => [t.id] as const))('%s has at least one lehra', (id) => {

@@ -33,6 +33,8 @@ export interface Frame {
 }
 
 const START_DELAY = 0.08;
+/** Seconds of silence between two strikes of the same swara. */
+const RESTRIKE_GAP = 0.07;
 
 /**
  * Owns the AudioContext and everything that makes sound. The lehra and the
@@ -166,11 +168,10 @@ export class LehraEngine {
     if (metronomeOn) this.metronome.click(beatInfo(taal, beat.index).kind, beat.time);
     if (!lehraOn) return;
     for (const ev of this.compiled[beat.index] ?? []) {
-      this.lehraVoice.noteOn(
-        swaraFrequency(saHz, ev.semitones),
-        beat.time + ev.offset * spb,
-        ev.duration * spb,
-      );
+      const length = ev.duration * spb;
+      // Lift the key briefly before striking the same swara again.
+      const gap = ev.restrike ? Math.min(RESTRIKE_GAP, length * 0.3) : 0;
+      this.lehraVoice.noteOn(swaraFrequency(saHz, ev.semitones), beat.time + ev.offset * spb, length - gap);
     }
   };
 
