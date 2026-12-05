@@ -6,14 +6,14 @@ import type { Instrument } from './instruments/types';
 import { volumeToGain } from './mixer';
 
 describe('tanpura tuning', () => {
-  it('tunes strings an octave below the lehra Sa', () => {
-    const [first, sa1, sa2, low] = tanpuraStringFreqs(240, 'P');
+  it('puts the low Sa an octave below the jodi and the first string between', () => {
+    const [first, sa1, sa2, low] = tanpuraStringFreqs(120, 'P');
     expect(sa1).toBe(120);
     expect(sa2).toBe(120);
     expect(low).toBe(60);
     expect(first).toBeCloseTo(60 * 2 ** (7 / 12), 6); // mandra Pa
-    expect(tanpuraStringFreqs(240, 'm')[0]).toBeCloseTo(60 * 2 ** (5 / 12), 6);
-    expect(tanpuraStringFreqs(240, 'N')[0]).toBeCloseTo(60 * 2 ** (11 / 12), 6);
+    expect(tanpuraStringFreqs(120, 'm')[0]).toBeCloseTo(60 * 2 ** (5 / 12), 6);
+    expect(tanpuraStringFreqs(120, 'N')[0]).toBeCloseTo(60 * 2 ** (11 / 12), 6);
   });
 });
 
@@ -70,7 +70,7 @@ describe('TanpuraPlayer', () => {
       stop: () => {},
     };
     const p = new TanpuraPlayer(fake, 0.1);
-    p.saHz = 240;
+    p.jodiHz = 120;
     p.cycleSeconds = 5;
     p.start(0);
     for (let t = 0; t <= 10; t += 0.025) p.tick(t);

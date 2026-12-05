@@ -5,6 +5,8 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site from /web-lehra-app/; the dev server stays at /.
   base: command === 'build' ? '/web-lehra-app/' : '/',
   plugins: [react()],
+  // Large local test recordings; the dev server serves them but need not watch them.
+  server: { watch: { ignored: ['**/local-audio/**'] } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

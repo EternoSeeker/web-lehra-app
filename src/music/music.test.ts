@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBeat, parseToken, saFrequency, swaraDisplay, swaraFrequency } from './swara';
+import { parseBeat, parseToken, saFrequency, swaraDisplay, swaraFrequency, tanpuraSaFrequency } from './swara';
 import { beatInfo, layaName, splitRows } from './taal';
 import { compileLehra } from './sequence';
 import { TapTempo, clampBpm } from './tapTempo';
@@ -41,6 +41,18 @@ describe('frequencies', () => {
     expect(saFrequency(7)).toBeCloseTo(392, 0); // G
     expect(saFrequency(0, 100)).toBeCloseTo(saFrequency(1), 6);
     expect(saFrequency(0, -50)).toBeCloseTo(261.6256 * 2 ** (-0.5 / 12), 6);
+  });
+
+  it('keeps the tanpura Sa between A = 110 Hz and G♯', () => {
+    const fromA = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => tanpuraSaFrequency(i));
+    expect(fromA[0]).toBe(110);
+    expect(fromA[11]).toBeCloseTo(207.65, 2);
+    fromA.forEach((hz, n) => expect(hz).toBeCloseTo(110 * 2 ** (n / 12), 6));
+    // An octave under the lehra, except G♯ which now matches it.
+    for (let i = 0; i < 12; i++) expect(saFrequency(i) / tanpuraSaFrequency(i)).toBeCloseTo(i === 8 ? 1 : 2, 4);
+    // Fine tuning never jumps an octave at either end of the range.
+    expect(tanpuraSaFrequency(9, -50)).toBeCloseTo(106.87, 2);
+    expect(tanpuraSaFrequency(8, 50)).toBeCloseTo(213.74, 2);
   });
 
   it('computes swara ratios', () => {

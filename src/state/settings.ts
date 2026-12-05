@@ -1,6 +1,7 @@
 import { getTaal } from '../data/taals';
 import { getLehra, lehrasForTaal } from '../data/lehras';
 import { DEFAULT_REEDS, REEDS, type ReedStops } from '../audio/instruments/harmonium';
+import type { TanpuraSound } from '../audio/engine';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import type { Volumes } from '../audio/mixer';
 import { clampBpm } from '../music/tapTempo';
@@ -16,6 +17,8 @@ export interface Settings {
   /** Not saved: sound only starts on an explicit tap. */
   tanpuraOn: boolean;
   tanpuraFirst: TanpuraFirst;
+  /** `recorded` only takes effect where recordings are enabled (testing). */
+  tanpuraSound: TanpuraSound;
   /** Seconds for one round of four plucks. */
   tanpuraCycle: number;
   /** Harmonium reed banks used for the lehra. */
@@ -36,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   metronomeOn: true,
   tanpuraOn: false,
   tanpuraFirst: 'P',
+  tanpuraSound: 'recorded',
   tanpuraCycle: 5,
   reeds: DEFAULT_REEDS,
   volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, metronome: 0.6 },
@@ -98,6 +102,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     metronomeOn: typeof raw.metronomeOn === 'boolean' ? raw.metronomeOn : d.metronomeOn,
     tanpuraOn: typeof raw.tanpuraOn === 'boolean' ? raw.tanpuraOn : d.tanpuraOn,
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,
+    tanpuraSound: raw.tanpuraSound === 'synth' || raw.tanpuraSound === 'recorded' ? raw.tanpuraSound : d.tanpuraSound,
     tanpuraCycle: num(raw.tanpuraCycle, d.tanpuraCycle, TANPURA_CYCLE_MIN, TANPURA_CYCLE_MAX),
     reeds,
     volumes: { master: vol('master'), lehra: vol('lehra'), tanpura: vol('tanpura'), metronome: vol('metronome') },

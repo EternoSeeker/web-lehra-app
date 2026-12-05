@@ -21,6 +21,32 @@ npm test         # unit tests
 npm run build    # type-check and build to dist/ (static, host anywhere)
 ```
 
+## Recorded tanpura (testing only)
+
+For testing, the app can play recordings from
+[ragajunglism.org](https://ragajunglism.org/ragas/tanpuras/) instead of the
+synthesized tanpura. **No licence was found for these recordings: do not commit,
+host or ship them.**
+
+- **Live site:** add `?recordings` to the address. Your browser then loads about
+  6 MB per recording directly from ragajunglism.org; this project hosts no copy.
+  Without `?recordings` the site uses only the synth.
+- **Dev server:** plays local copies:
+
+```bash
+npm run tanpura:fetch   # 17 files, about 1 GB, into local-audio/ (git-ignored)
+npm run dev             # Tanpura panel: Sound → Recorded
+```
+
+`npm run build` never includes the audio files.
+
+- Only the first 6 MB of a file is read; a loop of 60–90 s is cut from it.
+- Sa–Pa has recordings for A to F; F♯, G and G♯ are the F recording raised 1–3
+  semitones. Sa–Ma has A to E; F to G♯ are E raised 1–4 semitones.
+- There is no Ni recording, so Ni uses the synth.
+- Raising a recording, or fine tuning it, also changes its speed. The speed
+  slider only affects the synth, and the strings do not animate for recordings.
+
 ## Features
 
 - **Taals:** Teental (16), Jhaptaal (10) and Rupak (7), with one lehra each.
@@ -30,7 +56,8 @@ npm run build    # type-check and build to dist/ (static, host anywhere)
 - **Laya:** 30–300 BPM by slider, typed value, ±1 or ±5, tap tempo, or ½× / 2×.
   Changes apply while playing.
 - **Sa:** any of the 12 keys (also labelled safed/kali) plus ±50 cents of fine
-  tuning. Lehra and tanpura follow it together.
+  tuning. Lehra and tanpura follow it together; the tanpura's middle Sa strings
+  stay between A (110 Hz) and G♯ (207.65 Hz).
 - **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
   speed control.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)

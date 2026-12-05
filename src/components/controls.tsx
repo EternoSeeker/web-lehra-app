@@ -47,6 +47,7 @@ export function Slider(props: {
   display?: string;
   onChange: (v: number) => void;
   ariaValueText?: string;
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -59,6 +60,7 @@ export function Slider(props: {
         max={props.max}
         step={props.step ?? 1}
         value={props.value}
+        disabled={props.disabled}
         aria-valuetext={props.ariaValueText ?? props.display}
         onChange={(e) => props.onChange(Number(e.target.value))}
       />

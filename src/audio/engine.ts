@@ -1,12 +1,14 @@
 import type { Lehra, Taal } from '../data/types';
 import { compileLehra, type NoteEvent } from '../music/sequence';
-import { swaraFrequency } from '../music/swara';
+import { swaraFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
 import { Harmonium, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
+import { RecordedTanpura } from './instruments/tanpuraRecorded';
 import type { Instrument } from './instruments/types';
 import { Mixer, type Volumes } from './mixer';
+import { pickRecording, RECORDINGS_AVAILABLE } from './samples/tanpuraRecordings';
 import { Scheduler, type ScheduledBeat } from './scheduler';
 import { Ticker } from './ticker';
 
@@ -15,19 +17,28 @@ export interface EngineConfig {
   lehra: Lehra;
   bpm: number;
   saHz: number;
+  saIndex: number;
+  fineCents: number;
   lehraOn: boolean;
   metronomeOn: boolean;
   tanpuraOn: boolean;
+  tanpuraSound: TanpuraSound;
   tanpuraFirst: TanpuraFirst;
   tanpuraCycle: number;
   reeds: ReedStops;
   volumes: Volumes;
 }
 
+export type TanpuraSound = 'synth' | 'recorded';
+
+/** What is actually sounding; `fallback` means the synth replaced a missing recording. */
+export type TanpuraSource = 'synth' | 'loading' | 'recorded' | 'fallback';
+
 /** What the display needs, sampled on every animation frame. */
 export interface Frame {
   beat: ScheduledBeat | null;
   pluck: Pluck | null;
+  tanpuraSource: TanpuraSource;
   /** Seconds played in this session (accumulates across Play/Stop). */
   practiceSeconds: number;
 }
@@ -51,6 +62,11 @@ export class LehraEngine {
   private metronome!: Metronome;
   private tanpuraStrings!: TanpuraStrings;
   private tanpura!: TanpuraPlayer;
+  /** Only exists on the dev server or with `?recordings` (testing). */
+  private recorded: RecordedTanpura | null = null;
+  /** Recordings that failed to load since the tanpura was switched on. */
+  private readonly missing = new Set<string>();
+  private tanpuraSource: TanpuraSource = 'synth';
   private scheduler!: Scheduler;
   private readonly ticker: Ticker;
   private config: EngineConfig;
@@ -79,6 +95,13 @@ export class LehraEngine {
       this.tanpuraStrings = new TanpuraStrings(ctx);
       this.tanpuraStrings.output.connect(this.mixer.channels.tanpura);
       this.tanpura = new TanpuraPlayer(this.tanpuraStrings);
+      if (RECORDINGS_AVAILABLE) {
+        this.recorded = new RecordedTanpura(ctx, (choice) => {
+          this.missing.add(choice.url);
+          this.applyConfig(this.config, this.config);
+        });
+        this.recorded.output.connect(this.mixer.channels.tanpura);
+      }
       this.scheduler = new Scheduler({
         getTime: () => ctx.currentTime,
         onBeat: this.onBeat,
@@ -139,17 +162,40 @@ export class LehraEngine {
     }
     if (prev && this.playing && !next.lehraOn && prev.lehraOn) this.lehraVoice.stop(now);
 
+    this.applyTanpura(next, now);
+    this.syncTicker();
+  }
+
+  private applyTanpura(next: EngineConfig, now: number): void {
+    const choice =
+      this.recorded && next.tanpuraSound === 'recorded'
+        ? pickRecording(next.tanpuraFirst, next.saIndex, next.fineCents)
+        : null;
+    if (!next.tanpuraOn) this.missing.clear();
+    const failed = choice !== null && this.missing.has(choice.url);
+    const useRecording = choice !== null && !failed;
+    this.tanpuraSource = useRecording ? 'recorded' : failed ? 'fallback' : 'synth';
+
     const t = this.tanpura;
-    const retune = t.saHz !== next.saHz || t.first !== next.tanpuraFirst;
-    t.saHz = next.saHz;
+    const jodiHz = tanpuraSaFrequency(next.saIndex, next.fineCents);
+    const retune = t.jodiHz !== jodiHz || t.first !== next.tanpuraFirst;
+    t.jodiHz = jodiHz;
     t.first = next.tanpuraFirst;
     t.cycleSeconds = next.tanpuraCycle;
-    if (retune) this.tanpuraStrings.load(next.saHz);
-    if (next.tanpuraOn && !t.on) t.start(now);
-    else if (!next.tanpuraOn && t.on) t.stop(now);
-    else if (retune) t.retune(now);
 
-    this.syncTicker();
+    if (next.tanpuraOn && useRecording) {
+      if (t.on) t.stop(now);
+      this.recorded!.play(choice);
+      return;
+    }
+    this.recorded?.stop();
+    if (!next.tanpuraOn) {
+      if (t.on) t.stop(now);
+      return;
+    }
+    this.tanpuraStrings.load(jodiHz); // cheap when these strings are cached
+    if (!t.on) t.start(now);
+    else if (retune) t.retune(now);
   }
 
   private syncTicker(): void {
@@ -182,12 +228,16 @@ export class LehraEngine {
   }
 
   getFrame(): Frame {
-    if (!this.ctx) return { beat: null, pluck: null, practiceSeconds: this.practiced };
+    if (!this.ctx) {
+      return { beat: null, pluck: null, tanpuraSource: this.tanpuraSource, practiceSeconds: this.practiced };
+    }
     const t = this.audibleTime();
     const running = this.playing ? Math.max(0, t - this.playStart) : 0;
     return {
       beat: this.playing ? this.scheduler.beatAt(t) : null,
       pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
+      tanpuraSource:
+        this.tanpuraSource === 'recorded' && this.recorded?.status === 'loading' ? 'loading' : this.tanpuraSource,
       practiceSeconds: this.practiced + running,
     };
   }

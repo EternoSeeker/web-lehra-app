@@ -881,6 +881,17 @@ input[type='range']::-moz-range-thumb {
 .tanpura .field {
   margin-top: 40px;
 }
+.tanpura .field.sound {
+  margin-top: 12px;
+}
+.tanpura .slider input:disabled {
+  opacity: 0.4;
+}
+.tanpura-note {
+  margin: 8px 0 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+}
 
 /* ---------- Metronome legend ---------- */
 .legend {

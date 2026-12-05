@@ -6,13 +6,12 @@ export type TanpuraFirst = 'P' | 'm' | 'N';
 const FIRST_SEMITONES: Record<TanpuraFirst, number> = { P: 7, m: 5, N: 11 };
 
 /**
- * Tanpura tuning for a lehra Sa: the tanpura sits an octave below the lehra.
- * Strings: first (mandra Pa / Ma / Ni), Sa, Sa, kharaj (low) Sa.
+ * String frequencies for the middle (jodi) Sa: first (mandra Pa / Ma / Ni),
+ * Sa, Sa, kharaj (low) Sa an octave below.
  */
-export function tanpuraStringFreqs(saHz: number, first: TanpuraFirst): number[] {
-  const sa = saHz / 2;
-  const low = saHz / 4;
-  return [low * 2 ** (FIRST_SEMITONES[first] / 12), sa, sa, low];
+export function tanpuraStringFreqs(jodiHz: number, first: TanpuraFirst): number[] {
+  const low = jodiHz / 2;
+  return [low * 2 ** (FIRST_SEMITONES[first] / 12), jodiHz, jodiHz, low];
 }
 
 /** Plays rendered tanpura string buffers. Implements the shared Instrument interface. */
@@ -25,9 +24,9 @@ export class TanpuraStrings implements Instrument {
     this.output = ctx.createGain();
   }
 
-  /** Pre-render the strings for this Sa (Pa tuning); others render on first use. */
-  load(saHz: number): void {
-    for (const f of tanpuraStringFreqs(saHz, 'P')) this.bufferFor(f);
+  /** Pre-render the strings for this jodi Sa (Pa tuning); others render on first use. */
+  load(jodiHz: number): void {
+    for (const f of tanpuraStringFreqs(jodiHz, 'P')) this.bufferFor(f);
   }
 
   /**
@@ -79,7 +78,7 @@ export interface Pluck {
  */
 export class TanpuraPlayer {
   on = false;
-  saHz = 261.63;
+  jodiHz = 130.81;
   first: TanpuraFirst = 'P';
   cycleSeconds = 5;
   private nextTime = 0;
@@ -112,7 +111,7 @@ export class TanpuraPlayer {
   tick(now: number): void {
     if (!this.on) return;
     while (this.nextTime < now + this.lookahead) {
-      const freqs = tanpuraStringFreqs(this.saHz, this.first);
+      const freqs = tanpuraStringFreqs(this.jodiHz, this.first);
       const s = this.nextString;
       // The second Sa string is a hair sharp, like two real strings beating gently.
       const f = s === 2 ? freqs[s] * 2 ** (1.2 / 1200) : freqs[s];

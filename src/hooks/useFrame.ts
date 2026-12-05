@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { LehraEngine } from '../audio/engine';
+import type { LehraEngine, TanpuraSource } from '../audio/engine';
 
 export interface FrameView {
   /** Matra being heard (0-based), or null when stopped / before the first beat. */
@@ -9,9 +9,17 @@ export interface FrameView {
   pluckString: number | null;
   /** Changes with every pluck, so the display can restart its animation. */
   pluckId: number;
+  tanpuraSource: TanpuraSource;
 }
 
-const EMPTY: FrameView = { beatIndex: null, cycle: 0, practiceSeconds: 0, pluckString: null, pluckId: 0 };
+const EMPTY: FrameView = {
+  beatIndex: null,
+  cycle: 0,
+  practiceSeconds: 0,
+  pluckString: null,
+  pluckId: 0,
+  tanpuraSource: 'synth',
+};
 
 function same(a: FrameView, b: FrameView): boolean {
   return (
@@ -19,7 +27,8 @@ function same(a: FrameView, b: FrameView): boolean {
     a.cycle === b.cycle &&
     a.practiceSeconds === b.practiceSeconds &&
     a.pluckString === b.pluckString &&
-    a.pluckId === b.pluckId
+    a.pluckId === b.pluckId &&
+    a.tanpuraSource === b.tanpuraSource
   );
 }
 
@@ -40,6 +49,7 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         practiceSeconds: Math.floor(f.practiceSeconds),
         pluckString: f.pluck?.string ?? null,
         pluckId: f.pluck ? Math.round(f.pluck.time * 1000) : 0,
+        tanpuraSource: f.tanpuraSource,
       };
     };
     const update = () => {

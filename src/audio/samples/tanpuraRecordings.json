@@ -1,0 +1,27 @@
+{
+  "localDir": "local-audio/ragajunglism",
+  "sourceBase": "https://ragajunglism.org/wp-content/uploads",
+  "sets": {
+    "P": [
+      { "key": "A", "file": "a-tanpura-thick.mp3", "path": "2020/03/a-tanpura-thick.mp3", "cents": 0.7 },
+      { "key": "A#", "file": "bb-tanpura-thick.mp3", "path": "2020/03/bb-tanpura-thick.mp3", "cents": 0.7 },
+      { "key": "B", "file": "b-tanpura-thick.mp3", "path": "2020/03/b-tanpura-thick.mp3", "cents": 0.7 },
+      { "key": "C", "file": "c-tanpura-thick.mp3", "path": "2020/03/c-tanpura-thick.mp3", "cents": 0.5 },
+      { "key": "C#", "file": "db-tanpura-thick.mp3", "path": "2020/03/db-tanpura-thick.mp3", "cents": 0.7 },
+      { "key": "D", "file": "d-tanpura-thick.mp3", "path": "2020/03/d-tanpura-thick.mp3", "cents": 0.7 },
+      { "key": "D#", "file": "eb-tanpura-thick.mp3", "path": "2020/03/eb-tanpura-thick.mp3", "cents": 0.5 },
+      { "key": "E", "file": "e-tanpura-thick.mp3", "path": "2020/03/e-tanpura-thick.mp3", "cents": 0.5 },
+      { "key": "F", "file": "f-tanpura-thick.mp3", "path": "2020/03/f-tanpura-thick.mp3", "cents": 0.5 }
+    ],
+    "m": [
+      { "key": "A", "file": "A-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/A-Tanpura-B5-SaMa-2021.mp3", "cents": 3.1 },
+      { "key": "A#", "file": "Bb-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/Bb-Tanpura-B5-SaMa-2021.mp3", "cents": 3.0 },
+      { "key": "B", "file": "B-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/B-Tanpura-B5-SaMa-2021.mp3", "cents": 3.5 },
+      { "key": "C", "file": "C-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/C-Tanpura-B5-SaMa-2021.mp3", "cents": 3.1 },
+      { "key": "C#", "file": "Db-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/Db-Tanpura-B5-SaMa-2021.mp3", "cents": 3.1 },
+      { "key": "D", "file": "D-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/D-Tanpura-B5-SaMa-2021.mp3", "cents": 3.0 },
+      { "key": "D#", "file": "Eb-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/Eb-Tanpura-B5-SaMa-2021.mp3", "cents": 2.9 },
+      { "key": "E", "file": "E-Tanpura-B5-SaMa-2021.mp3", "path": "2021/02/E-Tanpura-B5-SaMa-2021.mp3", "cents": 2.9 }
+    ]
+  }
+}

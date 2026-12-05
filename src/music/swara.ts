@@ -75,6 +75,16 @@ export function saFrequency(saIndex: number, cents = 0): number {
   return C4 * 2 ** ((rel + cents / 100) / 12);
 }
 
+/**
+ * Frequency of the tanpura's two middle (jodi) Sa strings: every key sits
+ * between A = 110 Hz and G♯ = 207.65 Hz. This is an octave below the lehra Sa
+ * for every key except G♯, where the two are in unison.
+ */
+export function tanpuraSaFrequency(saIndex: number, cents = 0): number {
+  const fromA = (((Math.round(saIndex) - 9) % 12) + 12) % 12;
+  return 110 * 2 ** ((fromA + cents / 100) / 12);
+}
+
 export function swaraFrequency(saHz: number, semitones: number): number {
   return saHz * 2 ** (semitones / 12);
 }
