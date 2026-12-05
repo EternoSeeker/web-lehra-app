@@ -1,6 +1,6 @@
 import type { TanpuraSound, TanpuraSource } from '../audio/engine';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
-import { RECORDINGS_AVAILABLE, type RecordingChoice } from '../audio/samples/tanpuraRecordings';
+import { RECORDINGS_PAGE, type RecordingChoice } from '../audio/samples/tanpuraRecordings';
 import { TANPURA_CYCLE_MAX, TANPURA_CYCLE_MIN } from '../state/settings';
 import { Panel, Segmented, Slider, Toggle } from './controls';
 
@@ -42,17 +42,29 @@ function Strings({ first, plucked, pluckId }: { first: TanpuraFirst; plucked: nu
   );
 }
 
-/** One line saying what is sounding when "Recorded" is chosen. */
-function recordingNote(on: boolean, source: TanpuraSource, recording: RecordingChoice | null): string {
-  if (!recording) return 'No Ni recording, so this plays the synth.';
-  if (on && source === 'loading') return 'Loading recording…';
+/** What is sounding when "Recorded" is chosen, with credit for the recording. */
+function RecordingNote({ on, source, recording }: { on: boolean; source: TanpuraSource; recording: RecordingChoice | null }) {
+  if (!recording) return <>No Ni recording, so this plays the synth.</>;
   if (on && source === 'fallback') {
-    return import.meta.env.DEV
-      ? 'Recording not found, so this plays the synth. Run npm run tanpura:fetch.'
-      : 'Could not load the recording, so this plays the synth.';
+    return (
+      <>
+        {import.meta.env.DEV
+          ? 'Recording not found, so this plays the synth. Run npm run tanpura:fetch.'
+          : 'Could not load the recording, so this plays the synth.'}
+      </>
+    );
   }
   const shifted = recording.shift ? `, raised ${recording.shift} semitone${recording.shift > 1 ? 's' : ''}` : '';
-  return `ragajunglism.org ${recording.key} recording${shifted}. Testing only.`;
+  return (
+    <>
+      {on && source === 'loading' && 'Loading… '}
+      Tanpura audio from{' '}
+      <a href={RECORDINGS_PAGE} target="_blank" rel="noreferrer">
+        Raga Junglism
+      </a>{' '}
+      (George Howlett): {recording.key} recording, looped{shifted}.
+    </>
+  );
 }
 
 export function TanpuraPanel(props: {
@@ -72,7 +84,7 @@ export function TanpuraPanel(props: {
 }) {
   // Slider runs slow → fast, so invert the cycle length.
   const speed = TANPURA_CYCLE_MAX + TANPURA_CYCLE_MIN - props.cycle;
-  const recorded = RECORDINGS_AVAILABLE && props.sound === 'recorded';
+  const recorded = props.sound === 'recorded';
   // A recording has its own pluck speed; the slider only drives the synth.
   const fixedSpeed = recorded && props.recording !== null && !(props.on && props.source === 'fallback');
   return (
@@ -107,26 +119,22 @@ export function TanpuraPanel(props: {
         ariaValueText={fixedSpeed ? 'Set by the recording' : `${props.cycle.toFixed(1)} seconds per round`}
         onChange={(v) => props.onCycle(TANPURA_CYCLE_MAX + TANPURA_CYCLE_MIN - v)}
       />
-      {RECORDINGS_AVAILABLE && (
-        <>
-          <div className="field sound">
-            <span className="field-label">Sound</span>
-            <Segmented
-              label="Tanpura sound"
-              value={props.sound}
-              onChange={props.onSound}
-              options={[
-                { value: 'synth', label: 'Synth' },
-                { value: 'recorded', label: 'Recorded' },
-              ]}
-            />
-          </div>
-          {recorded && (
-            <p className="tanpura-note" role="status">
-              {recordingNote(props.on, props.source, props.recording)}
-            </p>
-          )}
-        </>
+      <div className="field sound">
+        <span className="field-label">Sound</span>
+        <Segmented
+          label="Tanpura sound"
+          value={props.sound}
+          onChange={props.onSound}
+          options={[
+            { value: 'synth', label: 'Synth' },
+            { value: 'recorded', label: 'Recorded' },
+          ]}
+        />
+      </div>
+      {recorded && (
+        <p className="tanpura-note" role="status">
+          <RecordingNote on={props.on} source={props.source} recording={props.recording} />
+        </p>
       )}
       <p className="tanpura-note">Tanpura Sa {props.saHz.toFixed(2)} Hz</p>
     </Panel>

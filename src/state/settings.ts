@@ -17,7 +17,7 @@ export interface Settings {
   /** Not saved: sound only starts on an explicit tap. */
   tanpuraOn: boolean;
   tanpuraFirst: TanpuraFirst;
-  /** `recorded` only takes effect where recordings are enabled (testing). */
+  /** `recorded` falls back to the synth when there is no recording to play. */
   tanpuraSound: TanpuraSound;
   /** Seconds for one round of four plucks. */
   tanpuraCycle: number;

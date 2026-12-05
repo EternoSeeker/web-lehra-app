@@ -1,14 +1,13 @@
 /**
- * Picks a ragajunglism.org tanpura recording for a key. TESTING ONLY: no licence
- * was found for these files, so this project never commits or hosts them. The
- * dev server plays local copies; the built site offers them only when opened
- * with `?recordings`, and then loads them from ragajunglism.org itself.
+ * Picks a ragajunglism.org tanpura recording for a key. The built app loads it
+ * from ragajunglism.org itself and credits the site; this project does not
+ * commit or host the audio, for which no licence was found. The dev server
+ * plays local copies instead.
  */
 import manifest from './tanpuraRecordings.json';
 import type { TanpuraFirst } from '../instruments/tanpura';
 
-export const RECORDINGS_AVAILABLE: boolean =
-  import.meta.env.DEV || new URLSearchParams(globalThis.location?.search).has('recordings');
+export const RECORDINGS_PAGE = 'https://ragajunglism.org/ragas/tanpuras/';
 
 export interface RecordingChoice {
   url: string;
@@ -29,7 +28,7 @@ type SetName = keyof typeof manifest.sets;
  * manifest is how sharp each file measured; playback corrects for it.
  */
 export function pickRecording(first: TanpuraFirst, saIndex: number, cents = 0): RecordingChoice | null {
-  if (!RECORDINGS_AVAILABLE || first === 'N') return null;
+  if (first === 'N') return null;
   const set = manifest.sets[first as SetName];
   const fromA = (((Math.round(saIndex) - 9) % 12) + 12) % 12;
   const index = Math.min(fromA, set.length - 1);

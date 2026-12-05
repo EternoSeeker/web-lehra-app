@@ -4,8 +4,9 @@ A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
 the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
 and a large matra display.
 
-All sound is synthesized in the browser with the Web Audio API. No audio files
-are needed, and any Sa and tempo work.
+The harmonium and metronome are synthesized in the browser with the Web Audio
+API, and any Sa and tempo work. The tanpura plays recordings by default, with a
+synthesized tanpura as the alternative and offline fallback.
 
 **Live app:** https://eternoseeker.github.io/web-lehra-app/
 
@@ -21,21 +22,22 @@ npm test         # unit tests
 npm run build    # type-check and build to dist/ (static, host anywhere)
 ```
 
-## Recorded tanpura (testing only)
+## Recorded tanpura
 
-For testing, the app can play recordings from
-[ragajunglism.org](https://ragajunglism.org/ragas/tanpuras/) instead of the
-synthesized tanpura. **No licence was found for these recordings: do not commit,
-host or ship them.**
+The default tanpura sound is a recording from
+[Raga Junglism](https://ragajunglism.org/ragas/tanpuras/) (George Howlett),
+credited in the tanpura panel. The visitor's browser loads about 6 MB per
+recording directly from ragajunglism.org; this project hosts no copy.
 
-- **Live site:** add `?recordings` to the address. Your browser then loads about
-  6 MB per recording directly from ragajunglism.org; this project hosts no copy.
-  Without `?recordings` the site uses only the synth.
-- **Dev server:** plays local copies:
+**No licence was found for these recordings, and crediting the source does not
+grant one.** Do not commit or re-host the audio; ask for permission before
+relying on it.
+
+The dev server plays local copies instead:
 
 ```bash
 npm run tanpura:fetch   # 17 files, about 1 GB, into local-audio/ (git-ignored)
-npm run dev             # Tanpura panel: Sound → Recorded
+npm run dev
 ```
 
 `npm run build` never includes the audio files.
@@ -59,7 +61,7 @@ npm run dev             # Tanpura panel: Sound → Recorded
   tuning. Lehra and tanpura follow it together; the tanpura's middle Sa strings
   stay between A (110 Hz) and G♯ (207.65 Hz).
 - **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
-  speed control.
+  recorded or synthesized sound; speed control for the synth.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
   and other matras (soft tick).
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any

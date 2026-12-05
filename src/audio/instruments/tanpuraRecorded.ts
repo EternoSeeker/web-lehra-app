@@ -1,3 +1,4 @@
+import { fetchStart } from '../samples/fetchStart';
 import { DEFAULT_LOOP, makeSeamlessLoop } from '../samples/seamlessLoop';
 import type { RecordingChoice } from '../samples/tanpuraRecordings';
 
@@ -109,15 +110,7 @@ export class RecordedTanpura {
   private async fetchLoop(url: string): Promise<AudioBuffer> {
     // No HTTP cache on the dev server: after a "missing file" reply, Chrome would
     // mix that cached page into a later ranged read of the real file.
-    const res = await fetch(url, {
-      cache: import.meta.env.DEV ? 'no-store' : 'default',
-      headers: { Range: `bytes=0-${FETCH_BYTES - 1}` },
-    });
-    // The dev server answers a missing file with the app's HTML page.
-    if (!res.ok || res.headers.get('content-type')?.includes('text/html')) {
-      throw new Error(`could not read ${url} (HTTP ${res.status})`);
-    }
-    const bytes = (await res.arrayBuffer()).slice(0, FETCH_BYTES);
+    const bytes = await fetchStart(url, FETCH_BYTES, { cache: import.meta.env.DEV ? 'no-store' : 'default' });
     const decoded = await this.ctx.decodeAudioData(bytes);
     const rate = decoded.sampleRate;
     const from = SKIP_SECONDS * rate;

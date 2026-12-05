@@ -8,7 +8,7 @@ import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './
 import { RecordedTanpura } from './instruments/tanpuraRecorded';
 import type { Instrument } from './instruments/types';
 import { Mixer, type Volumes } from './mixer';
-import { pickRecording, RECORDINGS_AVAILABLE } from './samples/tanpuraRecordings';
+import { pickRecording } from './samples/tanpuraRecordings';
 import { Scheduler, type ScheduledBeat } from './scheduler';
 import { Ticker } from './ticker';
 
@@ -62,8 +62,7 @@ export class LehraEngine {
   private metronome!: Metronome;
   private tanpuraStrings!: TanpuraStrings;
   private tanpura!: TanpuraPlayer;
-  /** Only exists on the dev server or with `?recordings` (testing). */
-  private recorded: RecordedTanpura | null = null;
+  private recorded!: RecordedTanpura;
   /** Recordings that failed to load since the tanpura was switched on. */
   private readonly missing = new Set<string>();
   private tanpuraSource: TanpuraSource = 'synth';
@@ -95,13 +94,11 @@ export class LehraEngine {
       this.tanpuraStrings = new TanpuraStrings(ctx);
       this.tanpuraStrings.output.connect(this.mixer.channels.tanpura);
       this.tanpura = new TanpuraPlayer(this.tanpuraStrings);
-      if (RECORDINGS_AVAILABLE) {
-        this.recorded = new RecordedTanpura(ctx, (choice) => {
-          this.missing.add(choice.url);
-          this.applyConfig(this.config, this.config);
-        });
-        this.recorded.output.connect(this.mixer.channels.tanpura);
-      }
+      this.recorded = new RecordedTanpura(ctx, (choice) => {
+        this.missing.add(choice.url);
+        this.applyConfig(this.config, this.config);
+      });
+      this.recorded.output.connect(this.mixer.channels.tanpura);
       this.scheduler = new Scheduler({
         getTime: () => ctx.currentTime,
         onBeat: this.onBeat,
@@ -168,9 +165,7 @@ export class LehraEngine {
 
   private applyTanpura(next: EngineConfig, now: number): void {
     const choice =
-      this.recorded && next.tanpuraSound === 'recorded'
-        ? pickRecording(next.tanpuraFirst, next.saIndex, next.fineCents)
-        : null;
+      next.tanpuraSound === 'recorded' ? pickRecording(next.tanpuraFirst, next.saIndex, next.fineCents) : null;
     if (!next.tanpuraOn) this.missing.clear();
     const failed = choice !== null && this.missing.has(choice.url);
     const useRecording = choice !== null && !failed;
@@ -185,10 +180,10 @@ export class LehraEngine {
 
     if (next.tanpuraOn && useRecording) {
       if (t.on) t.stop(now);
-      this.recorded!.play(choice);
+      this.recorded.play(choice);
       return;
     }
-    this.recorded?.stop();
+    this.recorded.stop();
     if (!next.tanpuraOn) {
       if (t.on) t.stop(now);
       return;
@@ -237,7 +232,7 @@ export class LehraEngine {
       beat: this.playing ? this.scheduler.beatAt(t) : null,
       pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
       tanpuraSource:
-        this.tanpuraSource === 'recorded' && this.recorded?.status === 'loading' ? 'loading' : this.tanpuraSource,
+        this.tanpuraSource === 'recorded' && this.recorded.status === 'loading' ? 'loading' : this.tanpuraSource,
       practiceSeconds: this.practiced + running,
     };
   }

@@ -892,6 +892,9 @@ input[type='range']::-moz-range-thumb {
   color: var(--dim);
   font-size: 0.78rem;
 }
+.tanpura-note a {
+  color: var(--gold-bright);
+}
 
 /* ---------- Metronome legend ---------- */
 .legend {
