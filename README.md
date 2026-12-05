@@ -80,6 +80,19 @@ The picture in the tanpura panel is a
 from The Metropolitan Museum of Art's open access collection (CC0), cut out from
 its backdrop, laid on its side and mirrored (`src/assets/tanpura.webp`).
 
+## Icons and link preview
+
+`public/favicon.svg` is the icon. `favicon.ico`, `apple-touch-icon.png` and the
+1200×630 link preview card `og-image.jpg` are built from it, the tanpura picture
+and the app's fonts, and committed.
+
+```bash
+npm run images:build   # rebuild them (needs Chrome and ffmpeg)
+```
+
+The preview tags in `index.html` hold the live site's full address; change them
+if the app moves.
+
 ## Features
 
 - **Taals:** Teental (16), with two lehras in Desh and one each in Alhaiya
