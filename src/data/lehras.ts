@@ -9,6 +9,7 @@ const DESH = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
 const ALHAIYA_BILAWAL = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
 const BHOOP = ['S', 'R', 'G', 'P', 'D'];
 const JANASAMOHINI = ['S', 'R', 'G', 'P', 'D', 'n'];
+const BHINNA_SHADJ = ['S', 'G', 'm', 'D', 'N'];
 
 export const LEHRAS: Lehra[] = [
   {
@@ -22,6 +23,19 @@ export const LEHRAS: Lehra[] = [
       'n', 'P', 'R m', 'P D',
       'm', 'G', 'R R', '.N S',
       'R', 'm', 'P', 'N N',
+    ],
+  },
+  {
+    id: 'teental-desh-2',
+    taalId: 'teental',
+    name: 'Desh lehra 2',
+    raga: 'Desh',
+    ragaNotes: DESH,
+    beats: [
+      'N', '-', '-', "S'",
+      'P', 'N', "S'", "R'",
+      'n', '-', '-', 'D',
+      'P', 'D', 'm', 'P',
     ],
   },
   {
@@ -61,6 +75,19 @@ export const LEHRAS: Lehra[] = [
       'n', 'D P', 'G P', 'D n',
       'D', 'P', 'G', 'R .n',
       'S', 'G', 'P', "n R'",
+    ],
+  },
+  {
+    id: 'teental-bhinna-shadj',
+    taalId: 'teental',
+    name: 'Bhinna Shadj lehra',
+    raga: 'Bhinna Shadj',
+    ragaNotes: BHINNA_SHADJ,
+    beats: [
+      "S'", '-', "S'", '-',
+      'D', '-', 'm', '-',
+      'G', '-', 'S', '-',
+      'G', 'm', 'D', 'N',
     ],
   },
   {

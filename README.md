@@ -82,8 +82,9 @@ its backdrop, laid on its side and mirrored (`src/assets/tanpura.webp`).
 
 ## Features
 
-- **Taals:** Teental (16), with lehras in Desh, Alhaiya Bilawal, Bhoop and
-  Janasamohini; Jhaptaal (10) and Rupak (7), with one lehra each.
+- **Taals:** Teental (16), with two lehras in Desh and one each in Alhaiya
+  Bilawal, Bhoop, Janasamohini and Bhinna Shadj; Jhaptaal (10) and Rupak (7),
+  with one lehra each.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
   marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
   is switched on (off by default); avartan counter; practice timer.
