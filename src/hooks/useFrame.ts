@@ -7,9 +7,6 @@ export interface FrameView {
   beatIndex: number | null;
   cycle: number;
   practiceSeconds: number;
-  pluckString: number | null;
-  /** Changes with every pluck, so the display can restart its animation. */
-  pluckId: number;
   tanpuraSource: TanpuraSource;
   harmoniumSource: HarmoniumSource;
 }
@@ -18,8 +15,6 @@ const EMPTY: FrameView = {
   beatIndex: null,
   cycle: 0,
   practiceSeconds: 0,
-  pluckString: null,
-  pluckId: 0,
   tanpuraSource: 'synth',
   harmoniumSource: 'synth',
 };
@@ -29,8 +24,6 @@ function same(a: FrameView, b: FrameView): boolean {
     a.beatIndex === b.beatIndex &&
     a.cycle === b.cycle &&
     a.practiceSeconds === b.practiceSeconds &&
-    a.pluckString === b.pluckString &&
-    a.pluckId === b.pluckId &&
     a.tanpuraSource === b.tanpuraSource &&
     a.harmoniumSource === b.harmoniumSource
   );
@@ -38,7 +31,7 @@ function same(a: FrameView, b: FrameView): boolean {
 
 /**
  * Samples the engine on every animation frame and re-renders only when the
- * beat, cycle, whole second, tanpura pluck or sound source changes. Change `refresh` to
+ * beat, cycle, whole second or sound source changes. Change `refresh` to
  * re-read once while inactive (e.g. after resetting the practice timer).
  */
 export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): FrameView {
@@ -51,8 +44,6 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         beatIndex: f.beat?.index ?? null,
         cycle: f.beat?.cycle ?? 0,
         practiceSeconds: Math.floor(f.practiceSeconds),
-        pluckString: f.pluck?.string ?? null,
-        pluckId: f.pluck ? Math.round(f.pluck.time * 1000) : 0,
         tanpuraSource: f.tanpuraSource,
         harmoniumSource: f.harmoniumSource,
       };

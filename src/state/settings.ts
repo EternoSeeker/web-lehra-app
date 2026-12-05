@@ -13,6 +13,8 @@ export interface Settings {
   saIndex: number;
   fineCents: number;
   lehraOn: boolean;
+  /** Whether the full-cycle display shows the lehra's sargam under the bols. */
+  showNotes: boolean;
   metronomeOn: boolean;
   /** Not saved: sound only starts on an explicit tap. */
   tanpuraOn: boolean;
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   saIndex: 1, // C♯ (Kali 1)
   fineCents: 0,
   lehraOn: true,
+  showNotes: false,
   metronomeOn: true,
   tanpuraOn: false,
   tanpuraFirst: 'P',
@@ -102,6 +105,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     saIndex: Math.round(num(raw.saIndex, d.saIndex, 0, 11)),
     fineCents: Math.round(num(raw.fineCents, d.fineCents, -50, 50)),
     lehraOn: typeof raw.lehraOn === 'boolean' ? raw.lehraOn : d.lehraOn,
+    showNotes: typeof raw.showNotes === 'boolean' ? raw.showNotes : d.showNotes,
     metronomeOn: typeof raw.metronomeOn === 'boolean' ? raw.metronomeOn : d.metronomeOn,
     tanpuraOn: typeof raw.tanpuraOn === 'boolean' ? raw.tanpuraOn : d.tanpuraOn,
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,

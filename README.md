@@ -73,14 +73,19 @@ npm run dev
   semitones. Sa–Ma has A to E; F to G♯ are E raised 1–4 semitones.
 - There is no Ni recording, so Ni uses the synth.
 - Raising a recording, or fine tuning it, also changes its speed. The speed
-  slider only affects the synth, and the strings do not animate for recordings.
+  slider only affects the synth.
+
+The picture in the tanpura panel is a
+[Tanjore tambura](https://commons.wikimedia.org/wiki/File:Tanjore_T%C4%81mb%C5%ABra_(male)_MET_DP165287.jpg)
+from The Metropolitan Museum of Art's open access collection (CC0), cut out from
+its backdrop, laid on its side and mirrored (`src/assets/tanpura.webp`).
 
 ## Features
 
 - **Taals:** Teental (16), Jhaptaal (10) and Rupak (7), with one lehra each.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
-  marks; full-cycle notation with theka bols and sargam; avartan counter;
-  practice timer.
+  marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
+  is switched on (off by default); avartan counter; practice timer.
 - **Laya:** 30–300 BPM by slider, typed value, ±1 or ±5, tap tempo, or ½× / 2×.
   Changes apply while playing.
 - **Sa:** any of the 12 keys (also labelled safed/kali) plus ±50 cents of fine

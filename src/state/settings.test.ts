@@ -59,6 +59,12 @@ describe('settings', () => {
     expect(sanitize({ harmoniumSound: 'organ' as never }).harmoniumSound).toBe('recorded');
   });
 
+  it('hides the lehra notes unless they were switched on', () => {
+    expect(sanitize({}).showNotes).toBe(false);
+    expect(sanitize({ showNotes: true }).showNotes).toBe(true);
+    expect(sanitize({ showNotes: 'yes' as never }).showNotes).toBe(false);
+  });
+
   it('picks a lehra that belongs to the taal', () => {
     const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-desh' });
     expect(s.lehraId).toBe('jhaptaal-kirwani');

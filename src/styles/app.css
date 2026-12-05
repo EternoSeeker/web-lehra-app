@@ -633,6 +633,13 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---------- Cycle grid ---------- */
+.cycle-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+}
+
 .cycle-grid {
   display: grid;
   gap: 12px;
@@ -843,106 +850,21 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---------- Tanpura ---------- */
-.tanpura-strings {
-  position: relative;
-  height: 150px;
-  margin: 0 auto 6px;
-  max-width: 260px;
-  border-radius: 50% 50% 12px 12px / 18% 18% 12px 12px;
-  background:
-    radial-gradient(ellipse at 50% 110%, rgba(150, 82, 30, 0.55), transparent 70%),
-    linear-gradient(180deg, rgba(120, 62, 24, 0.25), rgba(90, 40, 16, 0.45));
-  border: 1px solid rgba(201, 161, 90, 0.35);
-}
-
-.tanpura-strings svg {
-  position: absolute;
-  inset: 0;
+/* A warm pool of light, so the dark wood stands out from the panel. */
+.tanpura-photo {
+  display: block;
   width: 100%;
-  height: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: -4px auto 0;
+  background: radial-gradient(ellipse closest-side, rgba(242, 160, 70, 0.17), transparent);
+  filter: brightness(0.8) saturate(0.85);
+  transition: filter 0.3s;
+}
+.tanpura.on .tanpura-photo {
+  filter: drop-shadow(0 0 6px rgba(242, 140, 40, 0.45));
 }
 
-.tanpura-bridge {
-  fill: none;
-  stroke: var(--ivory);
-  stroke-opacity: 0.6;
-  stroke-width: 3;
-}
-
-.string {
-  stroke: var(--gold-bright);
-  stroke-width: 1.2;
-  stroke-opacity: 0.75;
-  vector-effect: non-scaling-stroke;
-}
-.string.thick {
-  stroke-width: 2.2;
-}
-.string.plucked {
-  stroke: var(--saffron-bright);
-  stroke-opacity: 1;
-  animation: shimmer 1.4s ease-out;
-  filter: drop-shadow(0 0 4px var(--saffron));
-}
-
-@keyframes shimmer {
-  0% {
-    stroke-width: 4;
-    transform: translateX(1.5px);
-  }
-  8% {
-    transform: translateX(-1.5px);
-  }
-  16% {
-    transform: translateX(1px);
-  }
-  24% {
-    transform: translateX(-1px);
-  }
-  32% {
-    transform: translateX(0.5px);
-  }
-  100% {
-    stroke-width: 1.4;
-    transform: none;
-  }
-}
-
-.string-labels {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  display: grid;
-  grid-template-columns: repeat(4, 36px);
-  justify-content: center;
-  transform: translateY(100%);
-  padding-top: 4px;
-}
-.string-labels span {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: var(--font-display);
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.1;
-}
-.string-labels small {
-  font-family: var(--font-ui);
-  font-size: 0.62rem;
-  color: var(--dim);
-}
-.string-labels .active {
-  color: var(--saffron-bright);
-}
-.tanpura .field {
-  margin-top: 40px;
-}
-.tanpura .field.sound {
-  margin-top: 12px;
-}
 .tanpura .slider input:disabled {
   opacity: 0.4;
 }

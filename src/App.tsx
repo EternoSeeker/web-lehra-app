@@ -104,7 +104,13 @@ export default function App() {
               countReset();
             }}
           />
-          <CycleGrid taal={taal} lehra={lehra} beatIndex={frame.beatIndex} />
+          <CycleGrid
+            taal={taal}
+            lehra={lehra}
+            beatIndex={frame.beatIndex}
+            showNotes={settings.showNotes}
+            onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
+          />
         </section>
 
         <div className="controls">
@@ -124,8 +130,6 @@ export default function App() {
             on={settings.tanpuraOn}
             first={settings.tanpuraFirst}
             cycle={settings.tanpuraCycle}
-            plucked={frame.pluckString}
-            pluckId={frame.pluckId}
             saHz={tanpuraSaFrequency(settings.saIndex, settings.fineCents)}
             sound={settings.tanpuraSound}
             source={frame.tanpuraSource}
