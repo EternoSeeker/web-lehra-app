@@ -6,9 +6,11 @@ import { Sargam } from './Sargam';
 
 /** The whole avartan as notation: vibhags in balanced rows, each matra with bol and swaras. */
 export function CycleGrid({ taal, lehra, beatIndex }: { taal: Taal; lehra: Lehra; beatIndex: number | null }) {
+  // On a phone, eight matras in a row do not fit: a divided matra needs ~50px.
+  const phone = useMediaQuery('(max-width: 520px)');
   const narrow = useMediaQuery('(max-width: 560px)');
   const starts = vibhagStarts(taal);
-  const rows = splitRows(taal.vibhags, narrow ? 8 : 12);
+  const rows = splitRows(taal.vibhags, phone ? 5 : narrow ? 8 : 12);
   return (
     <div className="cycle-grid" role="table" aria-label={`${taal.name} theka and ${lehra.name}`}>
       {rows.map((row, r) => (

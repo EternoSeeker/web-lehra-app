@@ -20,10 +20,10 @@
 
 @media (max-width: 900px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .controls {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   }
 }
 
@@ -53,6 +53,7 @@
 }
 
 .tagline {
+  text-wrap: balance;
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.95rem;
@@ -167,6 +168,12 @@ button {
 
 .button-row button:active {
   transform: translateY(1px);
+}
+
+/* Tap tempo gets the room: it is the longest label and the one hit in rhythm. */
+.button-row.tap-row {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 2fr 1fr;
 }
 
 .tap-button {
@@ -315,7 +322,7 @@ input[type='range']::-moz-range-thumb {
 /* ---------- Taal selector ---------- */
 .taal-selector {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -1038,5 +1045,70 @@ kbd {
   }
   .slider {
     grid-template-columns: 76px 1fr 44px;
+  }
+}
+
+/* The narrowest phones */
+@media (max-width: 380px) {
+  .play-button {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .transport {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .cycle-grid {
+    gap: 10px;
+  }
+  .sa-grid {
+    gap: 5px;
+  }
+  .slider {
+    gap: 8px;
+    grid-template-columns: 74px 1fr 38px;
+  }
+  /* Harmonium labels and their buttons do not fit side by side. */
+  .mixer .field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .mixer .segmented {
+    grid-auto-columns: 1fr;
+  }
+}
+
+/* Finger-sized targets on touch screens */
+@media (pointer: coarse) {
+  .toggle {
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+  .segmented button {
+    min-width: 44px;
+    min-height: 40px;
+  }
+  .button-row button {
+    min-height: 44px;
+  }
+  .link-button {
+    min-width: 44px;
+    min-height: 40px;
+  }
+  input[type='range'] {
+    height: 36px;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+  .slider {
+    margin-top: 6px;
   }
 }

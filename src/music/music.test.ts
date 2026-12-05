@@ -92,6 +92,10 @@ describe('taal structure', () => {
     expect(splitRows([2, 3, 2, 3], 12)).toEqual([[0, 1, 2, 3]]);
     expect(splitRows([2, 3, 2, 3], 8)).toEqual([[0, 1], [2, 3]]);
     expect(splitRows([3, 4], 4)).toEqual([[0], [1]]); // Rupak-like
+    // Phone width
+    expect(splitRows([4, 4, 4, 4], 5)).toEqual([[0], [1], [2], [3]]);
+    expect(splitRows([2, 3, 2, 3], 5)).toEqual([[0, 1], [2, 3]]);
+    expect(splitRows([3, 2, 2], 5)).toEqual([[0], [1, 2]]);
   });
 
   it('names the laya', () => {

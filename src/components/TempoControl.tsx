@@ -58,7 +58,7 @@ export function TempoControl(props: {
         <button type="button" onClick={() => props.onNudge(1)} aria-label="Faster by 1">+1</button>
         <button type="button" onClick={() => props.onNudge(5)} aria-label="Faster by 5">+5</button>
       </div>
-      <div className="button-row">
+      <div className="button-row tap-row">
         <button type="button" onClick={() => props.onSet(props.bpm / 2)} title="Half tempo">
           ½×
         </button>
