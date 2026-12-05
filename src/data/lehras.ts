@@ -6,6 +6,9 @@ import type { Lehra } from './types';
  */
 const KHAMAJ = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
 const DESH = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
+const ALHAIYA_BILAWAL = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
+const BHOOP = ['S', 'R', 'G', 'P', 'D'];
+const JANASAMOHINI = ['S', 'R', 'G', 'P', 'D', 'n'];
 
 export const LEHRAS: Lehra[] = [
   {
@@ -19,6 +22,45 @@ export const LEHRAS: Lehra[] = [
       'n', 'P', 'R m', 'P D',
       'm', 'G', 'R R', '.N S',
       'R', 'm', 'P', 'N N',
+    ],
+  },
+  {
+    id: 'teental-alhaiya-bilawal',
+    taalId: 'teental',
+    name: 'Alhaiya Bilawal lehra',
+    raga: 'Alhaiya Bilawal',
+    ragaNotes: ALHAIYA_BILAWAL,
+    beats: [
+      "S'", "S'", "S'", "N S'",
+      'D', 'n', 'D', 'P',
+      'G', 'm', 'R', 'R',
+      'G', 'P', 'D', 'N',
+    ],
+  },
+  {
+    id: 'teental-bhoop',
+    taalId: 'teental',
+    name: 'Bhoop lehra',
+    raga: 'Bhoop',
+    ragaNotes: BHOOP,
+    beats: [
+      "S'", '-', 'D', 'P',
+      'G', 'R', 'G', 'P',
+      'G', 'R', 'S', 'R',
+      'G', 'P', '-', 'D',
+    ],
+  },
+  {
+    id: 'teental-janasamohini',
+    taalId: 'teental',
+    name: 'Janasamohini lehra',
+    raga: 'Janasamohini',
+    ragaNotes: JANASAMOHINI,
+    beats: [
+      "S'", "S'", "S'", "P S'",
+      'n', 'D P', 'G P', 'D n',
+      'D', 'P', 'G', 'R .n',
+      'S', 'G', 'P', "n R'",
     ],
   },
   {

@@ -82,7 +82,8 @@ its backdrop, laid on its side and mirrored (`src/assets/tanpura.webp`).
 
 ## Features
 
-- **Taals:** Teental (16), Jhaptaal (10) and Rupak (7), with one lehra each.
+- **Taals:** Teental (16), with lehras in Desh, Alhaiya Bilawal, Bhoop and
+  Janasamohini; Jhaptaal (10) and Rupak (7), with one lehra each.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
   marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
   is switched on (off by default); avartan counter; practice timer.
@@ -163,8 +164,8 @@ short break between; use `-` to sustain instead.
 uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
 listed for a taal is that taal's default.
 
-The Teental lehra is in raga Desh and the Rupak lehra in Khamaj. The Jhaptaal (Kirwani) lehra
-is a simple draft written for this app, not a traditional composition.
+The Jhaptaal (Kirwani) lehra is a simple draft written for this app, not a
+traditional composition.
 
 ## How it works
 
