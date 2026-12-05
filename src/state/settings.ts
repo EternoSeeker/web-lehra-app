@@ -1,6 +1,6 @@
 import { getTaal } from '../data/taals';
 import { getLehra, lehrasForTaal } from '../data/lehras';
-import { DEFAULT_REEDS, REEDS, type ReedStops } from '../audio/instruments/harmonium';
+import { DEFAULT_REEDS, REEDS, type HarmoniumSound, type ReedStops } from '../audio/instruments/harmonium';
 import type { TanpuraSound } from '../audio/engine';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import type { Volumes } from '../audio/mixer';
@@ -23,6 +23,8 @@ export interface Settings {
   tanpuraCycle: number;
   /** Harmonium reed banks used for the lehra. */
   reeds: ReedStops;
+  /** `recorded` falls back to the synth until its samples have loaded. */
+  harmoniumSound: HarmoniumSound;
   volumes: Volumes;
 }
 
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tanpuraSound: 'recorded',
   tanpuraCycle: 5,
   reeds: DEFAULT_REEDS,
+  harmoniumSound: 'recorded',
   volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, metronome: 0.6 },
 };
 
@@ -105,6 +108,8 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     tanpuraSound: raw.tanpuraSound === 'synth' || raw.tanpuraSound === 'recorded' ? raw.tanpuraSound : d.tanpuraSound,
     tanpuraCycle: num(raw.tanpuraCycle, d.tanpuraCycle, TANPURA_CYCLE_MIN, TANPURA_CYCLE_MAX),
     reeds,
+    harmoniumSound:
+      raw.harmoniumSound === 'synth' || raw.harmoniumSound === 'recorded' ? raw.harmoniumSound : d.harmoniumSound,
     volumes: { master: vol('master'), lehra: vol('lehra'), tanpura: vol('tanpura'), metronome: vol('metronome') },
   };
 }

@@ -1,6 +1,7 @@
-import { REEDS, type Reed, type ReedStops } from '../audio/instruments/harmonium';
+import { REEDS, type HarmoniumSound, type HarmoniumSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
 import type { Volumes } from '../audio/mixer';
-import { Panel, Slider, Toggle } from './controls';
+import { HARMONIUM_PAGE } from '../audio/samples/harmoniumSamples';
+import { Panel, Segmented, Slider, Toggle } from './controls';
 
 const ROWS: { key: keyof Volumes; label: string }[] = [
   { key: 'lehra', label: 'Lehra' },
@@ -42,6 +43,21 @@ function ReedStopsPicker(props: { reeds: ReedStops; onChange: (reeds: ReedStops)
   );
 }
 
+/** What is sounding when "Recorded" is chosen, with credit for the recordings. */
+function SampleNote({ source }: { source: HarmoniumSource }) {
+  if (source === 'fallback') return <>Could not load the harmonium recordings, so some notes use the synth.</>;
+  return (
+    <>
+      {source === 'loading' && 'Loading… '}
+      Harmonium samples by{' '}
+      <a href={HARMONIUM_PAGE} target="_blank" rel="noreferrer">
+        cabled_mess
+      </a>
+      , from a recording by donyaquick (CC0).
+    </>
+  );
+}
+
 export function Mixer(props: {
   volumes: Volumes;
   onVolume: (channel: keyof Volumes, value: number) => void;
@@ -49,6 +65,9 @@ export function Mixer(props: {
   onLehra: (on: boolean) => void;
   reeds: ReedStops;
   onReeds: (reeds: ReedStops) => void;
+  sound: HarmoniumSound;
+  source: HarmoniumSource;
+  onSound: (sound: HarmoniumSound) => void;
 }) {
   return (
     <Panel
@@ -57,6 +76,23 @@ export function Mixer(props: {
       actions={<Toggle label="Lehra" checked={props.lehraOn} onChange={props.onLehra} hint="L" />}
     >
       <ReedStopsPicker reeds={props.reeds} onChange={props.onReeds} />
+      <div className="field">
+        <span className="field-label">Harmonium sound</span>
+        <Segmented
+          label="Harmonium sound"
+          value={props.sound}
+          onChange={props.onSound}
+          options={[
+            { value: 'synth', label: 'Synth' },
+            { value: 'recorded', label: 'Recorded' },
+          ]}
+        />
+      </div>
+      {props.sound === 'recorded' && (
+        <p className="sound-note" role="status">
+          <SampleNote source={props.source} />
+        </p>
+      )}
       {ROWS.map((r) => (
         <Slider
           key={r.key}

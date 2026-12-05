@@ -132,11 +132,11 @@ export function TanpuraPanel(props: {
         />
       </div>
       {recorded && (
-        <p className="tanpura-note" role="status">
+        <p className="sound-note" role="status">
           <RecordingNote on={props.on} source={props.source} recording={props.recording} />
         </p>
       )}
-      <p className="tanpura-note">Tanpura Sa {props.saHz.toFixed(2)} Hz</p>
+      <p className="sound-note">Tanpura Sa {props.saHz.toFixed(2)} Hz</p>
     </Panel>
   );
 }

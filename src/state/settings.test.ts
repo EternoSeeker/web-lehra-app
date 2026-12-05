@@ -53,6 +53,12 @@ describe('settings', () => {
     expect(sanitize({ reeds: { bass: 'yes' } as never }).reeds.bass).toBe(DEFAULT_SETTINGS.reeds.bass);
   });
 
+  it('plays the recorded harmonium unless the synth was chosen', () => {
+    expect(sanitize({}).harmoniumSound).toBe('recorded');
+    expect(sanitize({ harmoniumSound: 'synth' }).harmoniumSound).toBe('synth');
+    expect(sanitize({ harmoniumSound: 'organ' as never }).harmoniumSound).toBe('recorded');
+  });
+
   it('picks a lehra that belongs to the taal', () => {
     const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-desh' });
     expect(s.lehraId).toBe('jhaptaal-kirwani');

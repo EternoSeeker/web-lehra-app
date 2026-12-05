@@ -2,7 +2,7 @@ import type { Lehra, Taal } from '../data/types';
 import { compileLehra, type NoteEvent } from '../music/sequence';
 import { swaraFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
-import { Harmonium, type ReedStops } from './instruments/harmonium';
+import { Harmonium, type HarmoniumSound, type HarmoniumSource, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
 import { RecordedTanpura } from './instruments/tanpuraRecorded';
@@ -26,6 +26,7 @@ export interface EngineConfig {
   tanpuraFirst: TanpuraFirst;
   tanpuraCycle: number;
   reeds: ReedStops;
+  harmoniumSound: HarmoniumSound;
   volumes: Volumes;
 }
 
@@ -39,6 +40,7 @@ export interface Frame {
   beat: ScheduledBeat | null;
   pluck: Pluck | null;
   tanpuraSource: TanpuraSource;
+  harmoniumSource: HarmoniumSource;
   /** Seconds played in this session (accumulates across Play/Stop). */
   practiceSeconds: number;
 }
@@ -114,6 +116,7 @@ export class LehraEngine {
   play(): void {
     const ctx = this.unlock();
     this.scheduler.setMatras(this.config.taal.matras);
+    this.harmonium.retry();
     this.playStart = ctx.currentTime + START_DELAY;
     this.scheduler.start(this.playStart);
     this.playing = true;
@@ -149,6 +152,8 @@ export class LehraEngine {
     this.mixer.setVolumes(next.volumes);
     this.scheduler.setBpm(next.bpm);
     this.harmonium.setReeds(next.reeds);
+    this.harmonium.setSound(next.harmoniumSound);
+    this.harmonium.prepare(this.compiled.flat().map((ev) => swaraFrequency(next.saHz, ev.semitones)));
 
     if (prev && this.playing && (next.taal !== prev.taal || next.lehra !== prev.lehra)) {
       // Changing taal or lehra restarts from sam.
@@ -224,7 +229,13 @@ export class LehraEngine {
 
   getFrame(): Frame {
     if (!this.ctx) {
-      return { beat: null, pluck: null, tanpuraSource: this.tanpuraSource, practiceSeconds: this.practiced };
+      return {
+        beat: null,
+        pluck: null,
+        tanpuraSource: this.tanpuraSource,
+        harmoniumSource: this.config.harmoniumSound,
+        practiceSeconds: this.practiced,
+      };
     }
     const t = this.audibleTime();
     const running = this.playing ? Math.max(0, t - this.playStart) : 0;
@@ -233,6 +244,7 @@ export class LehraEngine {
       pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
       tanpuraSource:
         this.tanpuraSource === 'recorded' && this.recorded.status === 'loading' ? 'loading' : this.tanpuraSource,
+      harmoniumSource: this.harmonium.source,
       practiceSeconds: this.practiced + running,
     };
   }

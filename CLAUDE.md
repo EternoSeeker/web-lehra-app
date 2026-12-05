@@ -10,6 +10,7 @@ npm run dev            # http://localhost:5173
 npm test               # unit tests (Node, no Web Audio: keep logic pure)
 npm run build          # type-check and build
 npm run tanpura:fetch  # local copies of the recordings for the dev server (~1 GB)
+npm run harmonium:build  # rebuild the harmonium samples (needs ffmpeg)
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
@@ -17,8 +18,10 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 
 - Commit and push only when asked. No `Co-Authored-By` trailer.
 - The repo is public, and every push to `main` deploys to GitHub Pages.
-- Never commit audio (`local-audio/` is ignored) or files containing local paths
-  or personal details.
+- Never commit unlicensed audio or local test recordings (`local-audio/` is
+  ignored). CC0 audio that the app needs, such as `public/samples/harmonium/`,
+  may be committed.
+- Never commit files containing local paths or personal details.
 
 ## Tanpura: where things stand (2026-12-05)
 
@@ -33,6 +36,14 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   Play build until permission is in writing.
 - Background and plan: `reports/Tanpura sound samples and plan.md`. It was written
   before the implementation, so this section is newer where they differ.
+
+## Harmonium samples (2026-12-05)
+
+- Recorded sound is the default; `public/samples/harmonium/` (about 2 MB) is built
+  from a CC0 Freesound pack (see `README.md`) and committed to the repo. The app
+  and its tests need these files.
+- Built from the 128 kbps public previews. The original WAVs need a Freesound login.
+- Checked offline only (ffmpeg and Python): not yet heard in any browser.
 
 ## Open items
 

@@ -1,3 +1,5 @@
+import { HARMONIUM_DIR, pickSample } from '../samples/harmoniumSamples';
+import { SampleBank } from '../samples/sampleBank';
 import { VoiceSet, type Instrument } from './types';
 
 /**
@@ -6,6 +8,10 @@ import { VoiceSet, type Instrument } from './types';
  */
 export type Reed = 'bass' | 'male' | 'female';
 export type ReedStops = Record<Reed, boolean>;
+
+export type HarmoniumSound = 'synth' | 'recorded';
+/** What is actually sounding; the synth covers for samples that are loading or missing. */
+export type HarmoniumSource = 'synth' | 'loading' | 'recorded' | 'fallback';
 
 export const REEDS: Reed[] = ['bass', 'male', 'female'];
 export const DEFAULT_REEDS: ReedStops = { bass: true, male: true, female: false };
@@ -84,9 +90,23 @@ const RELEASE_TAU = 0.045;
 const PEAK = 0.1;
 const AIR_LEVEL = 0.05;
 const REVERB_WET = 0.16;
+// Brings the samples (-20 dB RMS) level with the synthesized voice.
+const SAMPLE_PEAK = 0.72;
+const SAMPLE_RELEASE_TAU = 0.05;
+// The recordings already carry their own box and some room.
+const SAMPLE_WET = 0.09;
+
+/** The sample files needed to play these notes with the drawn reeds. */
+export function samplesFor(freqs: number[], layout: ReedSpec[]): string[] {
+  return [...new Set(freqs.flatMap((f) => layout.map((r) => pickSample(f * r.ratio).sample.file)))];
+}
 
 /**
- * Harmonium voice, after the virtual harmonium at playthenote.com (a bright
+ * The lehra's harmonium. By default each reed plays a recording of that key
+ * (see `harmoniumSamples.ts`). The synthesized voice is the alternative, and
+ * plays any note whose recordings have not arrived.
+ *
+ * The synthesized voice is after the virtual harmonium at playthenote.com (a bright
  * sawtooth reed shaped by a band-pass "body", near-instant attack, smooth
  * release), with the parts that make a real hand harmonium recognisable:
  * selectable bass/male/female reed banks slightly out of tune with each other,
@@ -96,6 +116,9 @@ const REVERB_WET = 0.16;
 export class Harmonium implements Instrument {
   readonly output: GainNode;
   private readonly input: GainNode;
+  private readonly sampleInput: BiquadFilterNode;
+  private readonly bank: SampleBank<AudioBuffer>;
+  private sound: HarmoniumSound = 'recorded';
   private readonly wave: PeriodicWave;
   private readonly noise: AudioBuffer;
   private readonly voices = new VoiceSet();
@@ -136,9 +159,20 @@ export class Harmonium implements Instrument {
     ir.copyToChannel(l, 0);
     ir.copyToChannel(r, 1);
     room.buffer = ir;
-    const wet = ctx.createGain();
-    wet.gain.value = REVERB_WET;
-    body.connect(room).connect(wet).connect(this.output);
+    room.connect(this.output);
+    const send = (from: AudioNode, level: number) => {
+      const wet = ctx.createGain();
+      wet.gain.value = level;
+      from.connect(wet).connect(room);
+    };
+    send(body, REVERB_WET);
+
+    // Samples need only rumble removed, and the top softened for notes raised far.
+    this.sampleInput = this.biquad('highpass', 45, 0.7);
+    const soften = this.biquad('lowpass', 8500, 0.5);
+    this.sampleInput.connect(soften).connect(this.output);
+    send(soften, SAMPLE_WET);
+    this.bank = new SampleBank((file) => this.fetchSample(file));
 
     this.wave = ctx.createPeriodicWave(new Float32Array(40), reedHarmonics(40));
 
@@ -164,20 +198,90 @@ export class Harmonium implements Instrument {
     this.layout = reedLayout(stops);
   }
 
-  noteOn(freq: number, time: number, duration: number, velocity = 1): void {
-    const ctx = this.ctx;
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    gain.connect(this.input);
+  setSound(sound: HarmoniumSound): void {
+    this.sound = sound;
+  }
 
-    // The key opens a valve almost instantly; each reed then takes a moment to speak.
-    const peak = PEAK * velocity;
+  /** Fetch the recordings for the notes about to be played. */
+  prepare(freqs: number[]): void {
+    if (this.sound === 'recorded') this.bank.want(samplesFor(freqs, this.layout));
+  }
+
+  retry(): void {
+    if (this.sound === 'recorded') this.bank.retry();
+  }
+
+  get source(): HarmoniumSource {
+    if (this.sound === 'synth') return 'synth';
+    const status = this.bank.status;
+    return status === 'ready' ? 'recorded' : status === 'failed' ? 'fallback' : 'loading';
+  }
+
+  noteOn(freq: number, time: number, duration: number, velocity = 1): void {
+    const reeds = this.sound === 'recorded' ? this.recordings(freq) : null;
+    if (reeds) this.playRecorded(reeds, time, duration, velocity);
+    else this.playSynth(freq, time, duration, velocity);
+  }
+
+  /** A loaded recording for every drawn reed, or null if any is still missing. */
+  private recordings(freq: number) {
+    const found = [];
+    for (const reed of this.layout) {
+      const { sample, rate } = pickSample(freq * reed.ratio);
+      const buffer = this.bank.get(sample.file);
+      if (!buffer) return null;
+      found.push({ reed, sample, buffer, rate: rate * 2 ** (reed.cents / 1200) });
+    }
+    return found;
+  }
+
+  private async fetchSample(file: string): Promise<AudioBuffer> {
+    const res = await fetch(`${import.meta.env.BASE_URL}${HARMONIUM_DIR}/${file}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return this.ctx.decodeAudioData(await res.arrayBuffer());
+  }
+
+  /** Gain for one key: opens quickly, holds, and closes after `duration`. */
+  private key(to: AudioNode, peak: number, time: number, duration: number, releaseTau: number) {
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(to);
     const releaseAt = Math.max(time + VALVE_OPEN, time + duration);
     gain.gain.setValueAtTime(0, time);
     gain.gain.linearRampToValueAtTime(peak, time + VALVE_OPEN);
     gain.gain.setValueAtTime(peak, releaseAt);
-    gain.gain.setTargetAtTime(0, releaseAt, RELEASE_TAU);
-    const end = releaseAt + RELEASE_TAU * 9;
+    gain.gain.setTargetAtTime(0, releaseAt, releaseTau);
+    return { gain, end: releaseAt + releaseTau * 9 };
+  }
+
+  private playRecorded(
+    reeds: NonNullable<ReturnType<Harmonium['recordings']>>,
+    time: number,
+    duration: number,
+    velocity: number,
+  ): void {
+    const { gain, end } = this.key(this.sampleInput, SAMPLE_PEAK * velocity, time, duration, SAMPLE_RELEASE_TAU);
+    const sources = reeds.map(({ reed, sample, buffer, rate }) => {
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = sample.loopStart;
+      source.loopEnd = sample.loopEnd;
+      source.playbackRate.value = rate;
+      const level = this.ctx.createGain();
+      level.gain.value = reed.level;
+      source.connect(level).connect(gain);
+      source.start(time);
+      source.stop(end);
+      return source;
+    });
+    this.voices.add({ gain, sources });
+  }
+
+  private playSynth(freq: number, time: number, duration: number, velocity: number): void {
+    const ctx = this.ctx;
+    // The key opens a valve almost instantly; each reed then takes a moment to speak.
+    const { gain, end } = this.key(this.input, PEAK * velocity, time, duration, RELEASE_TAU);
 
     const sources: AudioScheduledSourceNode[] = [];
     for (const reed of this.layout) {

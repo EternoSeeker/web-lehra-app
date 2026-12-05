@@ -887,12 +887,15 @@ input[type='range']::-moz-range-thumb {
 .tanpura .slider input:disabled {
   opacity: 0.4;
 }
-.tanpura-note {
+.mixer .sound-note {
+  margin-bottom: 12px;
+}
+.sound-note {
   margin: 8px 0 0;
   color: var(--dim);
   font-size: 0.78rem;
 }
-.tanpura-note a {
+.sound-note a {
   color: var(--gold-bright);
 }
 

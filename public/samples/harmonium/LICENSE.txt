@@ -1,0 +1,8 @@
+Harmonium samples, Creative Commons 0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Cut by cabled_mess: https://freesound.org/people/cabled_mess/packs/29512/
+from a recording by donyaquick, made in the Euterpea Studio, Department of
+Computer Science, Yale University: https://freesound.org/people/donyaquick/sounds/330410/
+
+Processed for this app by scripts/build-harmonium.mjs.

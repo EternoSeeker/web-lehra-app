@@ -42,6 +42,7 @@ export default function App() {
       tanpuraFirst: settings.tanpuraFirst,
       tanpuraCycle: settings.tanpuraCycle,
       reeds: settings.reeds,
+      harmoniumSound: settings.harmoniumSound,
       volumes: settings.volumes,
     }),
     [taal, lehra, settings],
@@ -145,6 +146,9 @@ export default function App() {
             onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
             reeds={settings.reeds}
             onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
+            sound={settings.harmoniumSound}
+            source={playing ? frame.harmoniumSource : settings.harmoniumSound}
+            onSound={(harmoniumSound) => dispatch({ type: 'patch', patch: { harmoniumSound } })}
           />
         </div>
       </main>

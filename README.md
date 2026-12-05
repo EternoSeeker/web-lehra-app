@@ -4,9 +4,9 @@ A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
 the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
 and a large matra display.
 
-The harmonium and metronome are synthesized in the browser with the Web Audio
-API, and any Sa and tempo work. The tanpura plays recordings by default, with a
-synthesized tanpura as the alternative and offline fallback.
+The harmonium and tanpura play recordings by default, each with a voice
+synthesized in the browser as the alternative and fallback. The metronome is
+synthesized. Any Sa and tempo work.
 
 **Live app:** https://eternoseeker.github.io/web-lehra-app/
 
@@ -21,6 +21,32 @@ npm run dev      # http://localhost:5173
 npm test         # unit tests
 npm run build    # type-check and build to dist/ (static, host anywhere)
 ```
+
+## Recorded harmonium
+
+Each reed plays a recording of its own key, C2 to D5, from the
+[Harmonium pack](https://freesound.org/people/cabled_mess/packs/29512/) by
+cabled_mess, cut from a recording by
+[donyaquick](https://freesound.org/people/donyaquick/sounds/330410/) at Yale's
+Euterpea Studio. Both are CC0 (public domain), so the app serves its own copies:
+39 files, about 2 MB, in `public/samples/harmonium/`. Only the keys the current
+lehra, Sa and reeds need are loaded.
+
+```bash
+npm run harmonium:build   # rebuild the samples (needs ffmpeg)
+```
+
+The build downloads the public MP3 previews. For better quality, download the
+pack while logged in to Freesound, unzip the WAV files into
+`local-audio/harmonium/` and run the build again.
+
+- The build corrects each key's tuning, shortens its start from 0.1–0.2 s to a
+  few hundredths of a second so quick phrases stay in time, evens out bellows
+  swells and cuts a loop of 2–3.5 s.
+- Bass and female reeds play the keys an octave below and above.
+- Notes above D5 (the upper end of the lehra on high Sa, and much of the female
+  reed) are one steady top key played faster.
+- The synth plays any note whose recordings have not arrived.
 
 ## Recorded tanpura
 
@@ -144,10 +170,11 @@ is a simple draft written for this app, not a traditional composition.
   clock.
 - `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
   each beat into metronome clicks and lehra notes.
-- `src/audio/instruments/`: harmonium voice (sawtooth-like reed through a
-  band-pass body, after the virtual harmonium at playthenote.com, with
-  selectable reed banks slightly out of tune with each other, valve air noise,
-  bellows drift and a small room), additive-synthesis
+- `src/audio/instruments/`: harmonium (looped recordings, or a synthesized
+  sawtooth-like reed through a band-pass body, after the virtual harmonium at
+  playthenote.com, with valve air noise and bellows drift; both have selectable
+  reed banks slightly out of tune with each other and a small room),
+  additive-synthesis
   tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
   and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
   so a recorded-sample instrument can replace either one later.
