@@ -21,15 +21,17 @@ export const SHORTCUTS: [key: string, action: string][] = [
 
 function isTextField(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
+  if (el.closest('[role="listbox"]')) return true; // an open dropdown
   if (el.isContentEditable || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
   if (el instanceof HTMLInputElement) return el.type !== 'checkbox' && el.type !== 'radio' && el.type !== 'button';
   return false;
 }
 
 /**
- * Global keyboard shortcuts. Ignored while typing in a field or adjusting a
- * slider (where arrows already have a meaning). Space always means play/stop,
- * even when a button has focus, so it never "clicks" the last button pressed.
+ * Global keyboard shortcuts. Ignored while typing in a field, adjusting a
+ * slider or choosing from an open list (where the keys already have a meaning).
+ * Otherwise Space means play/stop, even when a button has focus, so it never
+ * "clicks" the last button pressed.
  */
 export function useShortcuts(handlers: ShortcutHandlers): void {
   const ref = useRef(handlers);

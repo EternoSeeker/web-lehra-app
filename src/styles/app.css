@@ -148,9 +148,8 @@ button {
 
 .button-row button,
 .segmented button,
-.taal-tab,
-.sa-key,
-.lehra-pick select {
+.dropdown-button,
+.sa-key {
   background: rgba(255, 240, 210, 0.05);
   border: 1px solid rgba(201, 161, 90, 0.35);
   border-radius: var(--radius-sm);
@@ -160,7 +159,7 @@ button {
 
 .button-row button:hover,
 .segmented button:hover,
-.taal-tab:hover,
+.dropdown-button:hover,
 .sa-key:hover {
   background: rgba(242, 140, 40, 0.12);
   border-color: var(--gold);
@@ -187,8 +186,7 @@ button {
 
 .segmented button[aria-checked='true'],
 .segmented button[aria-pressed='true'],
-.sa-key[aria-checked='true'],
-.taal-tab[aria-checked='true'] {
+.sa-key[aria-checked='true'] {
   background: linear-gradient(180deg, rgba(242, 140, 40, 0.32), rgba(242, 140, 40, 0.16));
   border-color: var(--saffron);
   color: var(--ivory);
@@ -315,55 +313,109 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---------- Taal selector ---------- */
-.taal-tabs {
+.taal-selector {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
 }
 
-.taal-tab {
+.dropdown {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.dropdown > label {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.dropdown-button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   text-align: left;
-  padding: 10px 14px;
+}
+.dropdown .dropdown-button {
+  padding: 8px 14px 10px;
 }
 
-.taal-name {
+.dropdown-button[aria-expanded='true'] {
+  border-color: var(--saffron);
+}
+
+.dropdown-text {
+  min-width: 0;
+}
+
+.dropdown-name {
+  display: block;
   font-family: var(--font-display);
   font-size: 1.25rem;
   color: var(--gold-bright);
 }
 
-.taal-meta {
+.dropdown-meta {
+  display: block;
   color: var(--muted);
   font-size: 0.85rem;
 }
-.taal-meta .deva {
+.dropdown-meta .deva {
   color: inherit;
   font-size: 0.95em;
 }
-
-.lehra-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  color: var(--muted);
-}
-
-.lehra-pick select {
-  min-width: 200px;
-  background-color: var(--bg);
-}
-
-.raga {
-  margin-left: auto;
-}
-.raga strong {
+.dropdown-meta strong {
   color: var(--saffron-bright);
   font-weight: 600;
+}
+
+.dropdown-chevron {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 2px;
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.dropdown-button[aria-expanded='true'] .dropdown-chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.dropdown-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+/* The active option is highlighted, so the list needs no ring of its own. */
+.dropdown-list:focus-visible {
+  outline: none;
+}
+
+.dropdown-list li {
+  padding: 7px 10px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.dropdown-list li[aria-selected='true'] {
+  background: linear-gradient(180deg, rgba(242, 140, 40, 0.32), rgba(242, 140, 40, 0.16));
+}
+.dropdown-list li.active {
+  border-color: var(--saffron);
 }
 
 /* ---------- Beat chakra ---------- */
@@ -986,8 +1038,5 @@ kbd {
   }
   .slider {
     grid-template-columns: 76px 1fr 44px;
-  }
-  .raga {
-    margin-left: 0;
   }
 }
