@@ -8,8 +8,8 @@ import { reedLayout, roomImpulse, type Harmonium, type LehraSource } from './har
 import { VoiceSet, type Instrument } from './types';
 
 const ATTACK = 0.006;
-/** Time constant with which a note dies after its length. The sitar rings on a little. */
-const RELEASE_TAU: Record<SampledInstrumentId, number> = { violin: 0.06, sitar: 0.18, flute: 0.05 };
+/** Time constant with which a note dies after its length. Sitar and piano ring on a little. */
+const RELEASE_TAU: Record<SampledInstrumentId, number> = { violin: 0.06, sitar: 0.18, flute: 0.05, piano: 0.12 };
 // The same level and room as the recorded harmonium.
 const PEAK = 0.72;
 const WET = 0.09;
@@ -43,7 +43,7 @@ function fadeCurve(from: number, to: number): Float32Array {
 }
 
 /**
- * Violin, sitar and flute, played from recordings. The violin joins notes that
+ * Violin, sitar, flute and piano, played from recordings. The violin joins notes that
  * run into each other, as one bow stroke. A note whose recording has not arrived
  * is played by the harmonium's synthesized voice.
  */

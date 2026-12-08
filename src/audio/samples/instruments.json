@@ -38,5 +38,24 @@
     {"midi":76,"file":"e5.mp3","cents":0,"loopStart":1.05,"loopEnd":3.119063},
     {"midi":81,"file":"a5.mp3","cents":0,"loopStart":1.05,"loopEnd":3.052313},
     {"midi":84,"file":"c6.mp3","cents":0,"loopStart":1.05,"loopEnd":3.482896}
+  ]},
+  "piano": {"source":"https://github.com/sgossner/VCSL","license":"CC0-1.0","dir":"samples/piano","samples":[
+    {"midi":52,"file":"e3.mp3","cents":-3.1},
+    {"midi":54,"file":"fs3.mp3","cents":-2.5},
+    {"midi":56,"file":"gs3.mp3","cents":-3.6},
+    {"midi":58,"file":"as3.mp3","cents":-1.4},
+    {"midi":60,"file":"c4.mp3","cents":-2.5},
+    {"midi":62,"file":"d4.mp3","cents":-4.3},
+    {"midi":64,"file":"e4.mp3","cents":1},
+    {"midi":66,"file":"fs4.mp3","cents":-2.3},
+    {"midi":68,"file":"gs4.mp3","cents":0},
+    {"midi":70,"file":"as4.mp3","cents":-2.7},
+    {"midi":72,"file":"c5.mp3","cents":-2.2},
+    {"midi":74,"file":"d5.mp3","cents":-1},
+    {"midi":76,"file":"e5.mp3","cents":-0.5},
+    {"midi":78,"file":"fs5.mp3","cents":-0.1},
+    {"midi":80,"file":"gs5.mp3","cents":-1.6},
+    {"midi":82,"file":"as5.mp3","cents":-0.1},
+    {"midi":84,"file":"c6.mp3","cents":-1.8}
   ]}
 }

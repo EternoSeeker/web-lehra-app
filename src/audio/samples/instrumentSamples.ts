@@ -1,7 +1,7 @@
 /**
  * The lehra's instruments besides the harmonium: recordings every few notes,
  * built by `scripts/build-instruments.mjs` (CC0, see public/samples/). Violin
- * and flute loop for as long as a note lasts; the sitar is plucked and dies away.
+ * and flute loop for as long as a note lasts; sitar and piano notes die away.
  */
 import manifest from './instruments.json';
 
@@ -13,6 +13,7 @@ export const LEHRA_INSTRUMENTS: { id: LehraInstrument; name: string; detail: str
   { id: 'violin', name: 'Violin', detail: 'Bowed' },
   { id: 'sitar', name: 'Sitar', detail: 'Plucked' },
   { id: 'flute', name: 'Flute', detail: 'Concert flute' },
+  { id: 'piano', name: 'Piano', detail: 'Grand piano' },
 ];
 
 export interface InstrumentSample {

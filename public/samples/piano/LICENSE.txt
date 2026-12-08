@@ -1,0 +1,7 @@
+Steinway B grand piano from the Versilian Community Sample Library.
+Creative Commons 0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: https://github.com/sgossner/VCSL
+
+Processed for this app by scripts/build-instruments.mjs.

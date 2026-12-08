@@ -48,6 +48,7 @@ const CREDIT: Record<SampledInstrumentId, { text: string; name: string }> = {
   violin: { text: 'Violin samples from', name: 'VSCO 2 Community Edition' },
   sitar: { text: 'Sitar samples by Dr. Narayan Bhagawan Raikar, from the', name: 'Discord SFZ GM Bank' },
   flute: { text: 'Flute samples from', name: 'VSCO 2 Community Edition' },
+  piano: { text: 'Grand piano samples from the', name: 'Versilian Community Sample Library' },
 };
 
 /** What is sounding when recordings are chosen, with credit for them. */

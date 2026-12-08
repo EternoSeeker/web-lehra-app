@@ -1,13 +1,15 @@
-// Builds the violin, sitar and flute samples in public/samples/ and their
+// Builds the violin, sitar, flute and piano samples in public/samples/ and their
 // manifest. All sources are Creative Commons 0.
 //
 //   violin, flute: VSCO 2 Community Edition by Versilian Studios
 //     https://github.com/sgossner/VSCO-2-CE
 //   sitar: contributed by Dr. Narayan Bhagawan Raikar to the Discord SFZ GM Bank
 //     https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+//   piano: Steinway B grand from the Versilian Community Sample Library
+//     https://github.com/sgossner/VCSL
 //
 // The originals are downloaded to local-audio/instruments/ (git-ignored). Violin
-// and flute get a seamless loop; the sitar is plucked and plays once.
+// and flute get a seamless loop; sitar and piano notes die away and play once.
 //
 // Usage: npm run instruments:build     (needs ffmpeg on the PATH)
 
@@ -48,6 +50,19 @@ const sitarSources = () => {
   }
   return out;
 };
+
+/** The Steinway is recorded every second semitone; these cover E3 to C6. */
+const pianoSources = () =>
+  Object.fromEntries(
+    Array.from({ length: 17 }, (_, i) => midiOf('E3') + 2 * i).map((midi) => [
+      midi,
+      github(
+        'sgossner/VCSL',
+        'c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e',
+        `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_${nameOf(midi)}_vl3_rr1.wav`,
+      ),
+    ]),
+  );
 
 const INSTRUMENTS = {
   violin: {
@@ -91,6 +106,15 @@ const INSTRUMENTS = {
       ]),
     ),
   },
+  piano: {
+    source: 'https://github.com/sgossner/VCSL',
+    credit: 'Steinway B grand piano from the Versilian Community Sample Library',
+    loop: null,
+    onset: 0.3,
+    // Some notes lose overtones when the microphones are mixed.
+    channel: 'auto',
+    sources: pianoSources(),
+  },
 };
 /** Seconds before the loop region: the natural start of the note. */
 const LEAD = 0.6;
@@ -102,10 +126,38 @@ async function download(name, midi, url) {
   await mkdir(dir, { recursive: true });
   const file = new URL(`${midi}${url.slice(url.lastIndexOf('.'))}`, dir);
   if (await stat(file).then((s) => s.size > 0, () => false)) return file;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${name} ${nameOf(midi)}: HTTP ${res.status} from ${url}`);
-  await writeFile(file, Buffer.from(await res.arrayBuffer()));
-  return file;
+  // The large files sometimes drop partway.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await writeFile(file, Buffer.from(await res.arrayBuffer()));
+      return file;
+    } catch (error) {
+      if (attempt === 4) throw new Error(`${name} ${nameOf(midi)}: ${error.message} from ${url}`);
+    }
+  }
+}
+
+/**
+ * Mono samples of a stereo recording: the mix, unless the two sides are so
+ * unlike that mixing would cancel overtones, and then the left side.
+ */
+function decodeUnlessUnlike(file) {
+  const left = decode(file, 0);
+  const right = decode(file, 1);
+  const env = envelope(left, Math.round(0.02 * RATE));
+  const peak = env.reduce((p, v) => Math.max(p, v), 0);
+  const from = env.findIndex((v) => v >= 0.3 * peak) * HOP;
+  let ll = 0;
+  let rr = 0;
+  let lr = 0;
+  for (let i = from; i < Math.min(left.length, from + 2 * RATE); i++) {
+    ll += left[i] ** 2;
+    rr += right[i] ** 2;
+    lr += left[i] * right[i];
+  }
+  return lr / Math.sqrt(ll * rr) < 0.5 ? left : decode(file);
 }
 
 /** Starts the recording where the note speaks, so quick phrases stay in time. */
@@ -180,7 +232,8 @@ for (const [name, spec] of Object.entries(INSTRUMENTS)) {
   let bytes = 0;
   for (const [key, url] of Object.entries(spec.sources)) {
     const midi = Number(key);
-    const raw = trim(decode(await download(name, midi, url), spec.channel), spec.onset);
+    const file = await download(name, midi, url);
+    const raw = trim(spec.channel === 'auto' ? decodeUnlessUnlike(file) : decode(file, spec.channel), spec.onset);
     let out;
     let points = {};
     let body;
@@ -201,12 +254,12 @@ for (const [name, spec] of Object.entries(INSTRUMENTS)) {
     const cents = Number(pitchOffset(tuned, hzOf(midi)).toFixed(1));
     for (let i = 0; i < out.length; i++) out[i] *= scale;
 
-    const file = `${nameOf(midi).replace('#', 's').toLowerCase()}.mp3`;
-    const target = new URL(file, outDir);
+    const mp3 = `${nameOf(midi).replace('#', 's').toLowerCase()}.mp3`;
+    const target = new URL(mp3, outDir);
     encode(out, target);
     bytes += (await stat(target)).size;
     const from = spec.from?.[nameOf(midi)];
-    samples.push({ midi, file, cents, ...points, ...(from && { from }) });
+    samples.push({ midi, file: mp3, cents, ...points, ...(from && { from }) });
     console.log(
       `${name.padEnd(7)}${nameOf(midi).padEnd(4)} ${cents >= 0 ? '+' : ''}${cents} cents  ` +
         (spec.loop ? `loop ${(points.loopEnd - points.loopStart).toFixed(2)} s` : `${seconds(out.length)} s`),

@@ -11,7 +11,7 @@ npm test               # unit tests (Node, no Web Audio: keep logic pure)
 npm run build          # type-check and build
 npm run tanpura:fetch  # local copies of the recordings for the dev server (~1 GB)
 npm run harmonium:build  # rebuild the harmonium samples (needs ffmpeg)
-npm run instruments:build  # rebuild violin, sitar and flute samples (needs ffmpeg)
+npm run instruments:build  # rebuild violin, sitar, flute, piano samples (needs ffmpeg)
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
@@ -46,7 +46,7 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 - Built from the 128 kbps public previews. The original WAVs need a Freesound login.
 - Checked offline only (ffmpeg and Python): not yet heard in any browser.
 
-## Violin, sitar, flute (2026-12-08)
+## Violin, sitar, flute, piano (2026-12-08)
 
 - Built by `scripts/build-instruments.mjs` from CC0 sources (see `README.md`) and
   committed under `public/samples/`.
@@ -55,6 +55,8 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 - The sitar's source is one contributor's set that its bank marks as untested.
 - Violin: the owner picked smooth bowing without slides, left microphone only and
   C5/C♯5 from the E5 recording, over slides and extra room.
+- Piano: the owner picked the Steinway grand over a Yamaha upright. Accordion and
+  clarinet were set aside for now.
 
 ## Open items
 

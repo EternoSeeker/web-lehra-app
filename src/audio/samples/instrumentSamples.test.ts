@@ -37,7 +37,7 @@ describe('instrument samples', () => {
       for (const s of samples) {
         expect(files).toContain(`../../../public/${dir}/${s.file}`);
         expect(Math.abs(s.cents)).toBeLessThan(35);
-        if (id === 'sitar') expect(s.loopEnd).toBeUndefined();
+        if (id === 'sitar' || id === 'piano') expect(s.loopEnd).toBeUndefined();
         else expect(s.loopEnd! - s.loopStart!).toBeGreaterThan(1.9);
       }
     }
@@ -45,7 +45,7 @@ describe('instrument samples', () => {
 
   it('reaches the lehra notes without stretching a recording far', () => {
     // The flute has nothing below C4, so low Sa takes that recording down.
-    const reach: Record<SampledInstrumentId, number> = { violin: 4, sitar: 2, flute: 6 };
+    const reach: Record<SampledInstrumentId, number> = { violin: 4, sitar: 2, flute: 6, piano: 1 };
     for (const id of IDS) {
       for (const freq of lehraNotes) {
         const { sample } = pickInstrumentSample(id, freq);
