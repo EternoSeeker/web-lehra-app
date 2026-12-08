@@ -9,14 +9,16 @@ export interface DropdownOption {
 }
 
 /**
- * A select whose options can show two lines. Closed, it is an ordinary button,
- * so the global shortcuts keep working; open, the list takes the keys.
+ * A select whose options carry a name and a detail: on two lines, or on one
+ * beside its label when compact. Closed, it is an ordinary button, so the global
+ * shortcuts keep working; open, the list takes the keys.
  */
 export function Dropdown(props: {
   label: string;
   value: string;
   options: DropdownOption[];
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -73,7 +75,7 @@ export function Dropdown(props: {
   };
 
   return (
-    <div className="dropdown" ref={root}>
+    <div className={`dropdown${props.compact ? ' compact' : ''}`} ref={root}>
       <label id={`${id}-label`} htmlFor={`${id}-button`}>
         {props.label}
       </label>

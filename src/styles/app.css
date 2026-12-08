@@ -27,6 +27,24 @@
   }
 }
 
+/* Keep the beat in view while using the controls, if the window can hold it. */
+@media (min-width: 901px) and (min-height: 940px) {
+  .layout > .stage {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+/* Two columns of controls: pair the cards by height (Sa beside Metronome). */
+@media (min-width: 620px) and (max-width: 900px) {
+  .controls > .tanpura {
+    order: -2;
+  }
+  .controls > .tempo {
+    order: -3;
+  }
+}
+
 @media (max-width: 520px) {
   .app {
     padding: 12px 10px 24px;
@@ -72,6 +90,8 @@
 
 /* ---------- Panels ---------- */
 .panel {
+  --label-col: 90px;
+  --label-gap: 10px;
   position: relative;
   background: var(--panel);
   border: 1px solid var(--panel-edge);
@@ -79,6 +99,11 @@
   padding: 16px 18px 18px;
   box-shadow: var(--shadow), inset 0 1px 0 rgba(230, 199, 127, 0.08);
   backdrop-filter: blur(6px);
+}
+
+/* Each panel stacks on its own, so lift the one whose list is open. */
+.panel:has(.dropdown-list) {
+  z-index: 10;
 }
 
 /* Brass corner brackets */
@@ -149,8 +174,7 @@ button {
 
 .button-row button,
 .segmented button,
-.dropdown-button,
-.sa-key {
+.dropdown-button {
   background: rgba(255, 240, 210, 0.05);
   border: 1px solid rgba(201, 161, 90, 0.35);
   border-radius: var(--radius-sm);
@@ -160,8 +184,7 @@ button {
 
 .button-row button:hover,
 .segmented button:hover,
-.dropdown-button:hover,
-.sa-key:hover {
+.dropdown-button:hover {
   background: rgba(242, 140, 40, 0.12);
   border-color: var(--gold);
 }
@@ -192,8 +215,7 @@ button {
 }
 
 .segmented button[aria-checked='true'],
-.segmented button[aria-pressed='true'],
-.sa-key[aria-checked='true'] {
+.segmented button[aria-pressed='true'] {
   background: linear-gradient(180deg, rgba(242, 140, 40, 0.32), rgba(242, 140, 40, 0.16));
   border-color: var(--saffron);
   color: var(--ivory);
@@ -215,9 +237,9 @@ button {
 
 .slider {
   display: grid;
-  grid-template-columns: 90px 1fr 48px;
+  grid-template-columns: var(--label-col) 1fr 48px;
   align-items: center;
-  gap: 10px;
+  gap: var(--label-gap);
   margin-top: 10px;
 }
 
@@ -423,6 +445,33 @@ input[type='range']::-moz-range-thumb {
 }
 .dropdown-list li.active {
   border-color: var(--saffron);
+}
+
+/* One line, with the label in the same column as the slider labels. */
+.dropdown.compact {
+  grid-template-columns: var(--label-col) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--label-gap);
+}
+.dropdown.compact .dropdown-button {
+  padding: 4px 14px 5px;
+}
+.compact .dropdown-text,
+.compact .dropdown-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.compact .dropdown-name {
+  min-width: 1.8em;
+  font-size: 1.1rem;
+}
+.compact .dropdown-list {
+  left: calc(var(--label-col) + var(--label-gap));
+  max-height: min(510px, 70vh); /* all twelve keys, where the window allows */
+}
+.compact .dropdown-list li {
+  padding: 3px 10px 4px;
 }
 
 /* ---------- Beat chakra ---------- */
@@ -774,7 +823,7 @@ input[type='range']::-moz-range-thumb {
 /* ---------- Tempo ---------- */
 .bpm-readout {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 10px;
 }
@@ -788,7 +837,7 @@ input[type='range']::-moz-range-thumb {
   font-weight: 700;
   font-size: 3.4rem;
   line-height: 1;
-  text-align: center;
+  text-align: right;
   color: var(--ivory);
   font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
@@ -820,33 +869,6 @@ input[type='range']::-moz-range-thumb {
 
 .bpm-slider {
   margin-top: 6px;
-}
-
-/* ---------- Sa ---------- */
-.sa-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-
-.sa-key {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 2px;
-  line-height: 1.15;
-}
-.sa-key.kali {
-  background: rgba(0, 0, 0, 0.35);
-}
-.sa-name {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-.sa-label {
-  font-size: 0.66rem;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
 /* ---------- Tanpura ---------- */
@@ -1032,8 +1054,11 @@ kbd {
   .sargam {
     font-size: 1.05rem;
   }
+  .panel {
+    --label-col: 76px;
+  }
   .slider {
-    grid-template-columns: 76px 1fr 44px;
+    grid-template-columns: var(--label-col) 1fr 44px;
   }
 }
 
@@ -1050,12 +1075,12 @@ kbd {
   .cycle-grid {
     gap: 10px;
   }
-  .sa-grid {
-    gap: 5px;
+  .panel {
+    --label-col: 74px;
+    --label-gap: 8px;
   }
   .slider {
-    gap: 8px;
-    grid-template-columns: 74px 1fr 38px;
+    grid-template-columns: var(--label-col) 1fr 38px;
   }
   /* Harmonium labels and their buttons do not fit side by side. */
   .mixer .field {
@@ -1087,6 +1112,13 @@ kbd {
   }
   .number-field input {
     min-height: 40px;
+  }
+  .compact .dropdown-button,
+  .compact .dropdown-list li {
+    min-height: 40px;
+  }
+  .compact .dropdown-list li {
+    align-items: center;
   }
   input[type='range'] {
     height: 36px;
