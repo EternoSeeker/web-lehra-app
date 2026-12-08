@@ -9,6 +9,10 @@ export interface FrameView {
   practiceSeconds: number;
   tanpuraSource: TanpuraSource;
   harmoniumSource: HarmoniumSource;
+  /** Tempo of the beat being heard. */
+  bpm: number | null;
+  countIn: number | null;
+  training: boolean;
 }
 
 const EMPTY: FrameView = {
@@ -17,6 +21,9 @@ const EMPTY: FrameView = {
   practiceSeconds: 0,
   tanpuraSource: 'synth',
   harmoniumSource: 'synth',
+  bpm: null,
+  countIn: null,
+  training: false,
 };
 
 function same(a: FrameView, b: FrameView): boolean {
@@ -25,13 +32,16 @@ function same(a: FrameView, b: FrameView): boolean {
     a.cycle === b.cycle &&
     a.practiceSeconds === b.practiceSeconds &&
     a.tanpuraSource === b.tanpuraSource &&
-    a.harmoniumSource === b.harmoniumSource
+    a.harmoniumSource === b.harmoniumSource &&
+    a.bpm === b.bpm &&
+    a.countIn === b.countIn &&
+    a.training === b.training
   );
 }
 
 /**
  * Samples the engine on every animation frame and re-renders only when the
- * beat, cycle, whole second or sound source changes. Change `refresh` to
+ * beat, cycle, tempo, whole second or sound source changes. Change `refresh` to
  * re-read once while inactive (e.g. after resetting the practice timer).
  */
 export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): FrameView {
@@ -46,6 +56,9 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         practiceSeconds: Math.floor(f.practiceSeconds),
         tanpuraSource: f.tanpuraSource,
         harmoniumSource: f.harmoniumSource,
+        bpm: f.beat?.bpm ?? null,
+        countIn: f.countIn,
+        training: f.training,
       };
     };
     const update = () => {

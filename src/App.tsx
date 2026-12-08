@@ -4,8 +4,8 @@ import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
 import { pickRecording } from './audio/samples/tanpuraRecordings';
 import { saFrequency, tanpuraSaFrequency } from './music/swara';
-import { TapTempo } from './music/tapTempo';
-import { loadSettings, reducer, saveSettings } from './state/settings';
+import { clampBpm, TapTempo } from './music/tapTempo';
+import { fromShareQuery, loadSettings, reducer, saveSettings, SHARE_KEYS, toShareQuery } from './state/settings';
 import { useEngine } from './hooks/useEngine';
 import { useFrame } from './hooks/useFrame';
 import { SHORTCUTS, useShortcuts } from './hooks/useShortcuts';
@@ -19,13 +19,24 @@ import { PitchControl } from './components/PitchControl';
 import { TanpuraPanel } from './components/TanpuraPanel';
 import { MetronomePanel } from './components/MetronomePanel';
 import { Mixer } from './components/Mixer';
+import { RiyazPanel } from './components/RiyazPanel';
 
 export default function App() {
-  const [settings, dispatch] = useReducer(reducer, undefined, () => loadSettings());
+  const [settings, dispatch] = useReducer(reducer, undefined, () =>
+    fromShareQuery(location.search, loadSettings()),
+  );
   const taal = getTaal(settings.taalId)!;
   const lehra = getLehra(settings.lehraId)!;
 
   useEffect(() => saveSettings(settings), [settings]);
+
+  // A shared link applies once; a later reload keeps the listener's own changes.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (!SHARE_KEYS.some((k) => url.searchParams.has(k))) return;
+    for (const k of SHARE_KEYS) url.searchParams.delete(k);
+    history.replaceState(null, '', url);
+  }, []);
 
   const config = useMemo<EngineConfig>(
     () => ({
@@ -43,21 +54,43 @@ export default function App() {
       tanpuraCycle: settings.tanpuraCycle,
       reeds: settings.reeds,
       harmoniumSound: settings.harmoniumSound,
+      countIn: settings.countIn,
+      stopAfter: settings.stopAfter,
       volumes: settings.volumes,
     }),
     [taal, lehra, settings],
   );
 
-  const { engine, playing, toggle, unlock } = useEngine(config);
+  const { engine, playing, toggle, train, unlock } = useEngine(config);
   const [resets, countReset] = useReducer((n: number) => n + 1, 0);
   const frame = useFrame(engine, playing || settings.tanpuraOn, resets);
   useWakeLock(playing || settings.tanpuraOn);
 
+  // While the laya trainer runs, the tempo shown follows what is being heard.
+  useEffect(() => {
+    if (frame.training && frame.bpm !== null) dispatch({ type: 'setBpm', bpm: frame.bpm });
+  }, [frame.training, frame.bpm]);
+
+  // Changing the tempo by hand takes it back from the trainer.
+  const setBpm = (bpm: number) => {
+    if (clampBpm(bpm) !== settings.bpm) engine.stopTrainer();
+    dispatch({ type: 'setBpm', bpm });
+  };
+  const nudgeBpm = (delta: number) => {
+    engine.stopTrainer();
+    dispatch({ type: 'nudgeBpm', delta });
+  };
+
   const tapper = useRef(new TapTempo());
-  const tap = useCallback(() => {
+  const tap = () => {
     const bpm = tapper.current.tap(performance.now());
-    if (bpm !== null) dispatch({ type: 'setBpm', bpm });
-  }, []);
+    if (bpm !== null) setBpm(bpm);
+  };
+
+  const startTrainer = () => {
+    dispatch({ type: 'setBpm', bpm: settings.trainer.start });
+    train(settings.trainer);
+  };
 
   const setTanpura = useCallback(
     (on: boolean) => {
@@ -69,7 +102,7 @@ export default function App() {
 
   useShortcuts({
     togglePlay: toggle,
-    nudgeBpm: (delta) => dispatch({ type: 'nudgeBpm', delta }),
+    nudgeBpm,
     tap,
     toggleTanpura: () => setTanpura(!settings.tanpuraOn),
     toggleMetronome: () => dispatch({ type: 'patch', patch: { metronomeOn: !settings.metronomeOn } }),
@@ -94,7 +127,7 @@ export default function App() {
             onTaal={(taalId) => dispatch({ type: 'setTaal', taalId })}
             onLehra={(lehraId) => dispatch({ type: 'patch', patch: { lehraId } })}
           />
-          <BeatChakra taal={taal} beatIndex={frame.beatIndex} cycle={frame.cycle} />
+          <BeatChakra taal={taal} beatIndex={frame.beatIndex} cycle={frame.cycle} countIn={frame.countIn} />
           <Transport
             playing={playing}
             onToggle={toggle}
@@ -116,8 +149,8 @@ export default function App() {
         <div className="controls">
           <TempoControl
             bpm={settings.bpm}
-            onSet={(bpm) => dispatch({ type: 'setBpm', bpm })}
-            onNudge={(delta) => dispatch({ type: 'nudgeBpm', delta })}
+            onSet={setBpm}
+            onNudge={nudgeBpm}
             onTap={tap}
           />
           <PitchControl
@@ -142,6 +175,21 @@ export default function App() {
           <MetronomePanel
             on={settings.metronomeOn}
             onToggle={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
+          />
+          <RiyazPanel
+            countIn={settings.countIn}
+            stopAfter={settings.stopAfter}
+            trainer={settings.trainer}
+            training={frame.training}
+            shareUrl={`${location.origin}${location.pathname}?${toShareQuery(settings)}`}
+            onCountIn={(countIn) => dispatch({ type: 'patch', patch: { countIn } })}
+            onStopAfter={(stopAfter) => dispatch({ type: 'patch', patch: { stopAfter } })}
+            onTrainer={(trainer) => {
+              engine.stopTrainer(); // a changed plan applies from the next start
+              dispatch({ type: 'patch', patch: { trainer } });
+            }}
+            onStartTrainer={startTrainer}
+            onStopTrainer={() => engine.stopTrainer()}
           />
           <Mixer
             volumes={settings.volumes}

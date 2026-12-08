@@ -26,7 +26,17 @@ const KIND_DEVA = { sam: 'सम', tali: 'ताली', khali: 'ख़ाली
  * top, with vibhag marks around the outside and the current matra large in
  * the centre.
  */
-export function BeatChakra({ taal, beatIndex, cycle }: { taal: Taal; beatIndex: number | null; cycle: number }) {
+export function BeatChakra({
+  taal,
+  beatIndex,
+  cycle,
+  countIn,
+}: {
+  taal: Taal;
+  beatIndex: number | null;
+  cycle: number;
+  countIn: number | null;
+}) {
   const n = taal.matras;
   const starts = vibhagStarts(taal);
   const current = beatIndex === null ? null : beatInfo(taal, beatIndex);
@@ -93,6 +103,12 @@ export function BeatChakra({ taal, beatIndex, cycle }: { taal: Taal; beatIndex: 
             </span>
             <span className="chakra-number">{current.matra}</span>
             <span className="chakra-bol">{current.bol}</span>
+          </>
+        ) : countIn !== null ? (
+          <>
+            <span className="chakra-kind">Count-in</span>
+            <span className="chakra-number idle">{countIn}</span>
+            <span className="chakra-bol">{taal.name}</span>
           </>
         ) : (
           <>

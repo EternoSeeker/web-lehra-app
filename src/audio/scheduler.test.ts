@@ -60,6 +60,39 @@ describe('Scheduler', () => {
     expect(times.slice(0, 5)).toEqual([0, 1, 2, 2.5, 3]);
   });
 
+  it('can change tempo exactly on sam', () => {
+    const beats: ScheduledBeat[] = [];
+    const clock = { now: 0 };
+    const s = new Scheduler({
+      getTime: () => clock.now,
+      onBeat: (b) => beats.push(b),
+      bpmFor: (_index, cycle) => (cycle === 0 ? 60 : 120),
+      lookahead: 0.1,
+      bpm: 90,
+      matras: 3,
+    });
+    s.start(0);
+    for (clock.now = 0; clock.now < 4; clock.now += 0.025) s.tick();
+    expect(beats.slice(0, 6).map((b) => +b.time.toFixed(6))).toEqual([0, 1, 2, 3, 3.5, 4]);
+    expect(beats.slice(2, 5).map((b) => b.bpm)).toEqual([60, 120, 120]);
+  });
+
+  it('schedules nothing after a beat that stops it', () => {
+    const beats: ScheduledBeat[] = [];
+    const s: Scheduler = new Scheduler({
+      getTime: () => 0,
+      onBeat: (b) => {
+        beats.push(b);
+        if (b.index === 2) s.stop();
+      },
+      lookahead: 10,
+      bpm: 60,
+      matras: 16,
+    });
+    s.start(0);
+    expect(beats.map((b) => b.index)).toEqual([0, 1, 2]);
+  });
+
   it('reports the current beat for the display', () => {
     const { s, advance } = setup(60, 16);
     s.start(0);

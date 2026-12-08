@@ -32,6 +32,8 @@ export class RecordedTanpura {
   constructor(
     private readonly ctx: AudioContext,
     private readonly onFail: (choice: RecordingChoice) => void,
+    /** A recording that had to load has started to sound. */
+    private readonly onReady: () => void,
   ) {
     this.output = ctx.createGain();
   }
@@ -52,6 +54,7 @@ export class RecordedTanpura {
       (buffer) => {
         if (this.wanted?.url !== choice.url || this.voice?.url === choice.url) return;
         this.begin(buffer, this.wanted);
+        this.onReady();
       },
       (error: unknown) => {
         this.cache.delete(choice.url);

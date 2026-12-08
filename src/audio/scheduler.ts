@@ -7,6 +7,8 @@ export interface ScheduledBeat {
   cycle: number;
   /** Audio-clock time of the beat, in seconds. */
   time: number;
+  /** Tempo this beat was scheduled at. */
+  bpm: number;
 }
 
 export interface SchedulerOptions {
@@ -14,6 +16,8 @@ export interface SchedulerOptions {
   getTime: () => number;
   /** Called once per beat, slightly ahead of time. */
   onBeat: (beat: ScheduledBeat, secondsPerBeat: number) => void;
+  /** Asked before each beat; a tempo returned here applies from that beat on. */
+  bpmFor?: (index: number, cycle: number) => number | undefined;
   /** How far ahead of the clock to schedule, in seconds. */
   lookahead?: number;
   bpm: number;
@@ -31,6 +35,7 @@ const HISTORY = 64;
 export class Scheduler {
   private readonly getTime: () => number;
   private readonly onBeat: SchedulerOptions['onBeat'];
+  private readonly bpmFor: SchedulerOptions['bpmFor'];
   private readonly lookahead: number;
   private bpm: number;
   private matras: number;
@@ -43,6 +48,7 @@ export class Scheduler {
   constructor(opts: SchedulerOptions) {
     this.getTime = opts.getTime;
     this.onBeat = opts.onBeat;
+    this.bpmFor = opts.bpmFor;
     this.lookahead = opts.lookahead ?? 0.12;
     this.bpm = clampBpm(opts.bpm);
     this.matras = opts.matras;
@@ -82,8 +88,11 @@ export class Scheduler {
   tick(): void {
     if (!this.running) return;
     const horizon = this.getTime() + this.lookahead;
-    while (this.nextTime < horizon) {
-      const beat: ScheduledBeat = { index: this.nextIndex, cycle: this.nextCycle, time: this.nextTime };
+    // `onBeat` may call stop(), which ends the loop after that beat.
+    while (this.running && this.nextTime < horizon) {
+      const bpm = this.bpmFor?.(this.nextIndex, this.nextCycle);
+      if (bpm !== undefined) this.bpm = clampBpm(bpm);
+      const beat: ScheduledBeat = { index: this.nextIndex, cycle: this.nextCycle, time: this.nextTime, bpm: this.bpm };
       this.history.push(beat);
       if (this.history.length > HISTORY) this.history.shift();
       this.onBeat(beat, this.secondsPerBeat);

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, loadSettings, reducer, sanitize, saveSettings } from './settings';
+import {
+  DEFAULT_SETTINGS,
+  fromShareQuery,
+  loadSettings,
+  reducer,
+  sanitize,
+  saveSettings,
+  toShareQuery,
+} from './settings';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -73,6 +81,43 @@ describe('settings', () => {
   it('switches lehra when the taal changes', () => {
     const s = reducer(DEFAULT_SETTINGS, { type: 'setTaal', taalId: 'jhaptaal' });
     expect(s).toMatchObject({ taalId: 'jhaptaal', lehraId: 'jhaptaal-kirwani' });
+  });
+
+  it('keeps the practice settings valid', () => {
+    expect(sanitize({})).toMatchObject({
+      countIn: false,
+      stopAfter: DEFAULT_SETTINGS.stopAfter,
+      trainer: DEFAULT_SETTINGS.trainer,
+    });
+    const s = sanitize({
+      stopAfter: { on: true, amount: 0, unit: 'hours' as never },
+      trainer: { start: 5, target: 900, step: 0, every: 2.6 },
+    });
+    expect(s.stopAfter).toEqual({ on: true, amount: 1, unit: 'minutes' });
+    expect(s.trainer).toEqual({ start: 30, target: 300, step: 1, every: 3 });
+  });
+
+  it('carries the musical setup through a shared link, keeping the listener volumes', () => {
+    const teacher = sanitize({
+      ...DEFAULT_SETTINGS,
+      taalId: 'jhaptaal',
+      lehraId: 'jhaptaal-kirwani',
+      bpm: 72,
+      saIndex: 8,
+      fineCents: -12,
+      tanpuraFirst: 'm',
+    });
+    const student = sanitize({ ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes, lehra: 0.2 } });
+    expect(fromShareQuery(toShareQuery(teacher), student)).toEqual({ ...teacher, volumes: student.volumes });
+  });
+
+  it('ignores a link without a setup and repairs a bad one', () => {
+    const base = sanitize({ bpm: 111, saIndex: 5 });
+    expect(fromShareQuery('', base)).toBe(base);
+    expect(fromShareQuery('?utm_source=x', base)).toBe(base);
+    const s = fromShareQuery('?taal=nope&lehra=nope&bpm=fast&sa=&fine=900&first=Z', base);
+    expect(s).toMatchObject({ taalId: 'teental', bpm: 111, saIndex: 5, fineCents: 50, tanpuraFirst: 'P' });
+    expect(s.lehraId).toBe('teental-desh');
   });
 
   it('clamps tempo changes', () => {

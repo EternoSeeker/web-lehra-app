@@ -22,7 +22,7 @@ function RecordingNote({ on, source, recording }: { on: boolean; source: Tanpura
   const shifted = recording.shift ? `, raised ${recording.shift} semitone${recording.shift > 1 ? 's' : ''}` : '';
   return (
     <>
-      {on && source === 'loading' && 'Loading… '}
+      {on && source === 'loading' && 'Loading, with the synth until then… '}
       Tanpura audio from{' '}
       <a href={RECORDINGS_PAGE} target="_blank" rel="noreferrer">
         Raga Junglism
@@ -49,7 +49,8 @@ export function TanpuraPanel(props: {
   const speed = TANPURA_CYCLE_MAX + TANPURA_CYCLE_MIN - props.cycle;
   const recorded = props.sound === 'recorded';
   // A recording has its own pluck speed; the slider only drives the synth.
-  const fixedSpeed = recorded && props.recording !== null && !(props.on && props.source === 'fallback');
+  const synthStandingIn = props.on && (props.source === 'fallback' || props.source === 'loading');
+  const fixedSpeed = recorded && props.recording !== null && !synthStandingIn;
   return (
     <Panel
       title="Tanpura"

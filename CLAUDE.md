@@ -49,8 +49,8 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 
 - Listen on a real phone, Safari and Firefox (only headless Chrome was tested),
   especially G♯ with Ma (E recording raised 4 semitones) and the loop join.
-- Recordings take several seconds to load, in silence. Idea: play the synth until
-  the recording is ready.
+- The riyaz tools (count-in, stop on sam, laya trainer) were checked in headless
+  Chrome only: not yet heard.
 - Synth improvements (report, Phase 2) are not done.
 - The Android plan is on the local branch `docs/android-plan`, not pushed and
   behind `main`. It still says all sound is synthesized.

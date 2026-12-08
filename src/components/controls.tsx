@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 
 export function Panel(props: { title: string; accent?: string; className?: string; children: ReactNode; actions?: ReactNode }) {
   const id = useId();
@@ -66,6 +66,43 @@ export function Slider(props: {
       />
       <output htmlFor={id}>{props.display ?? props.value}</output>
     </div>
+  );
+}
+
+/** A small labelled number box that applies its value on Enter or on leaving it. */
+export function NumberField(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(props.value));
+  useEffect(() => setDraft(String(props.value)), [props.value]);
+
+  const commit = () => {
+    const v = Number(draft);
+    const next = draft.trim() !== '' && Number.isFinite(v) ? Math.min(props.max, Math.max(props.min, Math.round(v))) : props.value;
+    setDraft(String(next));
+    if (next !== props.value) props.onChange(next);
+  };
+
+  return (
+    <label className="number-field">
+      <span>{props.label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={props.min}
+        max={props.max}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        }}
+      />
+    </label>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { Lehra, Taal } from '../data/types';
+import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { compileLehra, type NoteEvent } from '../music/sequence';
 import { swaraFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
@@ -27,6 +28,9 @@ export interface EngineConfig {
   tanpuraCycle: number;
   reeds: ReedStops;
   harmoniumSound: HarmoniumSound;
+  /** Click through one vibhag before the first sam. */
+  countIn: boolean;
+  stopAfter: StopAfter;
   volumes: Volumes;
 }
 
@@ -43,11 +47,19 @@ export interface Frame {
   harmoniumSource: HarmoniumSource;
   /** Seconds played in this session (accumulates across Play/Stop). */
   practiceSeconds: number;
+  /** The count being heard before the first sam (1, 2, …), otherwise null. */
+  countIn: number | null;
+  /** Whether the laya trainer is setting the tempo. */
+  training: boolean;
 }
 
 const START_DELAY = 0.08;
 /** Seconds of silence between two strikes of the same swara. */
 const RESTRIKE_GAP = 0.07;
+/** Shortest time the closing sam is held when stopping on sam. */
+const CLOSING_SECONDS = 1.2;
+/** Time left for the last note to die away before playback ends. */
+const CLOSING_TAIL = 0.3;
 
 /**
  * Owns the AudioContext and everything that makes sound. The lehra and the
@@ -72,9 +84,18 @@ export class LehraEngine {
   private readonly ticker: Ticker;
   private config: EngineConfig;
   private compiled: NoteEvent[][];
+  /** The first sam, moved forward by a practice-timer reset. */
   private playStart = 0;
   private practiced = 0;
+  /** The first sam of this run, which "stop after N minutes" counts from. */
+  private runStart = 0;
+  private counting: { from: number; spb: number; beats: number } | null = null;
+  private trainer: TrainerPlan | null = null;
+  /** Set once the closing sam is scheduled. */
+  private closing: { sam: number; end: number } | null = null;
   playing = false;
+  /** Called when playback ends by itself, on a closing sam. */
+  onFinish: (() => void) | null = null;
 
   constructor(config: EngineConfig) {
     this.config = config;
@@ -96,14 +117,20 @@ export class LehraEngine {
       this.tanpuraStrings = new TanpuraStrings(ctx);
       this.tanpuraStrings.output.connect(this.mixer.channels.tanpura);
       this.tanpura = new TanpuraPlayer(this.tanpuraStrings);
-      this.recorded = new RecordedTanpura(ctx, (choice) => {
-        this.missing.add(choice.url);
-        this.applyConfig(this.config, this.config);
-      });
+      const refresh = () => this.applyConfig(this.config, this.config);
+      this.recorded = new RecordedTanpura(
+        ctx,
+        (choice) => {
+          this.missing.add(choice.url);
+          refresh();
+        },
+        refresh,
+      );
       this.recorded.output.connect(this.mixer.channels.tanpura);
       this.scheduler = new Scheduler({
         getTime: () => ctx.currentTime,
         onBeat: this.onBeat,
+        bpmFor: (_index, cycle) => (this.trainer ? trainerBpm(this.trainer, cycle) : undefined),
         bpm: this.config.bpm,
         matras: this.config.taal.matras,
       });
@@ -113,20 +140,42 @@ export class LehraEngine {
     return this.ctx;
   }
 
-  play(): void {
+  /** Start from sam, after the count-in if chosen. With a `trainer`, it sets the tempo. */
+  play(trainer: TrainerPlan | null = null): void {
     const ctx = this.unlock();
-    this.scheduler.setMatras(this.config.taal.matras);
+    const { taal, countIn } = this.config;
+    const bpm = trainer?.start ?? this.config.bpm;
+    this.trainer = trainer;
+    this.closing = null;
+    this.scheduler.setBpm(bpm);
+    this.scheduler.setMatras(taal.matras);
     this.harmonium.retry();
-    this.playStart = ctx.currentTime + START_DELAY;
-    this.scheduler.start(this.playStart);
+    let sam = ctx.currentTime + START_DELAY;
+    this.counting = null;
+    if (countIn) {
+      const beats = countInBeats(taal);
+      this.counting = { from: sam, spb: 60 / bpm, beats };
+      for (let i = 0; i < beats; i++) this.metronome.click('tali', sam + (i * 60) / bpm);
+      sam += (beats * 60) / bpm;
+    }
+    this.playStart = this.runStart = sam;
     this.playing = true;
+    this.scheduler.start(sam);
     this.syncTicker();
+  }
+
+  /** Hand the tempo back to the tempo setting; playback carries on. */
+  stopTrainer(): void {
+    this.trainer = null;
   }
 
   stop(): void {
     if (!this.ctx || !this.playing) return;
     const now = this.ctx.currentTime;
-    this.practiced += Math.max(0, now - this.playStart);
+    this.practiced += Math.max(0, Math.min(now, this.closing?.sam ?? now) - this.playStart);
+    this.trainer = null;
+    this.closing = null;
+    this.counting = null;
     this.scheduler.stop();
     this.lehraVoice.stop(now);
     this.metronome.stop(now);
@@ -150,7 +199,8 @@ export class LehraEngine {
     const ctx = this.ctx!;
     const now = ctx.currentTime;
     this.mixer.setVolumes(next.volumes);
-    this.scheduler.setBpm(next.bpm);
+    // Only a changed setting moves the tempo, so other controls cannot undo a ramp.
+    if (!this.trainer && (!prev || prev.bpm !== next.bpm)) this.scheduler.setBpm(next.bpm);
     this.harmonium.setReeds(next.reeds);
     this.harmonium.setSound(next.harmoniumSound);
     this.harmonium.prepare(this.compiled.flat().map((ev) => swaraFrequency(next.saHz, ev.semitones)));
@@ -159,6 +209,12 @@ export class LehraEngine {
       // Changing taal or lehra restarts from sam.
       this.lehraVoice.stop(now);
       this.metronome.stop(now);
+      this.trainer = null;
+      this.closing = null;
+      this.counting = null;
+      this.playStart = Math.min(this.playStart, now + START_DELAY);
+      this.runStart = Math.min(this.runStart, now + START_DELAY);
+      this.scheduler.setBpm(next.bpm);
       this.scheduler.setMatras(next.taal.matras);
       this.scheduler.start(now + START_DELAY);
     }
@@ -184,11 +240,15 @@ export class LehraEngine {
     t.cycleSeconds = next.tanpuraCycle;
 
     if (next.tanpuraOn && useRecording) {
-      if (t.on) t.stop(now);
       this.recorded.play(choice);
-      return;
+      if (this.recorded.status === 'playing') {
+        if (t.on) t.stop(now);
+        return;
+      }
+      // Still loading: the synth plays until the recording is ready.
+    } else {
+      this.recorded.stop();
     }
-    this.recorded.stop();
     if (!next.tanpuraOn) {
       if (t.on) t.stop(now);
       return;
@@ -207,11 +267,24 @@ export class LehraEngine {
     if (!this.ctx) return;
     this.scheduler.tick();
     this.tanpura.tick(this.ctx.currentTime);
+    if (this.closing && this.ctx.currentTime >= this.closing.end) {
+      this.stop();
+      this.onFinish?.();
+    }
   };
 
   private readonly onBeat = (beat: ScheduledBeat, spb: number): void => {
-    const { taal, metronomeOn, lehraOn, saHz } = this.config;
+    const { taal, metronomeOn, lehraOn, saHz, stopAfter } = this.config;
     if (metronomeOn) this.metronome.click(beatInfo(taal, beat.index).kind, beat.time);
+    if (isClosingSam(beat, beat.time - this.runStart, stopAfter)) {
+      // Sound sam alone, hold it, and schedule nothing further.
+      const hold = Math.max(spb, CLOSING_SECONDS);
+      const first = this.compiled[0]?.[0];
+      if (lehraOn && first) this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
+      this.closing = { sam: beat.time, end: beat.time + hold + CLOSING_TAIL };
+      this.scheduler.stop();
+      return;
+    }
     if (!lehraOn) return;
     for (const ev of this.compiled[beat.index] ?? []) {
       const length = ev.duration * spb;
@@ -235,17 +308,24 @@ export class LehraEngine {
         tanpuraSource: this.tanpuraSource,
         harmoniumSource: this.config.harmoniumSound,
         practiceSeconds: this.practiced,
+        countIn: null,
+        training: false,
       };
     }
     const t = this.audibleTime();
-    const running = this.playing ? Math.max(0, t - this.playStart) : 0;
+    const running = this.playing ? Math.max(0, Math.min(t, this.closing?.sam ?? t) - this.playStart) : 0;
+    const beat = this.playing ? this.scheduler.beatAt(t) : null;
+    const c = this.counting;
+    const count = this.playing && c && !beat && t >= c.from ? Math.floor((t - c.from) / c.spb) + 1 : null;
     return {
-      beat: this.playing ? this.scheduler.beatAt(t) : null,
+      beat,
       pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
       tanpuraSource:
         this.tanpuraSource === 'recorded' && this.recorded.status === 'loading' ? 'loading' : this.tanpuraSource,
       harmoniumSource: this.harmonium.source,
       practiceSeconds: this.practiced + running,
+      countIn: count === null ? null : Math.min(count, c!.beats),
+      training: this.trainer !== null,
     };
   }
 

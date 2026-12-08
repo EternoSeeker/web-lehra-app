@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LehraEngine, type EngineConfig } from '../audio/engine';
+import type { TrainerPlan } from '../music/practice';
 
 /** One engine for the app's lifetime, kept in sync with the current config. */
 export function useEngine(config: EngineConfig) {
@@ -12,10 +13,27 @@ export function useEngine(config: EngineConfig) {
     engine.update(config);
   }, [engine, config]);
 
+  useEffect(() => {
+    engine.onFinish = () => setPlaying(false);
+    return () => {
+      engine.onFinish = null;
+    };
+  }, [engine]);
+
   const play = useCallback(() => {
     engine.play();
     setPlaying(true);
   }, [engine]);
+
+  /** Restart from sam with the laya trainer setting the tempo. */
+  const train = useCallback(
+    (plan: TrainerPlan) => {
+      engine.stop();
+      engine.play(plan);
+      setPlaying(true);
+    },
+    [engine],
+  );
 
   const stop = useCallback(() => {
     engine.stop();
@@ -32,5 +50,5 @@ export function useEngine(config: EngineConfig) {
     engine.unlock();
   }, [engine]);
 
-  return { engine, playing, play, stop, toggle, unlock };
+  return { engine, playing, play, stop, toggle, train, unlock };
 }

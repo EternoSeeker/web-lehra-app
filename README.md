@@ -107,9 +107,19 @@ if the app moves.
   tuning. Lehra and tanpura follow it together; the tanpura's middle Sa strings
   stay between A (110 Hz) and G♯ (207.65 Hz).
 - **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
-  recorded or synthesized sound; speed control for the synth.
+  recorded or synthesized sound; speed control for the synth. The synth plays
+  while a recording is loading.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
   and other matras (soft tick).
+- **Riyaz:**
+  - *Count-in:* clicks as long as the taal's longest vibhag before the first sam.
+  - *Stop on sam:* after a number of minutes or avartans, finish on the next sam
+    and hold it.
+  - *Laya trainer:* start from sam at one tempo and step towards another every few
+    avartans, changing on sam. Changing the tempo by hand or the taal or lehra
+    ends it.
+  - *Share:* copy a link that opens the same taal, lehra, tempo, Sa and first
+    string.
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
   combination), as with the stops on a hand harmonium.
 - **Mixer:** volume for lehra, tanpura, metronome and master; lehra on/off.

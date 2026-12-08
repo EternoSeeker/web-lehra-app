@@ -911,6 +911,73 @@ input[type='range']::-moz-range-thumb {
   font-size: 0.85rem;
 }
 
+/* ---------- Riyaz ---------- */
+.riyaz .field {
+  flex-wrap: wrap;
+}
+.riyaz .field:first-of-type {
+  margin-top: 0;
+}
+.riyaz-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(201, 161, 90, 0.22);
+}
+.stop-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.trainer-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.number-field {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.number-field input {
+  width: 100%;
+  min-width: 0;
+  background: rgba(255, 240, 210, 0.05);
+  border: 1px solid rgba(201, 161, 90, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.number-field input::-webkit-outer-spin-button,
+.number-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stop-controls .number-field {
+  width: 5.5em;
+}
+.riyaz .button-row button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.share-url {
+  width: 100%;
+  margin-top: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(201, 161, 90, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: var(--ivory);
+  font-size: 0.78rem;
+}
+
 /* ---------- Footer ---------- */
 .footer {
   margin-top: 24px;
@@ -1016,6 +1083,9 @@ kbd {
   }
   .link-button {
     min-width: 44px;
+    min-height: 40px;
+  }
+  .number-field input {
     min-height: 40px;
   }
   input[type='range'] {

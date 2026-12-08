@@ -5,6 +5,7 @@ import type { TanpuraSound } from '../audio/engine';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import type { Volumes } from '../audio/mixer';
 import { clampBpm } from '../music/tapTempo';
+import type { StopAfter, TrainerPlan } from '../music/practice';
 
 export interface Settings {
   taalId: string;
@@ -27,6 +28,9 @@ export interface Settings {
   reeds: ReedStops;
   /** `recorded` falls back to the synth until its samples have loaded. */
   harmoniumSound: HarmoniumSound;
+  countIn: boolean;
+  stopAfter: StopAfter;
+  trainer: TrainerPlan;
   volumes: Volumes;
 }
 
@@ -48,6 +52,9 @@ export const DEFAULT_SETTINGS: Settings = {
   tanpuraCycle: 5,
   reeds: DEFAULT_REEDS,
   harmoniumSound: 'recorded',
+  countIn: false,
+  stopAfter: { on: false, amount: 10, unit: 'minutes' },
+  trainer: { start: 60, target: 120, step: 5, every: 2 },
   volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, metronome: 0.6 },
 };
 
@@ -98,6 +105,9 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     REEDS.map((k) => [k, typeof r[k] === 'boolean' ? r[k] : d.reeds[k]]),
   ) as ReedStops;
   if (!REEDS.some((k) => reeds[k])) reeds.male = true;
+  const stop = (raw.stopAfter ?? {}) as Partial<StopAfter>;
+  const tr = (raw.trainer ?? {}) as Partial<TrainerPlan>;
+  const bpmOr = (value: unknown, fallback: number) => (typeof value === 'number' ? clampBpm(value) : fallback);
   return {
     taalId,
     lehraId,
@@ -114,8 +124,56 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     reeds,
     harmoniumSound:
       raw.harmoniumSound === 'synth' || raw.harmoniumSound === 'recorded' ? raw.harmoniumSound : d.harmoniumSound,
+    countIn: typeof raw.countIn === 'boolean' ? raw.countIn : d.countIn,
+    stopAfter: {
+      on: typeof stop.on === 'boolean' ? stop.on : d.stopAfter.on,
+      amount: Math.round(num(stop.amount, d.stopAfter.amount, 1, 999)),
+      unit: stop.unit === 'cycles' || stop.unit === 'minutes' ? stop.unit : d.stopAfter.unit,
+    },
+    trainer: {
+      start: bpmOr(tr.start, d.trainer.start),
+      target: bpmOr(tr.target, d.trainer.target),
+      step: Math.round(num(tr.step, d.trainer.step, 1, 50)),
+      every: Math.round(num(tr.every, d.trainer.every, 1, 32)),
+    },
     volumes: { master: vol('master'), lehra: vol('lehra'), tanpura: vol('tanpura'), metronome: vol('metronome') },
   };
+}
+
+/** The musical setup a link carries. Volumes and the rest stay the listener's own. */
+export function toShareQuery(s: Settings): string {
+  return new URLSearchParams({
+    taal: s.taalId,
+    lehra: s.lehraId,
+    bpm: String(s.bpm),
+    sa: String(s.saIndex),
+    fine: String(s.fineCents),
+    first: s.tanpuraFirst,
+  }).toString();
+}
+
+export const SHARE_KEYS = ['taal', 'lehra', 'bpm', 'sa', 'fine', 'first'];
+
+/** `base` with whatever a shared link's query sets, repaired like stored settings. */
+export function fromShareQuery(query: string, base: Settings): Settings {
+  const q = new URLSearchParams(query);
+  if (!SHARE_KEYS.some((k) => q.has(k))) return base;
+  const patch: Record<string, unknown> = {};
+  const text = (key: string, field: string) => {
+    const v = q.get(key);
+    if (v) patch[field] = v;
+  };
+  const number = (key: string, field: string) => {
+    const v = q.get(key)?.trim();
+    if (v && Number.isFinite(Number(v))) patch[field] = Number(v);
+  };
+  text('taal', 'taalId');
+  text('lehra', 'lehraId');
+  text('first', 'tanpuraFirst');
+  number('bpm', 'bpm');
+  number('sa', 'saIndex');
+  number('fine', 'fineCents');
+  return sanitize({ ...base, ...patch });
 }
 
 const KEY = 'lehra.settings.v1';
