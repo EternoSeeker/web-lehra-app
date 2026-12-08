@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "tanpura:fetch": "node scripts/fetch-tanpura.mjs",
     "harmonium:build": "node scripts/build-harmonium.mjs",
+    "instruments:build": "node scripts/build-instruments.mjs",
     "images:build": "node scripts/build-images.mjs"
   },
   "dependencies": {

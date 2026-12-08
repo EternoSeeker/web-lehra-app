@@ -11,7 +11,7 @@ export type ReedStops = Record<Reed, boolean>;
 
 export type HarmoniumSound = 'synth' | 'recorded';
 /** What is actually sounding; the synth covers for samples that are loading or missing. */
-export type HarmoniumSource = 'synth' | 'loading' | 'recorded' | 'fallback';
+export type LehraSource = 'synth' | 'loading' | 'recorded' | 'fallback';
 
 export const REEDS: Reed[] = ['bass', 'male', 'female'];
 export const DEFAULT_REEDS: ReedStops = { bass: true, male: true, female: false };
@@ -211,7 +211,7 @@ export class Harmonium implements Instrument {
     if (this.sound === 'recorded') this.bank.retry();
   }
 
-  get source(): HarmoniumSource {
+  get source(): LehraSource {
     if (this.sound === 'synth') return 'synth';
     const status = this.bank.status;
     return status === 'ready' ? 'recorded' : status === 'failed' ? 'fallback' : 'loading';
@@ -278,13 +278,14 @@ export class Harmonium implements Instrument {
     this.voices.add({ gain, sources });
   }
 
-  private playSynth(freq: number, time: number, duration: number, velocity: number): void {
+  /** The synthesized voice. It also stands in for other instruments' missing recordings. */
+  playSynth(freq: number, time: number, duration: number, velocity: number, layout = this.layout): void {
     const ctx = this.ctx;
     // The key opens a valve almost instantly; each reed then takes a moment to speak.
     const { gain, end } = this.key(this.input, PEAK * velocity, time, duration, RELEASE_TAU);
 
     const sources: AudioScheduledSourceNode[] = [];
-    for (const reed of this.layout) {
+    for (const reed of layout) {
       const osc = ctx.createOscillator();
       osc.setPeriodicWave(this.wave);
       osc.frequency.value = freq * reed.ratio;

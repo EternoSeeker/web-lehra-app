@@ -1,0 +1,7 @@
+Sitar by Dr. Narayan Bhagawan Raikar, from the Discord SFZ GM Bank.
+Creative Commons 0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+
+Processed for this app by scripts/build-instruments.mjs.

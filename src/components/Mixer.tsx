@@ -1,6 +1,7 @@
-import { REEDS, type HarmoniumSound, type HarmoniumSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
+import { REEDS, type HarmoniumSound, type LehraSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
 import type { Volumes } from '../audio/mixer';
 import { HARMONIUM_PAGE } from '../audio/samples/harmoniumSamples';
+import { SAMPLE_SETS, type LehraInstrument, type SampledInstrumentId } from '../audio/samples/instrumentSamples';
 import { Panel, Segmented, Slider, Toggle } from './controls';
 
 const ROWS: { key: keyof Volumes; label: string }[] = [
@@ -43,17 +44,35 @@ function ReedStopsPicker(props: { reeds: ReedStops; onChange: (reeds: ReedStops)
   );
 }
 
-/** What is sounding when "Recorded" is chosen, with credit for the recordings. */
-function SampleNote({ source }: { source: HarmoniumSource }) {
-  if (source === 'fallback') return <>Could not load the harmonium recordings, so some notes use the synth.</>;
+const CREDIT: Record<SampledInstrumentId, { text: string; name: string }> = {
+  violin: { text: 'Violin samples from', name: 'VSCO 2 Community Edition' },
+  sitar: { text: 'Sitar samples by Dr. Narayan Bhagawan Raikar, from the', name: 'Discord SFZ GM Bank' },
+  flute: { text: 'Flute samples from', name: 'VSCO 2 Community Edition' },
+};
+
+/** What is sounding when recordings are chosen, with credit for them. */
+function SampleNote({ instrument, source }: { instrument: LehraInstrument; source: LehraSource }) {
+  if (source === 'fallback') return <>Could not load the {instrument} recordings, so some notes use the synth.</>;
   return (
     <>
       {source === 'loading' && 'Loading… '}
-      Harmonium samples by{' '}
-      <a href={HARMONIUM_PAGE} target="_blank" rel="noreferrer">
-        cabled_mess
-      </a>
-      , from a recording by donyaquick (CC0).
+      {instrument === 'harmonium' ? (
+        <>
+          Harmonium samples by{' '}
+          <a href={HARMONIUM_PAGE} target="_blank" rel="noreferrer">
+            cabled_mess
+          </a>
+          , from a recording by donyaquick (CC0).
+        </>
+      ) : (
+        <>
+          {CREDIT[instrument].text}{' '}
+          <a href={SAMPLE_SETS[instrument].source} target="_blank" rel="noreferrer">
+            {CREDIT[instrument].name}
+          </a>{' '}
+          (CC0).
+        </>
+      )}
     </>
   );
 }
@@ -63,10 +82,11 @@ export function Mixer(props: {
   onVolume: (channel: keyof Volumes, value: number) => void;
   lehraOn: boolean;
   onLehra: (on: boolean) => void;
+  instrument: LehraInstrument;
   reeds: ReedStops;
   onReeds: (reeds: ReedStops) => void;
   sound: HarmoniumSound;
-  source: HarmoniumSource;
+  source: LehraSource;
   onSound: (sound: HarmoniumSound) => void;
 }) {
   return (
@@ -75,22 +95,26 @@ export function Mixer(props: {
       className="mixer"
       actions={<Toggle label="Lehra" checked={props.lehraOn} onChange={props.onLehra} hint="L" />}
     >
-      <ReedStopsPicker reeds={props.reeds} onChange={props.onReeds} />
-      <div className="field">
-        <span className="field-label">Harmonium sound</span>
-        <Segmented
-          label="Harmonium sound"
-          value={props.sound}
-          onChange={props.onSound}
-          options={[
-            { value: 'synth', label: 'Synth' },
-            { value: 'recorded', label: 'Recorded' },
-          ]}
-        />
-      </div>
-      {props.sound === 'recorded' && (
+      {props.instrument === 'harmonium' && (
+        <>
+          <ReedStopsPicker reeds={props.reeds} onChange={props.onReeds} />
+          <div className="field">
+            <span className="field-label">Harmonium sound</span>
+            <Segmented
+              label="Harmonium sound"
+              value={props.sound}
+              onChange={props.onSound}
+              options={[
+                { value: 'synth', label: 'Synth' },
+                { value: 'recorded', label: 'Recorded' },
+              ]}
+            />
+          </div>
+        </>
+      )}
+      {(props.instrument !== 'harmonium' || props.sound === 'recorded') && (
         <p className="sound-note" role="status">
-          <SampleNote source={props.source} />
+          <SampleNote instrument={props.instrument} source={props.source} />
         </p>
       )}
       {ROWS.map((r) => (

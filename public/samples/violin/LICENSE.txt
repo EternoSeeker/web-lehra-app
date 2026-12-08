@@ -1,0 +1,7 @@
+Solo violin from VSCO 2 Community Edition by Versilian Studios.
+Creative Commons 0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: https://github.com/sgossner/VSCO-2-CE
+
+Processed for this app by scripts/build-instruments.mjs.

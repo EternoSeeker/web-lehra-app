@@ -1,11 +1,14 @@
 import { TAALS } from '../data/taals';
 import { lehrasForTaal } from '../data/lehras';
+import { LEHRA_INSTRUMENTS, type LehraInstrument } from '../audio/samples/instrumentSamples';
 import type { Lehra, Taal } from '../data/types';
 import { Dropdown } from './Dropdown';
 
 export function TaalSelector(props: {
   taal: Taal;
   lehra: Lehra;
+  instrument: LehraInstrument;
+  onInstrument: (id: LehraInstrument) => void;
   onTaal: (id: string) => void;
   onLehra: (id: string) => void;
 }) {
@@ -27,6 +30,12 @@ export function TaalSelector(props: {
             </>
           ),
         }))}
+      />
+      <Dropdown
+        label="Instrument"
+        value={props.instrument}
+        onChange={(id) => props.onInstrument(id as LehraInstrument)}
+        options={LEHRA_INSTRUMENTS.map((i) => ({ value: i.id, label: i.name, meta: i.detail }))}
       />
       <Dropdown
         label="Lehra"

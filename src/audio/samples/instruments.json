@@ -1,0 +1,42 @@
+{
+  "violin": {"source":"https://github.com/sgossner/VSCO-2-CE","license":"CC0-1.0","dir":"samples/violin","samples":[
+    {"midi":55,"file":"g3.mp3","cents":-1.7,"loopStart":1.05,"loopEnd":5.629313},
+    {"midi":57,"file":"a3.mp3","cents":1.9,"loopStart":1.05,"loopEnd":6.034813},
+    {"midi":60,"file":"c4.mp3","cents":-11.7,"loopStart":1.05,"loopEnd":4.150479},
+    {"midi":64,"file":"e4.mp3","cents":2,"loopStart":1.05,"loopEnd":4.492646},
+    {"midi":67,"file":"g4.mp3","cents":11,"loopStart":1.05,"loopEnd":4.672479},
+    {"midi":69,"file":"a4.mp3","cents":17.2,"loopStart":1.05,"loopEnd":3.661625},
+    {"midi":76,"file":"e5.mp3","cents":27.1,"loopStart":1.05,"loopEnd":4.744667,"from":71.5},
+    {"midi":79,"file":"g5.mp3","cents":0.8,"loopStart":1.05,"loopEnd":5.261792},
+    {"midi":81,"file":"a5.mp3","cents":-0.5,"loopStart":1.05,"loopEnd":4.46875},
+    {"midi":84,"file":"c6.mp3","cents":-12.8,"loopStart":1.05,"loopEnd":3.825708}
+  ]},
+  "sitar": {"source":"https://github.com/sfzinstruments/Discord-SFZ-GM-Bank","license":"CC0-1.0","dir":"samples/sitar","samples":[
+    {"midi":52,"file":"e3.mp3","cents":12.9},
+    {"midi":53,"file":"f3.mp3","cents":9.6},
+    {"midi":55,"file":"g3.mp3","cents":16.2},
+    {"midi":57,"file":"a3.mp3","cents":-6.8},
+    {"midi":59,"file":"b3.mp3","cents":4.7},
+    {"midi":60,"file":"c4.mp3","cents":4.5},
+    {"midi":62,"file":"d4.mp3","cents":1.3},
+    {"midi":64,"file":"e4.mp3","cents":-7.4},
+    {"midi":65,"file":"f4.mp3","cents":-0.6},
+    {"midi":67,"file":"g4.mp3","cents":9},
+    {"midi":69,"file":"a4.mp3","cents":-12.9},
+    {"midi":71,"file":"b4.mp3","cents":8.6},
+    {"midi":72,"file":"c5.mp3","cents":5.2},
+    {"midi":74,"file":"d5.mp3","cents":10.5},
+    {"midi":76,"file":"e5.mp3","cents":11.5},
+    {"midi":77,"file":"f5.mp3","cents":7.9},
+    {"midi":79,"file":"g5.mp3","cents":7.8}
+  ]},
+  "flute": {"source":"https://github.com/sgossner/VSCO-2-CE","license":"CC0-1.0","dir":"samples/flute","samples":[
+    {"midi":60,"file":"c4.mp3","cents":-1.5,"loopStart":1.05,"loopEnd":4.011458},
+    {"midi":64,"file":"e4.mp3","cents":0,"loopStart":1.05,"loopEnd":4.541979},
+    {"midi":69,"file":"a4.mp3","cents":0,"loopStart":1.05,"loopEnd":3.354563},
+    {"midi":72,"file":"c5.mp3","cents":0,"loopStart":1.05,"loopEnd":3.486687},
+    {"midi":76,"file":"e5.mp3","cents":0,"loopStart":1.05,"loopEnd":3.119063},
+    {"midi":81,"file":"a5.mp3","cents":0,"loopStart":1.05,"loopEnd":3.052313},
+    {"midi":84,"file":"c6.mp3","cents":0,"loopStart":1.05,"loopEnd":3.482896}
+  ]}
+}

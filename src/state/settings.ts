@@ -3,6 +3,7 @@ import { getLehra, lehrasForTaal } from '../data/lehras';
 import { DEFAULT_REEDS, REEDS, type HarmoniumSound, type ReedStops } from '../audio/instruments/harmonium';
 import type { TanpuraSound } from '../audio/engine';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
+import { LEHRA_INSTRUMENTS, type LehraInstrument } from '../audio/samples/instrumentSamples';
 import type { Volumes } from '../audio/mixer';
 import { clampBpm } from '../music/tapTempo';
 import type { StopAfter, TrainerPlan } from '../music/practice';
@@ -10,6 +11,7 @@ import type { StopAfter, TrainerPlan } from '../music/practice';
 export interface Settings {
   taalId: string;
   lehraId: string;
+  instrument: LehraInstrument;
   bpm: number;
   saIndex: number;
   fineCents: number;
@@ -24,7 +26,7 @@ export interface Settings {
   tanpuraSound: TanpuraSound;
   /** Seconds for one round of four plucks. */
   tanpuraCycle: number;
-  /** Harmonium reed banks used for the lehra. */
+  /** Harmonium reed banks. */
   reeds: ReedStops;
   /** `recorded` falls back to the synth until its samples have loaded. */
   harmoniumSound: HarmoniumSound;
@@ -40,6 +42,7 @@ export const TANPURA_CYCLE_MAX = 9;
 export const DEFAULT_SETTINGS: Settings = {
   taalId: 'teental',
   lehraId: lehrasForTaal('teental')[0].id,
+  instrument: 'harmonium',
   bpm: 90,
   saIndex: 1, // C♯ (Kali 1)
   fineCents: 0,
@@ -111,6 +114,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
   return {
     taalId,
     lehraId,
+    instrument: LEHRA_INSTRUMENTS.find((i) => i.id === raw.instrument)?.id ?? d.instrument,
     bpm: typeof raw.bpm === 'number' ? clampBpm(raw.bpm) : d.bpm,
     saIndex: Math.round(num(raw.saIndex, d.saIndex, 0, 11)),
     fineCents: Math.round(num(raw.fineCents, d.fineCents, -50, 50)),
@@ -145,6 +149,7 @@ export function toShareQuery(s: Settings): string {
   return new URLSearchParams({
     taal: s.taalId,
     lehra: s.lehraId,
+    inst: s.instrument,
     bpm: String(s.bpm),
     sa: String(s.saIndex),
     fine: String(s.fineCents),
@@ -152,7 +157,7 @@ export function toShareQuery(s: Settings): string {
   }).toString();
 }
 
-export const SHARE_KEYS = ['taal', 'lehra', 'bpm', 'sa', 'fine', 'first'];
+export const SHARE_KEYS = ['taal', 'lehra', 'inst', 'bpm', 'sa', 'fine', 'first'];
 
 /** `base` with whatever a shared link's query sets, repaired like stored settings. */
 export function fromShareQuery(query: string, base: Settings): Settings {
@@ -169,6 +174,7 @@ export function fromShareQuery(query: string, base: Settings): Settings {
   };
   text('taal', 'taalId');
   text('lehra', 'lehraId');
+  text('inst', 'instrument');
   text('first', 'tanpuraFirst');
   number('bpm', 'bpm');
   number('sa', 'saIndex');

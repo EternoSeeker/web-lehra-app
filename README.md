@@ -4,9 +4,10 @@ A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
 the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
 and a large matra display.
 
-The harmonium and tanpura play recordings by default, each with a voice
-synthesized in the browser as the alternative and fallback. The metronome is
-synthesized. Any Sa and tempo work.
+The lehra can be played on harmonium, violin, sitar or flute, all from
+recordings. The harmonium and tanpura also have voices synthesized in the browser,
+as an alternative and fallback. The metronome is synthesized. Any Sa and tempo
+work.
 
 **Live app:** https://eternoseeker.github.io/web-lehra-app/
 
@@ -47,6 +48,33 @@ pack while logged in to Freesound, unzip the WAV files into
 - Notes above D5 (the upper end of the lehra on high Sa, and much of the female
   reed) are one steady top key played faster.
 - The synth plays any note whose recordings have not arrived.
+
+## Violin, sitar and flute
+
+All three are Creative Commons 0 (public domain), so the app serves its own
+copies in `public/samples/violin/`, `sitar/` and `flute/`.
+
+- Violin and flute: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+  by Versilian Studios.
+- Sitar: contributed by Dr. Narayan Bhagawan Raikar to the
+  [Discord SFZ GM Bank](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank).
+
+```bash
+npm run instruments:build   # rebuild the samples (needs ffmpeg)
+```
+
+- A recording every few notes; the notes between are the nearest one played
+  faster or slower.
+- Violin and flute loop for as long as a note lasts. The sitar is plucked and
+  dies away.
+- The violin bows smoothly: a note that runs into a different one is crossfaded
+  into it, without a new attack. A repeated note gets a new stroke.
+- Only the violin's left microphone is used (mixing the two thinned the tone), and
+  its dull C5 recording is left out, so C5 and C♯5 come from E5.
+- All play at the harmonium's pitch. The flute's lowest recording is C4, so notes
+  below it (Sa from G♯ to B, mainly) are that recording slowed, by up to 6
+  semitones.
+- The harmonium synth plays any note whose recording has not arrived.
 
 ## Recorded tanpura
 
@@ -118,8 +146,9 @@ if the app moves.
   - *Laya trainer:* start from sam at one tempo and step towards another every few
     avartans, changing on sam. Changing the tempo by hand or the taal or lehra
     ends it.
-  - *Share:* copy a link that opens the same taal, lehra, tempo, Sa and first
-    string.
+  - *Share:* copy a link that opens the same taal, instrument, lehra, tempo, Sa
+    and first string.
+- **Instrument:** harmonium, violin, sitar or flute for the lehra.
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
   combination), as with the stops on a hand harmonium.
 - **Mixer:** volume for lehra, tanpura, metronome and master; lehra on/off.
@@ -203,8 +232,8 @@ traditional composition.
 - `src/audio/instruments/`: harmonium (looped recordings, or a synthesized
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable
-  reed banks slightly out of tune with each other and a small room),
-  additive-synthesis
+  reed banks slightly out of tune with each other and a small room), the sampled
+  violin, sitar and flute, additive-synthesis
   tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
   and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
   so a recorded-sample instrument can replace either one later.

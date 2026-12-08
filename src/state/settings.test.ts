@@ -67,6 +67,12 @@ describe('settings', () => {
     expect(sanitize({ harmoniumSound: 'organ' as never }).harmoniumSound).toBe('recorded');
   });
 
+  it('plays the harmonium unless another instrument was chosen', () => {
+    expect(sanitize({}).instrument).toBe('harmonium');
+    expect(sanitize({ instrument: 'sitar' }).instrument).toBe('sitar');
+    expect(sanitize({ instrument: 'banjo' as never }).instrument).toBe('harmonium');
+  });
+
   it('hides the lehra notes unless they were switched on', () => {
     expect(sanitize({}).showNotes).toBe(false);
     expect(sanitize({ showNotes: true }).showNotes).toBe(true);
@@ -102,6 +108,7 @@ describe('settings', () => {
       ...DEFAULT_SETTINGS,
       taalId: 'jhaptaal',
       lehraId: 'jhaptaal-kirwani',
+      instrument: 'flute',
       bpm: 72,
       saIndex: 8,
       fineCents: -12,

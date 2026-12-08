@@ -42,6 +42,7 @@ export default function App() {
     () => ({
       taal,
       lehra,
+      instrument: settings.instrument,
       bpm: settings.bpm,
       saHz: saFrequency(settings.saIndex, settings.fineCents),
       saIndex: settings.saIndex,
@@ -124,6 +125,8 @@ export default function App() {
           <TaalSelector
             taal={taal}
             lehra={lehra}
+            instrument={settings.instrument}
+            onInstrument={(instrument) => dispatch({ type: 'patch', patch: { instrument } })}
             onTaal={(taalId) => dispatch({ type: 'setTaal', taalId })}
             onLehra={(lehraId) => dispatch({ type: 'patch', patch: { lehraId } })}
           />
@@ -196,10 +199,13 @@ export default function App() {
             onVolume={(channel, value) => dispatch({ type: 'setVolume', channel, value })}
             lehraOn={settings.lehraOn}
             onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
+            instrument={settings.instrument}
             reeds={settings.reeds}
             onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
             sound={settings.harmoniumSound}
-            source={playing ? frame.harmoniumSource : settings.harmoniumSound}
+            source={
+              playing ? frame.lehraSource : settings.instrument === 'harmonium' ? settings.harmoniumSound : 'recorded'
+            }
             onSound={(harmoniumSound) => dispatch({ type: 'patch', patch: { harmoniumSound } })}
           />
         </div>
