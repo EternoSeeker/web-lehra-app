@@ -22,6 +22,7 @@ import { MetronomePanel } from './components/MetronomePanel';
 import { Mixer } from './components/Mixer';
 import { RiyazPanel } from './components/RiyazPanel';
 import { FocusView } from './components/FocusView';
+import { useMediaQuery } from './hooks/useMediaQuery';
 
 export default function App() {
   const [settings, dispatch] = useReducer(reducer, undefined, () =>
@@ -115,6 +116,26 @@ export default function App() {
     toggleFullscreen: focus.toggle,
   });
 
+  // With two columns the riyaz tools sit under the taal, so there is less to scroll.
+  const twoColumns = useMediaQuery('(min-width: 901px)');
+  const riyaz = (
+    <RiyazPanel
+      countIn={settings.countIn}
+      stopAfter={settings.stopAfter}
+      trainer={settings.trainer}
+      training={frame.training}
+      shareUrl={`${location.origin}${location.pathname}?${toShareQuery(settings)}`}
+      onCountIn={(countIn) => dispatch({ type: 'patch', patch: { countIn } })}
+      onStopAfter={(stopAfter) => dispatch({ type: 'patch', patch: { stopAfter } })}
+      onTrainer={(trainer) => {
+        engine.stopTrainer(); // a changed plan applies from the next start
+        dispatch({ type: 'patch', patch: { trainer } });
+      }}
+      onStartTrainer={startTrainer}
+      onStopTrainer={() => engine.stopTrainer()}
+    />
+  );
+
   return (
     <>
       <div className="app" inert={focus.on}>
@@ -127,6 +148,7 @@ export default function App() {
         </header>
 
         <main className="layout">
+          <div className="primary">
           <section className="stage panel" aria-label="Taal and lehra">
             <TaalSelector
               taal={taal}
@@ -155,6 +177,8 @@ export default function App() {
               onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
             />
           </section>
+          {twoColumns && riyaz}
+          </div>
 
           <div className="controls">
             <TempoControl
@@ -186,21 +210,7 @@ export default function App() {
               on={settings.metronomeOn}
               onToggle={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
             />
-            <RiyazPanel
-              countIn={settings.countIn}
-              stopAfter={settings.stopAfter}
-              trainer={settings.trainer}
-              training={frame.training}
-              shareUrl={`${location.origin}${location.pathname}?${toShareQuery(settings)}`}
-              onCountIn={(countIn) => dispatch({ type: 'patch', patch: { countIn } })}
-              onStopAfter={(stopAfter) => dispatch({ type: 'patch', patch: { stopAfter } })}
-              onTrainer={(trainer) => {
-                engine.stopTrainer(); // a changed plan applies from the next start
-                dispatch({ type: 'patch', patch: { trainer } });
-              }}
-              onStartTrainer={startTrainer}
-              onStopTrainer={() => engine.stopTrainer()}
-            />
+            {!twoColumns && riyaz}
             <Mixer
               volumes={settings.volumes}
               onVolume={(channel, value) => dispatch({ type: 'setVolume', channel, value })}

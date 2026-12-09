@@ -27,12 +27,11 @@
   }
 }
 
-/* Keep the beat in view while using the controls, if the window can hold it. */
-@media (min-width: 901px) and (min-height: 940px) {
-  .layout > .stage {
-    position: sticky;
-    top: 12px;
-  }
+/* Left column: the taal, with the riyaz tools directly below it. */
+.primary {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 /* Two columns of controls: pair the cards by height (Sa beside Metronome). */
@@ -68,6 +67,15 @@
   font-size: 0.75em;
   margin-left: 0.3em;
   color: var(--saffron);
+}
+
+/* On a narrow phone the Devanagari title goes on its own line, never split. */
+@media (max-width: 420px) {
+  .masthead h1 .deva {
+    display: block;
+    margin: 4px 0 0;
+    font-size: 0.65em;
+  }
 }
 
 .tagline {
@@ -880,16 +888,23 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---------- Tanpura ---------- */
-/* A warm pool of light, so the dark wood stands out from the panel. */
+/* A small icon in the panel head, beside the switch. */
+.tanpura .panel-head {
+  justify-content: flex-start;
+}
 .tanpura-photo {
   display: block;
-  width: 100%;
-  max-width: 340px;
+  width: 76px;
   height: auto;
-  margin: -4px auto 0;
-  background: radial-gradient(ellipse closest-side, rgba(242, 160, 70, 0.17), transparent);
+  margin-left: auto;
   filter: brightness(0.8) saturate(0.85);
   transition: filter 0.3s;
+}
+/* No room beside the title and switch on a narrow phone. */
+@media (max-width: 380px) {
+  .tanpura-photo {
+    display: none;
+  }
 }
 .tanpura.on .tanpura-photo {
   filter: drop-shadow(0 0 6px rgba(242, 140, 40, 0.45));
@@ -945,8 +960,14 @@ input[type='range']::-moz-range-thumb {
 .riyaz .field {
   flex-wrap: wrap;
 }
-.riyaz .field:first-of-type {
-  margin-top: 0;
+/* Count-in and stop side by side when there is room, stacked on a phone. */
+.riyaz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 8px 24px;
+}
+.riyaz-options .field {
+  margin: 0;
 }
 .riyaz-section {
   margin-top: 12px;

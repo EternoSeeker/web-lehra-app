@@ -56,9 +56,13 @@ export function TanpuraPanel(props: {
       title="Tanpura"
       accent="तानपूरा"
       className={`tanpura${props.on ? ' on' : ''}`}
-      actions={<Toggle label={props.on ? 'On' : 'Off'} checked={props.on} onChange={props.onToggle} hint="D" />}
+      actions={
+        <>
+          <img className="tanpura-photo" src={tanpuraPhoto} alt="" width={960} height={248} />
+          <Toggle label={props.on ? 'On' : 'Off'} checked={props.on} onChange={props.onToggle} hint="D" />
+        </>
+      }
     >
-      <img className="tanpura-photo" src={tanpuraPhoto} alt="" width={960} height={248} />
       <div className="field">
         <span className="field-label">First string</span>
         <Segmented

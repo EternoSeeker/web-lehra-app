@@ -57,12 +57,11 @@ export function RiyazPanel(props: {
 
   return (
     <Panel title="Riyaz" accent="रियाज़" className="riyaz">
-      <div className="field">
-        <span className="field-label">Count-in before sam</span>
-        <Toggle label={props.countIn ? 'On' : 'Off'} checked={props.countIn} onChange={props.onCountIn} />
-      </div>
-
-      <div className="riyaz-section">
+      <div className="riyaz-options">
+        <div className="field">
+          <span className="field-label">Count-in before sam</span>
+          <Toggle label={props.countIn ? 'On' : 'Off'} checked={props.countIn} onChange={props.onCountIn} />
+        </div>
         <div className="field">
           <span className="field-label">Stop on sam</span>
           <Toggle
@@ -71,27 +70,27 @@ export function RiyazPanel(props: {
             onChange={(on) => props.onStopAfter({ ...stopAfter, on })}
           />
         </div>
-        {stopAfter.on && (
-          <div className="stop-controls">
-            <NumberField
-              label="After"
-              min={1}
-              max={999}
-              value={stopAfter.amount}
-              onChange={(amount) => props.onStopAfter({ ...stopAfter, amount })}
-            />
-            <Segmented
-              label="Stop after"
-              value={stopAfter.unit}
-              onChange={(unit) => props.onStopAfter({ ...stopAfter, unit })}
-              options={[
-                { value: 'minutes', label: 'minutes' },
-                { value: 'cycles', label: 'avartans' },
-              ]}
-            />
-          </div>
-        )}
       </div>
+      {stopAfter.on && (
+        <div className="stop-controls">
+          <NumberField
+            label="After"
+            min={1}
+            max={999}
+            value={stopAfter.amount}
+            onChange={(amount) => props.onStopAfter({ ...stopAfter, amount })}
+          />
+          <Segmented
+            label="Stop after"
+            value={stopAfter.unit}
+            onChange={(unit) => props.onStopAfter({ ...stopAfter, unit })}
+            options={[
+              { value: 'minutes', label: 'minutes' },
+              { value: 'cycles', label: 'avartans' },
+            ]}
+          />
+        </div>
+      )}
 
       <div className="riyaz-section">
         <span className="field-label">Laya trainer</span>
