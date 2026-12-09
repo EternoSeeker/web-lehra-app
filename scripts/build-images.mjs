@@ -139,12 +139,12 @@ const card = screenshot(
     .card{position:relative;width:1200px;height:630px;color:#f5ecd7;font-family:Mukta;
       background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(242,140,40,.22),transparent 60%),
         radial-gradient(ellipse 70% 50% at 100% 100%,rgba(100,25,47,.7),transparent 70%),
-        radial-gradient(ellipse 70% 50% at 0% 100%,rgba(40,30,90,.55),transparent 70%),#1c0f22}
+        radial-gradient(ellipse 70% 50% at 0% 100%,rgba(40,30,90,.55),transparent 70%),#0e0614}
     .jali{position:absolute;inset:0;opacity:.07;background-image:${jali.replaceAll('"', "'")}}
     .frame{position:absolute;inset:22px;border:1.5px solid rgba(201,161,90,.35);border-radius:18px}
     .text{position:absolute;left:80px;top:84px;width:680px}
-    h1{margin:0;font:600 108px/1.1 Eczar;white-space:nowrap}
-    h1 span{font-size:.75em;font-weight:500;margin-left:.3em;color:#f28c28}
+    h1{margin:0;font:600 96px/1.1 Eczar;white-space:nowrap}
+    h1 span{display:block;font-size:.6em;font-weight:500;color:#f28c28}
     p{margin:18px 0 0;font-size:38px;line-height:1.35;color:#bba98d}
     .chakra{position:absolute;right:62px;top:42px}
     .tanpura{position:absolute;left:100px;bottom:42px;width:1000px;filter:drop-shadow(0 16px 22px rgba(0,0,0,.5))}
@@ -152,7 +152,7 @@ const card = screenshot(
   <div class="card">
     <div class="jali"></div><div class="frame"></div>
     <div class="text">
-      <h1>Lehra<span lang="hi">लहरा</span></h1>
+      <h1>Lehra Baithak<span lang="hi">लहरा बैठक</span></h1>
       <p>Nagma with tanpura and taal<br>for tabla &amp; kathak riyaz</p>
     </div>
     <div class="chakra">${chakra()}</div>

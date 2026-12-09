@@ -1,10 +1,10 @@
 /* "Baithak": an evening concert — lamp-lit maroon and indigo, brass, saffron. */
 :root {
-  --bg-deep: #160c1f;
-  --bg: #1c0f22;
-  --maroon: #4a1428;
-  --maroon-2: #64192f;
-  --panel: rgba(44, 20, 42, 0.82);
+  --bg-deep: #0a0510;
+  --bg: #0e0614;
+  --maroon: #3a0c1e;
+  --maroon-2: #52122a;
+  --panel: rgba(22, 9, 24, 0.86);
   --panel-edge: rgba(201, 161, 90, 0.28);
   --saffron: #f28c28;
   --saffron-bright: #ffb347;
@@ -42,21 +42,11 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(242, 140, 40, 0.18), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(100, 25, 47, 0.55), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 0% 100%, rgba(40, 30, 90, 0.45), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(242, 140, 40, 0.16), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(110, 18, 48, 0.6), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 0% 100%, rgba(34, 24, 110, 0.5), transparent 70%),
     var(--bg);
   background-attachment: fixed;
-}
-
-/* Faint jali (lattice) pattern over the whole page. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e6c77f' stroke-width='1'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3Cpath d='M28 19 Q34 28 28 37 Q22 28 28 19 Z'/%3E%3Cpath d='M19 28 Q28 34 37 28 Q28 22 19 28 Z'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='56' cy='0' r='6'/%3E%3Ccircle cx='0' cy='56' r='6'/%3E%3Ccircle cx='56' cy='56' r='6'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .deva {

@@ -46,7 +46,7 @@ export function BeatChakra({
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${taal.name}, ${n} matras`}>
         <defs>
           <radialGradient id="chakra-glow">
-            <stop offset="0%" stopColor="var(--saffron)" stopOpacity="0.35" />
+            <stop offset="0%" stopColor="var(--saffron)" stopOpacity="0.5" />
             <stop offset="100%" stopColor="var(--saffron)" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -69,10 +69,11 @@ export function BeatChakra({
           const info = beatInfo(taal, i);
           const [x, y] = point(i, n, R);
           const active = beatIndex === i;
-          const r = info.kind === 'sam' ? 11 : info.isVibhagStart ? 9 : 6.5;
+          const base = info.kind === 'sam' ? 12 : info.isVibhagStart ? 10 : 7.5;
+          const r = active ? base * 1.35 : base;
           return (
             <g key={i} className={`bead ${info.kind}${active ? ' active' : ''}`}>
-              {active && <circle cx={x} cy={y} r={r + 14} fill="url(#chakra-glow)" />}
+              {active && <circle cx={x} cy={y} r={r + 20} fill="url(#chakra-glow)" />}
               <circle cx={x} cy={y} r={r} />
             </g>
           );

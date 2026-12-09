@@ -115,7 +115,7 @@ export default function App() {
       <header className="masthead">
         <div className="ornament" aria-hidden="true" />
         <h1>
-          Lehra <span className="deva" lang="hi">लहरा</span>
+          Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
         </h1>
         <p className="tagline">Nagma with tanpura and taal for tabla &amp; kathak riyaz</p>
       </header>
