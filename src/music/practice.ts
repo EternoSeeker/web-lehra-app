@@ -40,3 +40,22 @@ export function isClosingSam(
 export function countInBeats(taal: Taal): number {
   return Math.max(...taal.vibhags);
 }
+
+/** "3:05", or "1:03:05" from an hour on. */
+export function formatDuration(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = String(m).padStart(h ? 2 : 1, '0');
+  const ss = String(s).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** The stop-on-sam setting in words, or null when it is off. */
+export function stopAfterLabel(limit: StopAfter): string | null {
+  if (!limit.on) return null;
+  const n = limit.amount;
+  const what = limit.unit === 'cycles' ? (n === 1 ? 'avartan' : 'avartans') : n === 1 ? 'minute' : 'minutes';
+  return `Stops on sam after ${n} ${what}`;
+}

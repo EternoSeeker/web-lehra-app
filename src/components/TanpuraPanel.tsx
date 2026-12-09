@@ -5,7 +5,7 @@ import { RECORDINGS_PAGE, type RecordingChoice } from '../audio/samples/tanpuraR
 import { TANPURA_CYCLE_MAX, TANPURA_CYCLE_MIN } from '../state/settings';
 import { Panel, Segmented, Slider, Toggle } from './controls';
 
-const FIRST_LABEL: Record<TanpuraFirst, string> = { P: 'Pa', m: 'Ma', N: 'Ni' };
+export const FIRST_LABEL: Record<TanpuraFirst, string> = { P: 'Pa', m: 'Ma', N: 'Ni' };
 
 /** What is sounding when "Recorded" is chosen, with credit for the recording. */
 function RecordingNote({ on, source, recording }: { on: boolean; source: TanpuraSource; recording: RecordingChoice | null }) {

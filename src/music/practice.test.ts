@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getTaal } from '../data/taals';
-import { countInBeats, isClosingSam, trainerBpm, type StopAfter } from './practice';
+import { countInBeats, formatDuration, isClosingSam, stopAfterLabel, trainerBpm, type StopAfter } from './practice';
 
 describe('laya trainer', () => {
   const up = { start: 60, target: 72, step: 5, every: 2 };
@@ -44,5 +44,37 @@ describe('stop on sam', () => {
 describe('count-in', () => {
   it('lasts as long as the longest vibhag', () => {
     expect(['teental', 'jhaptaal', 'rupak'].map((id) => countInBeats(getTaal(id)!))).toEqual([4, 3, 3]);
+  });
+});
+
+describe('formatDuration', () => {
+  it('shows minutes and seconds, and hours only when needed', () => {
+    expect([0, 5, 65, 599, 3599, 3600, 3725].map(formatDuration)).toEqual([
+      '0:00',
+      '0:05',
+      '1:05',
+      '9:59',
+      '59:59',
+      '1:00:00',
+      '1:02:05',
+    ]);
+  });
+
+  it('never goes negative or shows fractions', () => {
+    expect(formatDuration(-3)).toBe('0:00');
+    expect(formatDuration(61.9)).toBe('1:01');
+  });
+});
+
+describe('stopAfterLabel', () => {
+  it('is null when off', () => {
+    expect(stopAfterLabel({ on: false, amount: 10, unit: 'minutes' })).toBeNull();
+  });
+
+  it('names the limit, singular or plural', () => {
+    expect(stopAfterLabel({ on: true, amount: 10, unit: 'minutes' })).toBe('Stops on sam after 10 minutes');
+    expect(stopAfterLabel({ on: true, amount: 1, unit: 'minutes' })).toBe('Stops on sam after 1 minute');
+    expect(stopAfterLabel({ on: true, amount: 8, unit: 'cycles' })).toBe('Stops on sam after 8 avartans');
+    expect(stopAfterLabel({ on: true, amount: 1, unit: 'cycles' })).toBe('Stops on sam after 1 avartan');
   });
 });

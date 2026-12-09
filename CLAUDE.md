@@ -64,6 +64,9 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   especially G♯ with Ma (E recording raised 4 semitones) and the loop join.
 - The riyaz tools (count-in, stop on sam, laya trainer) were checked in headless
   Chrome only: not yet heard.
+- The full-screen practice view (F) was checked in headless Chrome at desktop, phone
+  and landscape-phone sizes only: not yet on a real phone, Safari or Firefox, and the
+  browser's own full screen (not just the overlay) was not exercised.
 - Synth improvements (report, Phase 2) are not done.
 - The Android plan is on the local branch `docs/android-plan`, not pushed and
   behind `main`. It still says all sound is synthesized.

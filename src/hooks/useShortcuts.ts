@@ -7,6 +7,7 @@ export interface ShortcutHandlers {
   toggleTanpura: () => void;
   toggleMetronome: () => void;
   toggleLehra: () => void;
+  toggleFullscreen: () => void;
 }
 
 export const SHORTCUTS: [key: string, action: string][] = [
@@ -17,6 +18,7 @@ export const SHORTCUTS: [key: string, action: string][] = [
   ['D', 'Tanpura (drone)'],
   ['M', 'Metronome'],
   ['L', 'Lehra'],
+  ['F', 'Full screen'],
 ];
 
 function isTextField(el: EventTarget | null): boolean {
@@ -73,6 +75,10 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         case 'l':
         case 'L':
           if (!e.repeat) h.toggleLehra();
+          break;
+        case 'f':
+        case 'F':
+          if (!e.repeat) h.toggleFullscreen();
           break;
         default:
           return;

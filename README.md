@@ -150,6 +150,14 @@ if the app moves.
     ends it.
   - *Share:* copy a link that opens the same taal, instrument, lehra, tempo, Sa
     and first string.
+- **Full screen:** a practice view with the chakra, current matra and bol, tempo
+  with its laya name, avartan count (of the limit, when stopping after avartans),
+  practice time, Sa, tanpura, the full theka (with the lehra's notes if wanted) and
+  the settings in use (laya trainer, stop on sam, count-in). Play, tempo nudges, tap
+  and the tanpura, metronome and lehra switches stay within reach. While playing,
+  the controls fade out after a few seconds and return on any movement, touch or
+  key; **Esc** or Exit leaves. It is an overlay, so it also works where the browser
+  has no Fullscreen API (iPhone Safari), and it keeps the screen awake.
 - **Instrument:** harmonium, violin, sitar, flute or piano for the lehra.
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
   combination), as with the stops on a hand harmonium.
@@ -166,6 +174,7 @@ if the app moves.
 | D | Tanpura on/off |
 | M | Metronome on/off |
 | L | Lehra on/off |
+| F | Full screen on/off |
 
 ## Adding a taal
 
@@ -239,5 +248,7 @@ traditional composition.
   tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
   and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
   so a recorded-sample instrument can replace either one later.
+- `src/components/FocusView.tsx`: the full-screen practice view (`useFocusMode`
+  opens it and the browser's full screen; `useIdle` fades its controls).
 - `src/music/`: notation parsing, swara frequencies, taal structure and tap
   tempo. These are pure functions with unit tests.

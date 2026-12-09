@@ -10,6 +10,7 @@ import { useEngine } from './hooks/useEngine';
 import { useFrame } from './hooks/useFrame';
 import { SHORTCUTS, useShortcuts } from './hooks/useShortcuts';
 import { useWakeLock } from './hooks/useWakeLock';
+import { useFocusMode } from './hooks/useFocusMode';
 import { TaalSelector } from './components/TaalSelector';
 import { BeatChakra } from './components/BeatChakra';
 import { Transport } from './components/Transport';
@@ -20,6 +21,7 @@ import { TanpuraPanel } from './components/TanpuraPanel';
 import { MetronomePanel } from './components/MetronomePanel';
 import { Mixer } from './components/Mixer';
 import { RiyazPanel } from './components/RiyazPanel';
+import { FocusView } from './components/FocusView';
 
 export default function App() {
   const [settings, dispatch] = useReducer(reducer, undefined, () =>
@@ -65,7 +67,9 @@ export default function App() {
   const { engine, playing, toggle, train, unlock } = useEngine(config);
   const [resets, countReset] = useReducer((n: number) => n + 1, 0);
   const frame = useFrame(engine, playing || settings.tanpuraOn, resets);
-  useWakeLock(playing || settings.tanpuraOn);
+  const focus = useFocusMode();
+  // The practice view is for reading at a distance, so it keeps the screen awake too.
+  useWakeLock(playing || settings.tanpuraOn || focus.on);
 
   // While the laya trainer runs, the tempo shown follows what is being heard.
   useEffect(() => {
@@ -108,121 +112,143 @@ export default function App() {
     toggleTanpura: () => setTanpura(!settings.tanpuraOn),
     toggleMetronome: () => dispatch({ type: 'patch', patch: { metronomeOn: !settings.metronomeOn } }),
     toggleLehra: () => dispatch({ type: 'patch', patch: { lehraOn: !settings.lehraOn } }),
+    toggleFullscreen: focus.toggle,
   });
 
   return (
-    <div className="app">
-      <header className="masthead">
-        <div className="ornament" aria-hidden="true" />
-        <h1>
-          Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
-        </h1>
-        <p className="tagline">Nagma with tanpura and taal for tabla &amp; kathak riyaz</p>
-      </header>
+    <>
+      <div className="app" inert={focus.on}>
+        <header className="masthead">
+          <div className="ornament" aria-hidden="true" />
+          <h1>
+            Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
+          </h1>
+          <p className="tagline">Nagma with tanpura and taal for tabla &amp; kathak riyaz</p>
+        </header>
 
-      <main className="layout">
-        <section className="stage panel" aria-label="Taal and lehra">
-          <TaalSelector
-            taal={taal}
-            lehra={lehra}
-            instrument={settings.instrument}
-            onInstrument={(instrument) => dispatch({ type: 'patch', patch: { instrument } })}
-            onTaal={(taalId) => dispatch({ type: 'setTaal', taalId })}
-            onLehra={(lehraId) => dispatch({ type: 'patch', patch: { lehraId } })}
-          />
-          <BeatChakra taal={taal} beatIndex={frame.beatIndex} cycle={frame.cycle} countIn={frame.countIn} />
-          <Transport
-            playing={playing}
-            onToggle={toggle}
-            practiceSeconds={frame.practiceSeconds}
-            onResetPractice={() => {
-              engine.resetPractice();
-              countReset();
-            }}
-          />
-          <CycleGrid
-            taal={taal}
-            lehra={lehra}
-            beatIndex={frame.beatIndex}
-            showNotes={settings.showNotes}
-            onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
-          />
-        </section>
+        <main className="layout">
+          <section className="stage panel" aria-label="Taal and lehra">
+            <TaalSelector
+              taal={taal}
+              lehra={lehra}
+              instrument={settings.instrument}
+              onInstrument={(instrument) => dispatch({ type: 'patch', patch: { instrument } })}
+              onTaal={(taalId) => dispatch({ type: 'setTaal', taalId })}
+              onLehra={(lehraId) => dispatch({ type: 'patch', patch: { lehraId } })}
+            />
+            <BeatChakra taal={taal} beatIndex={frame.beatIndex} cycle={frame.cycle} countIn={frame.countIn} />
+            <Transport
+              playing={playing}
+              onToggle={toggle}
+              practiceSeconds={frame.practiceSeconds}
+              onResetPractice={() => {
+                engine.resetPractice();
+                countReset();
+              }}
+              onFullscreen={focus.enter}
+            />
+            <CycleGrid
+              taal={taal}
+              lehra={lehra}
+              beatIndex={frame.beatIndex}
+              showNotes={settings.showNotes}
+              onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
+            />
+          </section>
 
-        <div className="controls">
-          <TempoControl
-            bpm={settings.bpm}
-            onSet={setBpm}
-            onNudge={nudgeBpm}
-            onTap={tap}
-          />
-          <PitchControl
-            saIndex={settings.saIndex}
-            fineCents={settings.fineCents}
-            onSa={(saIndex) => dispatch({ type: 'patch', patch: { saIndex } })}
-            onFine={(fineCents) => dispatch({ type: 'patch', patch: { fineCents } })}
-          />
-          <TanpuraPanel
-            on={settings.tanpuraOn}
-            first={settings.tanpuraFirst}
-            cycle={settings.tanpuraCycle}
-            saHz={tanpuraSaFrequency(settings.saIndex, settings.fineCents)}
-            sound={settings.tanpuraSound}
-            source={frame.tanpuraSource}
-            recording={pickRecording(settings.tanpuraFirst, settings.saIndex, settings.fineCents)}
-            onSound={(tanpuraSound) => dispatch({ type: 'patch', patch: { tanpuraSound } })}
-            onToggle={setTanpura}
-            onFirst={(tanpuraFirst) => dispatch({ type: 'patch', patch: { tanpuraFirst } })}
-            onCycle={(tanpuraCycle) => dispatch({ type: 'patch', patch: { tanpuraCycle } })}
-          />
-          <MetronomePanel
-            on={settings.metronomeOn}
-            onToggle={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
-          />
-          <RiyazPanel
-            countIn={settings.countIn}
-            stopAfter={settings.stopAfter}
-            trainer={settings.trainer}
-            training={frame.training}
-            shareUrl={`${location.origin}${location.pathname}?${toShareQuery(settings)}`}
-            onCountIn={(countIn) => dispatch({ type: 'patch', patch: { countIn } })}
-            onStopAfter={(stopAfter) => dispatch({ type: 'patch', patch: { stopAfter } })}
-            onTrainer={(trainer) => {
-              engine.stopTrainer(); // a changed plan applies from the next start
-              dispatch({ type: 'patch', patch: { trainer } });
-            }}
-            onStartTrainer={startTrainer}
-            onStopTrainer={() => engine.stopTrainer()}
-          />
-          <Mixer
-            volumes={settings.volumes}
-            onVolume={(channel, value) => dispatch({ type: 'setVolume', channel, value })}
-            lehraOn={settings.lehraOn}
-            onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
-            instrument={settings.instrument}
-            reeds={settings.reeds}
-            onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
-            sound={settings.harmoniumSound}
-            source={
-              playing ? frame.lehraSource : settings.instrument === 'harmonium' ? settings.harmoniumSound : 'recorded'
-            }
-            onSound={(harmoniumSound) => dispatch({ type: 'patch', patch: { harmoniumSound } })}
-          />
-        </div>
-      </main>
+          <div className="controls">
+            <TempoControl
+              bpm={settings.bpm}
+              onSet={setBpm}
+              onNudge={nudgeBpm}
+              onTap={tap}
+            />
+            <PitchControl
+              saIndex={settings.saIndex}
+              fineCents={settings.fineCents}
+              onSa={(saIndex) => dispatch({ type: 'patch', patch: { saIndex } })}
+              onFine={(fineCents) => dispatch({ type: 'patch', patch: { fineCents } })}
+            />
+            <TanpuraPanel
+              on={settings.tanpuraOn}
+              first={settings.tanpuraFirst}
+              cycle={settings.tanpuraCycle}
+              saHz={tanpuraSaFrequency(settings.saIndex, settings.fineCents)}
+              sound={settings.tanpuraSound}
+              source={frame.tanpuraSource}
+              recording={pickRecording(settings.tanpuraFirst, settings.saIndex, settings.fineCents)}
+              onSound={(tanpuraSound) => dispatch({ type: 'patch', patch: { tanpuraSound } })}
+              onToggle={setTanpura}
+              onFirst={(tanpuraFirst) => dispatch({ type: 'patch', patch: { tanpuraFirst } })}
+              onCycle={(tanpuraCycle) => dispatch({ type: 'patch', patch: { tanpuraCycle } })}
+            />
+            <MetronomePanel
+              on={settings.metronomeOn}
+              onToggle={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
+            />
+            <RiyazPanel
+              countIn={settings.countIn}
+              stopAfter={settings.stopAfter}
+              trainer={settings.trainer}
+              training={frame.training}
+              shareUrl={`${location.origin}${location.pathname}?${toShareQuery(settings)}`}
+              onCountIn={(countIn) => dispatch({ type: 'patch', patch: { countIn } })}
+              onStopAfter={(stopAfter) => dispatch({ type: 'patch', patch: { stopAfter } })}
+              onTrainer={(trainer) => {
+                engine.stopTrainer(); // a changed plan applies from the next start
+                dispatch({ type: 'patch', patch: { trainer } });
+              }}
+              onStartTrainer={startTrainer}
+              onStopTrainer={() => engine.stopTrainer()}
+            />
+            <Mixer
+              volumes={settings.volumes}
+              onVolume={(channel, value) => dispatch({ type: 'setVolume', channel, value })}
+              lehraOn={settings.lehraOn}
+              onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
+              instrument={settings.instrument}
+              reeds={settings.reeds}
+              onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
+              sound={settings.harmoniumSound}
+              source={
+                playing ? frame.lehraSource : settings.instrument === 'harmonium' ? settings.harmoniumSound : 'recorded'
+              }
+              onSound={(harmoniumSound) => dispatch({ type: 'patch', patch: { harmoniumSound } })}
+            />
+          </div>
+        </main>
 
-      <footer className="footer">
-        <dl className="shortcuts" aria-label="Keyboard shortcuts">
-          {SHORTCUTS.map(([key, action]) => (
-            <div key={key}>
-              <dt>
-                <kbd>{key}</kbd>
-              </dt>
-              <dd>{action}</dd>
-            </div>
-          ))}
-        </dl>
-      </footer>
-    </div>
+        <footer className="footer">
+          <dl className="shortcuts" aria-label="Keyboard shortcuts">
+            {SHORTCUTS.map(([key, action]) => (
+              <div key={key}>
+                <dt>
+                  <kbd>{key}</kbd>
+                </dt>
+                <dd>{action}</dd>
+              </div>
+            ))}
+          </dl>
+        </footer>
+      </div>
+
+      {focus.on && (
+        <FocusView
+          taal={taal}
+          lehra={lehra}
+          settings={settings}
+          frame={frame}
+          playing={playing}
+          onToggle={toggle}
+          onNudge={nudgeBpm}
+          onTap={tap}
+          onTanpura={setTanpura}
+          onMetronome={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
+          onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
+          onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
+          onExit={focus.exit}
+        />
+      )}
+    </>
   );
 }

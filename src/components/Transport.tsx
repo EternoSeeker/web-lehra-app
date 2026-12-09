@@ -1,17 +1,11 @@
-function formatTime(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  const mm = String(m).padStart(h ? 2 : 1, '0');
-  const ss = String(s).padStart(2, '0');
-  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-}
+import { formatDuration } from '../music/practice';
 
 export function Transport(props: {
   playing: boolean;
   onToggle: () => void;
   practiceSeconds: number;
   onResetPractice: () => void;
+  onFullscreen: () => void;
 }) {
   return (
     <div className="transport">
@@ -30,12 +24,23 @@ export function Transport(props: {
       <div className="practice">
         <span className="practice-label">Practice</span>
         <span className="practice-time" aria-label="Practice time">
-          {formatTime(props.practiceSeconds)}
+          {formatDuration(props.practiceSeconds)}
         </span>
         <button type="button" className="link-button" onClick={props.onResetPractice}>
           Reset
         </button>
       </div>
+      <button
+        type="button"
+        className="icon-button"
+        onClick={props.onFullscreen}
+        aria-label="Full screen"
+        title="Full screen (F)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        </svg>
+      </button>
     </div>
   );
 }
