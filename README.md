@@ -1,4 +1,4 @@
-# Lehra · लहरा
+# Lehra Baithak · लहरा बैठक
 
 A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
 the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
