@@ -4,5 +4,4 @@ dist
 .vite
 coverage
 .DS_Store
-local-audio
-marketing-plan.md
+local-files/

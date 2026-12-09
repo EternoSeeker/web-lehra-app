@@ -5,7 +5,7 @@
 //   https://freesound.org/people/cabled_mess/packs/29512/
 //   https://freesound.org/people/donyaquick/sounds/330410/
 //
-// The public MP3 previews are downloaded to local-audio/harmonium/ (git-ignored).
+// The public MP3 previews are downloaded to local-files/local-audio/harmonium/ (git-ignored).
 // For better quality, download the pack while logged in to Freesound and unzip
 // the WAV files into the same folder; they are used in preference.
 //
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { clamp, decode, encode, envelope, HOP, loopSample, mean, median, ms, RATE, tuning } from './sample-tools.mjs';
 
 const root = new URL('../', import.meta.url);
-const sourceDir = new URL('local-audio/harmonium/', root);
+const sourceDir = new URL('local-files/local-audio/harmonium/', root);
 const outDir = new URL('public/samples/harmonium/', root);
 const manifestUrl = new URL('src/audio/samples/harmonium.json', root);
 

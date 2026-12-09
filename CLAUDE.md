@@ -19,7 +19,7 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 
 - Commit and push only when asked. No `Co-Authored-By` trailer.
 - The repo is public, and every push to `main` deploys to GitHub Pages.
-- Never commit unlicensed audio or local test recordings (`local-audio/` is
+- Never commit unlicensed audio or local test recordings (`local-files/local-audio/` is
   ignored). CC0 audio that the app needs, such as `public/samples/harmonium/`,
   may be committed.
 - Never commit files containing local paths or personal details.

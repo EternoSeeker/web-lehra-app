@@ -1,7 +1,7 @@
 // Downloads the ragajunglism.org tanpura recordings used by the dev server.
 //
 // LOCAL TESTING ONLY. No licence was found for these recordings, so they are
-// saved to local-audio/ (git-ignored, and not part of `npm run build`). Do not
+// saved to local-files/local-audio/ (git-ignored, and not part of `npm run build`). Do not
 // commit, deploy or ship them.
 //
 // Usage: npm run tanpura:fetch            (all 17 files, about 1 GB)

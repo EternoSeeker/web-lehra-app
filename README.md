@@ -39,7 +39,7 @@ npm run harmonium:build   # rebuild the samples (needs ffmpeg)
 
 The build downloads the public MP3 previews. For better quality, download the
 pack while logged in to Freesound, unzip the WAV files into
-`local-audio/harmonium/` and run the build again.
+`local-files/local-audio/harmonium/` and run the build again.
 
 - The build corrects each key's tuning, shortens its start from 0.1–0.2 s to a
   few hundredths of a second so quick phrases stay in time, evens out bellows
@@ -92,7 +92,7 @@ relying on it.
 The dev server plays local copies instead:
 
 ```bash
-npm run tanpura:fetch   # 17 files, about 1 GB, into local-audio/ (git-ignored)
+npm run tanpura:fetch   # 17 files, about 1 GB, into local-files/local-audio/ (git-ignored)
 npm run dev
 ```
 

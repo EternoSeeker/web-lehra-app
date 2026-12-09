@@ -6,7 +6,7 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/web-lehra-app/' : '/',
   plugins: [react()],
   // Large local test recordings; the dev server serves them but need not watch them.
-  server: { watch: { ignored: ['**/local-audio/**'] } },
+  server: { watch: { ignored: ['**/local-files/**'] } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

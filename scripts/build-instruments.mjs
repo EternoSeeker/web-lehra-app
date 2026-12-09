@@ -8,7 +8,7 @@
 //   piano: Steinway B grand from the Versilian Community Sample Library
 //     https://github.com/sgossner/VCSL
 //
-// The originals are downloaded to local-audio/instruments/ (git-ignored). Violin
+// The originals are downloaded to local-files/local-audio/instruments/ (git-ignored). Violin
 // and flute get a seamless loop; sitar and piano notes die away and play once.
 //
 // Usage: npm run instruments:build     (needs ffmpeg on the PATH)
@@ -19,7 +19,7 @@ import {
 } from './sample-tools.mjs';
 
 const root = new URL('../', import.meta.url);
-const sourceDir = new URL('local-audio/instruments/', root);
+const sourceDir = new URL('local-files/local-audio/instruments/', root);
 const manifestUrl = new URL('src/audio/samples/instruments.json', root);
 
 const LEVEL = 0.1; // RMS (-20 dBFS), as for the harmonium
