@@ -1,6 +1,6 @@
 import type { Lehra, Taal } from '../data/types';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
-import { BOLS } from '../music/bols';
+import { BOLS, matraWeight } from '../music/bols';
 import { compileLehra, type NoteEvent } from '../music/sequence';
 import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
@@ -313,12 +313,12 @@ export class LehraEngine {
       const first = this.compiled[0]?.[0];
       if (lehraOn && first) this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
       // Sam's own stroke, without any that would follow it in the matra.
-      if (tablaOn) this.strikeBol(taal.theka[0], beat.time, 0);
+      if (tablaOn) this.strikeMatra(0, beat.time, 0);
       this.closing = { sam: beat.time, end: beat.time + hold + CLOSING_TAIL };
       this.scheduler.stop();
       return;
     }
-    if (tablaOn) this.strikeBol(taal.theka[beat.index], beat.time, spb);
+    if (tablaOn) this.strikeMatra(beat.index, beat.time, spb);
     if (!lehraOn) return;
     for (const ev of this.compiled[beat.index] ?? []) {
       const length = ev.duration * spb;
@@ -328,12 +328,14 @@ export class LehraEngine {
     }
   };
 
-  /** Play a bol over a matra of `spb` seconds; with 0, only what falls on the matra itself. */
-  private strikeBol(bol: string, time: number, spb: number): void {
+  /** Play a matra's bol over `spb` seconds; with 0, only what falls on the matra itself. */
+  private strikeMatra(index: number, time: number, spb: number): void {
+    const { taal } = this.config;
+    const weight = matraWeight(taal, index);
     const saHz = tablaSaFrequency(this.config.saIndex, this.config.fineCents);
-    for (const hit of BOLS[bol] ?? []) {
+    for (const hit of BOLS[taal.theka[index]] ?? []) {
       if (spb === 0 && hit.at > 0) continue;
-      this.tabla.strike(hit.stroke, time + hit.at * spb, saHz);
+      this.tabla.strike(hit.stroke, time + hit.at * spb, saHz, weight);
     }
   }
 

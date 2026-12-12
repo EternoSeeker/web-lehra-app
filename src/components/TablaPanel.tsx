@@ -2,6 +2,10 @@ import tablaPhoto from '../assets/tabla.webp';
 import { TABLA_PAGE } from '../audio/samples/tablaSamples';
 import { Panel, Toggle } from './controls';
 
+/** Where the picture comes from; its licence asks for the credit shown below. */
+const PHOTO_PAGE =
+  'https://commons.wikimedia.org/wiki/File:Instrument_perkusyjny_TABLA_firmy_Meinl.jpg';
+
 export function TablaPanel(props: {
   on: boolean;
   saName: string;
@@ -17,7 +21,7 @@ export function TablaPanel(props: {
       className={`tabla${props.on ? ' on' : ''}`}
       actions={
         <>
-          <img className="tabla-photo" src={tablaPhoto} alt="" width={240} height={246} />
+          <img className="tabla-photo" src={tablaPhoto} alt="" width={288} height={179} />
           <Toggle label={props.on ? 'On' : 'Off'} checked={props.on} onChange={props.onToggle} hint="B" />
         </>
       }
@@ -41,7 +45,11 @@ export function TablaPanel(props: {
             <a href={TABLA_PAGE} target="_blank" rel="noreferrer">
               mmiron
             </a>{' '}
-            (CC0).
+            (CC0). Picture by{' '}
+            <a href={PHOTO_PAGE} target="_blank" rel="noreferrer">
+              muzyczny.pl
+            </a>{' '}
+            (CC BY-SA 4.0), cut out.
           </>
         )}
       </p>

@@ -14,6 +14,8 @@ export const TAALS: Taal[] = [
       'Dha', 'Tin', 'Tin', 'Ta',
       'Ta', 'Dhin', 'Dhin', 'Dha',
     ],
+    // The Dha closing the first, second and last vibhag.
+    lightMatras: [4, 8, 16],
   },
   {
     id: 'jhaptaal',

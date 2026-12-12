@@ -67,8 +67,8 @@ export class Tabla {
     this.output = ctx.createGain();
   }
 
-  /** Strokes must be given in the order they sound. */
-  strike(stroke: Stroke, time: number, saHz: number): void {
+  /** Strokes must be given in the order they sound. `weight` scales how hard it is struck. */
+  strike(stroke: Stroke, time: number, saHz: number, weight = 1): void {
     const recording = this.samples.get(stroke);
     if (!recording) return;
     const { drum, gain: level } = TABLA_STROKES[stroke];
@@ -82,7 +82,7 @@ export class Tabla {
     }
 
     // No two strikes of a drum sound quite alike.
-    const vary = level * 10 ** ((Math.random() * 1.6 - 0.8) / 20);
+    const vary = level * weight * 10 ** ((Math.random() * 1.6 - 0.8) / 20);
     const gain = this.ctx.createGain();
     gain.gain.value = vary;
     gain.connect(this.output);

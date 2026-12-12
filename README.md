@@ -97,12 +97,16 @@ npm run tabla:build   # rebuild the strokes (needs ffmpeg)
   (311.1 Hz), the highest. The drum was recorded near C♯, so the lowest keys are
   slowed the most and ring longer.
 - The next stroke on a drum silences the one still ringing, as the hand would.
+- Sam is struck a little harder in every taal. A taal can list `lightMatras`,
+  which are struck more softly: Teental's Dha on matras 4, 8 and 16.
 - The pack linked above has no ringing bayan stroke, so `ghe` comes from the same
   user's other uploads.
 - The picture in the tabla panel is a
-  [tabla](https://www.metmuseum.org/art/collection/search/500712) from The
-  Metropolitan Museum of Art's open access collection (CC0), cut out from its
-  backdrop (`src/assets/tabla.webp`).
+  [tabla and bayan](https://commons.wikimedia.org/wiki/File:Instrument_perkusyjny_TABLA_firmy_Meinl.jpg)
+  by [muzyczny.pl](http://muzyczny.pl), via Wikimedia Commons, under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It was cut out
+  from its white background and resized (`src/assets/tabla.webp`), and that
+  adapted picture is under the same licence.
 
 ## Recorded tanpura
 

@@ -931,16 +931,22 @@ input[type='range']::-moz-range-thumb {
 }
 .tabla-photo {
   display: block;
-  width: 44px;
+  width: 84px;
   height: auto;
   margin-left: auto;
-  /* Room for the drum without making this panel's head taller than the others. */
-  margin-block: -8px;
+  /* Room for the drums without making this panel's head much taller than the others. */
+  margin-block: -10px;
   filter: brightness(0.85) saturate(0.9);
   transition: filter 0.3s;
 }
 .tabla.on .tabla-photo {
   filter: drop-shadow(0 0 6px rgba(242, 140, 40, 0.45));
+}
+/* No room beside the title and switch on the narrowest phones. */
+@media (max-width: 340px) {
+  .tabla-photo {
+    display: none;
+  }
 }
 .tabla-sa {
   font-variant-numeric: tabular-nums;

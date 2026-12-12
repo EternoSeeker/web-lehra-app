@@ -67,6 +67,10 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   to Claude. `tin` is the recordist's `tas_3`: no stroke is labelled "tin".
 - Tabla Sa: E lowest (164.8 Hz), rising to D♯ highest (311.1 Hz), as the owner
   asked. This differs from the lehra and tanpura ranges.
+- Sam is struck harder in every taal, and Teental's matras 4, 8 and 16 more
+  lightly (`lightMatras`), as the owner described.
+- The panel picture is CC BY-SA 4.0 (muzyczny.pl): keep the credit in the panel
+  and in the README.
 - Ektaal and its Yaman lehra were added with it. The lehra is a draft written for
   the app, not yet judged by ear.
 - Checked in headless Chrome only (timing, tuning, layout): the app itself has not

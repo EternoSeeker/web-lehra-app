@@ -15,6 +15,8 @@ export interface Taal {
   marks: string[];
   /** Theka bols, one per matra. */
   theka: string[];
+  /** Matras (counted from 1) whose bol the tabla plays lightly. */
+  lightMatras?: number[];
 }
 
 /**
