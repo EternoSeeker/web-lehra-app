@@ -17,7 +17,6 @@ export interface HarmoniumSample {
 
 export const HARMONIUM_SAMPLES: HarmoniumSample[] = manifest.samples;
 export const HARMONIUM_DIR = manifest.dir;
-export const HARMONIUM_PAGE = manifest.source;
 
 /** Past the top key by more than this, notes are made from one steady sample. */
 const TOP_REACH = 2;

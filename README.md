@@ -101,18 +101,16 @@ npm run tabla:build   # rebuild the strokes (needs ffmpeg)
   which are struck more softly: Teental's Dha on matras 4, 8 and 16.
 - The pack linked above has no ringing bayan stroke, so `ghe` comes from the same
   user's other uploads.
-- The picture in the tabla panel is a
-  [tabla and bayan](https://commons.wikimedia.org/wiki/File:Instrument_perkusyjny_TABLA_firmy_Meinl.jpg)
-  by [muzyczny.pl](http://muzyczny.pl), via Wikimedia Commons, under
-  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It was cut out
-  from its white background and resized (`src/assets/tabla.webp`), and that
-  adapted picture is under the same licence.
+- The picture in the tabla panel is a rendering of a
+  [tabla and dagga](https://commons.wikimedia.org/wiki/File:Tabla_y_duggi4.JPG)
+  from Wikimedia Commons (CC0), cut out from its background
+  (`src/assets/tabla.webp`).
 
 ## Recorded tanpura
 
 The default tanpura sound is a recording from
-[Raga Junglism](https://ragajunglism.org/ragas/tanpuras/) (George Howlett),
-credited in the tanpura panel. The visitor's browser loads about 6 MB per
+[Raga Junglism](https://ragajunglism.org/ragas/tanpuras/) (George Howlett).
+The app itself shows no credits. The visitor's browser loads about 6 MB per
 recording directly from ragajunglism.org; this project hosts no copy.
 
 **No licence was found for these recordings, and crediting the source does not

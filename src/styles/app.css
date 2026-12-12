@@ -921,9 +921,6 @@ input[type='range']::-moz-range-thumb {
   color: var(--dim);
   font-size: 0.78rem;
 }
-.sound-note a {
-  color: var(--gold-bright);
-}
 
 /* ---------- Tabla ---------- */
 .tabla .panel-head {
@@ -931,7 +928,7 @@ input[type='range']::-moz-range-thumb {
 }
 .tabla-photo {
   display: block;
-  width: 84px;
+  width: 78px;
   height: auto;
   margin-left: auto;
   /* Room for the drums without making this panel's head much taller than the others. */

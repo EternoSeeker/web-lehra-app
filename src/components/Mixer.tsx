@@ -1,7 +1,6 @@
 import { REEDS, type HarmoniumSound, type LehraSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
 import type { Volumes } from '../audio/mixer';
-import { HARMONIUM_PAGE } from '../audio/samples/harmoniumSamples';
-import { SAMPLE_SETS, type LehraInstrument, type SampledInstrumentId } from '../audio/samples/instrumentSamples';
+import type { LehraInstrument } from '../audio/samples/instrumentSamples';
 import { Panel, Segmented, Slider, Toggle } from './controls';
 
 const ROWS: { key: keyof Volumes; label: string }[] = [
@@ -45,38 +44,10 @@ function ReedStopsPicker(props: { reeds: ReedStops; onChange: (reeds: ReedStops)
   );
 }
 
-const CREDIT: Record<SampledInstrumentId, { text: string; name: string }> = {
-  violin: { text: 'Violin samples from', name: 'VSCO 2 Community Edition' },
-  sitar: { text: 'Sitar samples by Dr. Narayan Bhagawan Raikar, from the', name: 'Discord SFZ GM Bank' },
-  flute: { text: 'Flute samples from', name: 'VSCO 2 Community Edition' },
-  piano: { text: 'Grand piano samples from the', name: 'Versilian Community Sample Library' },
-};
-
-/** What is sounding when recordings are chosen, with credit for them. */
-function SampleNote({ instrument, source }: { instrument: LehraInstrument; source: LehraSource }) {
-  if (source === 'fallback') return <>Could not load the {instrument} recordings, so some notes use the synth.</>;
-  return (
-    <>
-      {source === 'loading' && 'Loading… '}
-      {instrument === 'harmonium' ? (
-        <>
-          Harmonium samples by{' '}
-          <a href={HARMONIUM_PAGE} target="_blank" rel="noreferrer">
-            cabled_mess
-          </a>
-          , from a recording by donyaquick (CC0).
-        </>
-      ) : (
-        <>
-          {CREDIT[instrument].text}{' '}
-          <a href={SAMPLE_SETS[instrument].source} target="_blank" rel="noreferrer">
-            {CREDIT[instrument].name}
-          </a>{' '}
-          (CC0).
-        </>
-      )}
-    </>
-  );
+/** What to say while recordings are on their way or missing, or null once they are in. */
+function sampleNote(instrument: LehraInstrument, source: LehraSource): string | null {
+  if (source === 'fallback') return `Could not load the ${instrument} recordings, so some notes use the synth.`;
+  return source === 'loading' ? 'Loading…' : null;
 }
 
 export function Mixer(props: {
@@ -91,6 +62,8 @@ export function Mixer(props: {
   source: LehraSource;
   onSound: (sound: HarmoniumSound) => void;
 }) {
+  const usesRecordings = props.instrument !== 'harmonium' || props.sound === 'recorded';
+  const note = usesRecordings ? sampleNote(props.instrument, props.source) : null;
   return (
     <Panel
       title="Mixer"
@@ -114,9 +87,9 @@ export function Mixer(props: {
           </div>
         </>
       )}
-      {(props.instrument !== 'harmonium' || props.sound === 'recorded') && (
+      {note && (
         <p className="sound-note" role="status">
-          <SampleNote instrument={props.instrument} source={props.source} />
+          {note}
         </p>
       )}
       {ROWS.map((r) => (

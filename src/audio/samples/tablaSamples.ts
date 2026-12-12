@@ -14,7 +14,6 @@ export interface TablaStroke {
 }
 
 export const TABLA_STROKES = manifest.strokes as Record<Stroke, TablaStroke>;
-export const TABLA_PAGE = manifest.source;
 /** Sa of the dayan as recorded, in Hz. */
 export const DAYAN_HZ = manifest.dayanHz;
 

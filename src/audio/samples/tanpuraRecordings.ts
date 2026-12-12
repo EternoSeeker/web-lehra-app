@@ -1,13 +1,10 @@
 /**
  * Picks a ragajunglism.org tanpura recording for a key. The built app loads it
- * from ragajunglism.org itself and credits the site; this project does not
- * commit or host the audio, for which no licence was found. The dev server
- * plays local copies instead.
+ * from ragajunglism.org itself; this project does not commit or host the audio,
+ * for which no licence was found. The dev server plays local copies instead.
  */
 import manifest from './tanpuraRecordings.json';
 import type { TanpuraFirst } from '../instruments/tanpura';
-
-export const RECORDINGS_PAGE = 'https://ragajunglism.org/ragas/tanpuras/';
 
 export interface RecordingChoice {
   url: string;

@@ -32,6 +32,8 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 - All visitors get recorded sound by default, loaded by their browser from
   ragajunglism.org (`src/audio/samples/`, `tanpuraRecorded.ts`). The synth is the
   alternative, the offline fallback and the only sound for a Ni first string.
+- The owner had all credit lines removed from the app (2026-12-12), the
+  tanpura's included. Credits stay in `README.md` and the `LICENSE.txt` files.
 - No licence has been confirmed. The owner has emailed the site's author, George
   Howlett, and is waiting for a reply. The author did not record the originals.
   If permission is refused, remove the recorded sound. Keep it out of any Google
@@ -69,8 +71,8 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   asked. This differs from the lehra and tanpura ranges.
 - Sam is struck harder in every taal, and Teental's matras 4, 8 and 16 more
   lightly (`lightMatras`), as the owner described.
-- The panel picture is CC BY-SA 4.0 (muzyczny.pl): keep the credit in the panel
-  and in the README.
+- The panel picture is a CC0 rendering: the owner wants one that needs no
+  attribution.
 - Ektaal and its Yaman lehra were added with it. The lehra is a draft written for
   the app, not yet judged by ear.
 - Checked in headless Chrome only (timing, tuning, layout): the app itself has not
