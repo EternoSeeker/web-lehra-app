@@ -102,7 +102,22 @@ export const LEHRAS: Lehra[] = [
       'D', 'n',
     ],
   },
-  // A simple original melody written for this app, not a traditional composition.
+  // Simple original melodies written for this app, not traditional compositions.
+  {
+    id: 'ektaal-yaman',
+    taalId: 'ektaal',
+    name: 'Yaman lehra',
+    raga: 'Yaman',
+    ragaNotes: ['S', 'R', 'G', 'M', 'P', 'D', 'N'],
+    beats: [
+      "S'", '-',
+      'N D', 'P',
+      'M', 'G',
+      'R', 'S',
+      '.N R', 'G',
+      'M D', 'N',
+    ],
+  },
   {
     id: 'jhaptaal-kirwani',
     taalId: 'jhaptaal',

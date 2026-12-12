@@ -1,12 +1,14 @@
 import type { Lehra, Taal } from '../data/types';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
+import { BOLS } from '../music/bols';
 import { compileLehra, type NoteEvent } from '../music/sequence';
-import { swaraFrequency, tanpuraSaFrequency } from '../music/swara';
+import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
 import { Harmonium, type HarmoniumSound, type LehraSource, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
 import { SampledInstrument } from './instruments/sampled';
+import { Tabla, TablaSamples, type TablaSource } from './instruments/tabla';
 import { RecordedTanpura } from './instruments/tanpuraRecorded';
 import type { Instrument } from './instruments/types';
 import { Mixer, type Volumes } from './mixer';
@@ -25,6 +27,7 @@ export interface EngineConfig {
   fineCents: number;
   lehraOn: boolean;
   metronomeOn: boolean;
+  tablaOn: boolean;
   tanpuraOn: boolean;
   tanpuraSound: TanpuraSound;
   tanpuraFirst: TanpuraFirst;
@@ -48,6 +51,7 @@ export interface Frame {
   pluck: Pluck | null;
   tanpuraSource: TanpuraSource;
   lehraSource: LehraSource;
+  tablaSource: TablaSource;
   /** Seconds played in this session (accumulates across Play/Stop). */
   practiceSeconds: number;
   /** The count being heard before the first sam (1, 2, …), otherwise null. */
@@ -78,6 +82,8 @@ export class LehraEngine {
   /** Whichever of the two plays the lehra. */
   private lehraVoice!: Instrument;
   private metronome!: Metronome;
+  private tabla!: Tabla;
+  private readonly tablaSamples = new TablaSamples();
   private tanpuraStrings!: TanpuraStrings;
   private tanpura!: TanpuraPlayer;
   private recorded!: RecordedTanpura;
@@ -105,6 +111,7 @@ export class LehraEngine {
     this.config = config;
     this.compiled = compileLehra(config.lehra);
     this.ticker = new Ticker(this.onTick);
+    if (config.tablaOn) this.tablaSamples.load();
   }
 
   /** Create or resume the AudioContext. Call from a click or key handler. */
@@ -120,6 +127,8 @@ export class LehraEngine {
       this.lehraVoice = this.harmonium;
       this.metronome = new Metronome(ctx);
       this.metronome.output.connect(this.mixer.channels.metronome);
+      this.tabla = new Tabla(ctx, this.tablaSamples);
+      this.tabla.output.connect(this.mixer.channels.tabla);
       this.tanpuraStrings = new TanpuraStrings(ctx);
       this.tanpuraStrings.output.connect(this.mixer.channels.tanpura);
       this.tanpura = new TanpuraPlayer(this.tanpuraStrings);
@@ -157,6 +166,7 @@ export class LehraEngine {
     this.scheduler.setMatras(taal.matras);
     this.harmonium.retry();
     this.sampled.retry();
+    this.tablaSamples.retry();
     let sam = ctx.currentTime + START_DELAY;
     this.counting = null;
     if (countIn) {
@@ -186,6 +196,7 @@ export class LehraEngine {
     this.scheduler.stop();
     this.lehraVoice.stop(now);
     this.metronome.stop(now);
+    this.tabla.stop(now);
     this.playing = false;
     this.syncTicker();
   }
@@ -198,6 +209,7 @@ export class LehraEngine {
   update(next: EngineConfig): void {
     const prev = this.config;
     this.config = next;
+    if (next.tablaOn && !prev.tablaOn) this.tablaSamples.load();
     if (next.lehra !== prev.lehra) this.compiled = compileLehra(next.lehra);
     if (this.ctx) this.applyConfig(next, prev);
   }
@@ -226,6 +238,7 @@ export class LehraEngine {
       // Changing taal or lehra restarts from sam.
       this.lehraVoice.stop(now);
       this.metronome.stop(now);
+      this.tabla.stop(now);
       this.trainer = null;
       this.closing = null;
       this.counting = null;
@@ -236,6 +249,7 @@ export class LehraEngine {
       this.scheduler.start(now + START_DELAY);
     }
     if (prev && this.playing && !next.lehraOn && prev.lehraOn) this.lehraVoice.stop(now);
+    if (prev && this.playing && !next.tablaOn && prev.tablaOn) this.tabla.stop(now);
 
     this.applyTanpura(next, now);
     this.syncTicker();
@@ -291,17 +305,20 @@ export class LehraEngine {
   };
 
   private readonly onBeat = (beat: ScheduledBeat, spb: number): void => {
-    const { taal, metronomeOn, lehraOn, saHz, stopAfter } = this.config;
+    const { taal, metronomeOn, tablaOn, lehraOn, saHz, stopAfter } = this.config;
     if (metronomeOn) this.metronome.click(beatInfo(taal, beat.index).kind, beat.time);
     if (isClosingSam(beat, beat.time - this.runStart, stopAfter)) {
       // Sound sam alone, hold it, and schedule nothing further.
       const hold = Math.max(spb, CLOSING_SECONDS);
       const first = this.compiled[0]?.[0];
       if (lehraOn && first) this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
+      // Sam's own stroke, without any that would follow it in the matra.
+      if (tablaOn) this.strikeBol(taal.theka[0], beat.time, 0);
       this.closing = { sam: beat.time, end: beat.time + hold + CLOSING_TAIL };
       this.scheduler.stop();
       return;
     }
+    if (tablaOn) this.strikeBol(taal.theka[beat.index], beat.time, spb);
     if (!lehraOn) return;
     for (const ev of this.compiled[beat.index] ?? []) {
       const length = ev.duration * spb;
@@ -310,6 +327,15 @@ export class LehraEngine {
       this.lehraVoice.noteOn(swaraFrequency(saHz, ev.semitones), beat.time + ev.offset * spb, length - gap);
     }
   };
+
+  /** Play a bol over a matra of `spb` seconds; with 0, only what falls on the matra itself. */
+  private strikeBol(bol: string, time: number, spb: number): void {
+    const saHz = tablaSaFrequency(this.config.saIndex, this.config.fineCents);
+    for (const hit of BOLS[bol] ?? []) {
+      if (spb === 0 && hit.at > 0) continue;
+      this.tabla.strike(hit.stroke, time + hit.at * spb, saHz);
+    }
+  }
 
   /** Audio-clock time of what is being heard right now (allows for output latency). */
   private audibleTime(): number {
@@ -324,6 +350,7 @@ export class LehraEngine {
         pluck: null,
         tanpuraSource: this.tanpuraSource,
         lehraSource: this.config.instrument === 'harmonium' ? this.config.harmoniumSound : 'recorded',
+        tablaSource: this.tablaSamples.source,
         practiceSeconds: this.practiced,
         countIn: null,
         training: false,
@@ -340,6 +367,7 @@ export class LehraEngine {
       tanpuraSource:
         this.tanpuraSource === 'recorded' && this.recorded.status === 'loading' ? 'loading' : this.tanpuraSource,
       lehraSource: this.config.instrument === 'harmonium' ? this.harmonium.source : this.sampled.source,
+      tablaSource: this.tablaSamples.source,
       practiceSeconds: this.practiced + running,
       countIn: count === null ? null : Math.min(count, c!.beats),
       training: this.trainer !== null,

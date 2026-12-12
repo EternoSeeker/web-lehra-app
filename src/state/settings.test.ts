@@ -67,6 +67,19 @@ describe('settings', () => {
     expect(sanitize({ harmoniumSound: 'organ' as never }).harmoniumSound).toBe('recorded');
   });
 
+  it('leaves the tabla off unless it was switched on, and remembers it', () => {
+    expect(sanitize({}).tablaOn).toBe(false);
+    expect(sanitize({ tablaOn: 'yes' as never }).tablaOn).toBe(false);
+    const store = memoryStorage();
+    saveSettings({ ...DEFAULT_SETTINGS, tablaOn: true }, store);
+    expect(loadSettings(store).tablaOn).toBe(true);
+  });
+
+  it('gives saved volumes from before the tabla its default', () => {
+    const volumes = { master: 0.5, lehra: 0.5, tanpura: 0.5, metronome: 0.5 };
+    expect(sanitize({ volumes: volumes as never }).volumes.tabla).toBe(DEFAULT_SETTINGS.volumes.tabla);
+  });
+
   it('plays the harmonium unless another instrument was chosen', () => {
     expect(sanitize({}).instrument).toBe('harmonium');
     expect(sanitize({ instrument: 'sitar' }).instrument).toBe('sitar');

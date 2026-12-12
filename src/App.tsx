@@ -3,7 +3,7 @@ import { getLehra } from './data/lehras';
 import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
 import { pickRecording } from './audio/samples/tanpuraRecordings';
-import { saFrequency, tanpuraSaFrequency } from './music/swara';
+import { SA_OPTIONS, saFrequency, tablaSaFrequency, tanpuraSaFrequency } from './music/swara';
 import { clampBpm, TapTempo } from './music/tapTempo';
 import { fromShareQuery, loadSettings, reducer, saveSettings, SHARE_KEYS, toShareQuery } from './state/settings';
 import { useEngine } from './hooks/useEngine';
@@ -18,6 +18,7 @@ import { CycleGrid } from './components/CycleGrid';
 import { TempoControl } from './components/TempoControl';
 import { PitchControl } from './components/PitchControl';
 import { TanpuraPanel } from './components/TanpuraPanel';
+import { TablaPanel } from './components/TablaPanel';
 import { MetronomePanel } from './components/MetronomePanel';
 import { Mixer } from './components/Mixer';
 import { RiyazPanel } from './components/RiyazPanel';
@@ -52,6 +53,7 @@ export default function App() {
       fineCents: settings.fineCents,
       lehraOn: settings.lehraOn,
       metronomeOn: settings.metronomeOn,
+      tablaOn: settings.tablaOn,
       tanpuraOn: settings.tanpuraOn,
       tanpuraSound: settings.tanpuraSound,
       tanpuraFirst: settings.tanpuraFirst,
@@ -106,11 +108,20 @@ export default function App() {
     [unlock],
   );
 
+  const setTabla = useCallback(
+    (on: boolean) => {
+      if (on) unlock(); // ready to sound at the next matra
+      dispatch({ type: 'patch', patch: { tablaOn: on } });
+    },
+    [unlock],
+  );
+
   useShortcuts({
     togglePlay: toggle,
     nudgeBpm,
     tap,
     toggleTanpura: () => setTanpura(!settings.tanpuraOn),
+    toggleTabla: () => setTabla(!settings.tablaOn),
     toggleMetronome: () => dispatch({ type: 'patch', patch: { metronomeOn: !settings.metronomeOn } }),
     toggleLehra: () => dispatch({ type: 'patch', patch: { lehraOn: !settings.lehraOn } }),
     toggleFullscreen: focus.toggle,
@@ -206,6 +217,13 @@ export default function App() {
               onFirst={(tanpuraFirst) => dispatch({ type: 'patch', patch: { tanpuraFirst } })}
               onCycle={(tanpuraCycle) => dispatch({ type: 'patch', patch: { tanpuraCycle } })}
             />
+            <TablaPanel
+              on={settings.tablaOn}
+              saName={SA_OPTIONS[settings.saIndex].name}
+              saHz={tablaSaFrequency(settings.saIndex, settings.fineCents)}
+              failed={playing && frame.tablaSource === 'failed'}
+              onToggle={setTabla}
+            />
             <MetronomePanel
               on={settings.metronomeOn}
               onToggle={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
@@ -253,6 +271,7 @@ export default function App() {
           onNudge={nudgeBpm}
           onTap={tap}
           onTanpura={setTanpura}
+          onTabla={setTabla}
           onMetronome={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
           onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
           onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}

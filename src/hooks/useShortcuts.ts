@@ -5,6 +5,7 @@ export interface ShortcutHandlers {
   nudgeBpm: (delta: number) => void;
   tap: () => void;
   toggleTanpura: () => void;
+  toggleTabla: () => void;
   toggleMetronome: () => void;
   toggleLehra: () => void;
   toggleFullscreen: () => void;
@@ -16,6 +17,7 @@ export const SHORTCUTS: [key: string, action: string][] = [
   ['← →', 'Tempo ±5'],
   ['T', 'Tap tempo'],
   ['D', 'Tanpura (drone)'],
+  ['B', 'Tabla (bols)'],
   ['M', 'Metronome'],
   ['L', 'Lehra'],
   ['F', 'Full screen'],
@@ -67,6 +69,10 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         case 'd':
         case 'D':
           if (!e.repeat) h.toggleTanpura();
+          break;
+        case 'b':
+        case 'B':
+          if (!e.repeat) h.toggleTabla();
           break;
         case 'm':
         case 'M':

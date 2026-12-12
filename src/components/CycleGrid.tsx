@@ -23,7 +23,9 @@ export function CycleGrid({
   const phone = useMediaQuery('(max-width: 520px)');
   const narrow = useMediaQuery('(max-width: 560px)');
   const starts = vibhagStarts(taal);
-  const rows = splitRows(taal.vibhags, phone ? 5 : narrow ? 8 : 12);
+  // Long bols such as TiRaKiTa need wider cells, so fewer to a row.
+  const longBols = taal.theka.some((bol) => bol.length > 5);
+  const rows = splitRows(taal.vibhags, phone ? 5 : narrow || longBols ? 8 : 12);
   return (
     <div className="cycle">
       <div className="cycle-head">

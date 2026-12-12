@@ -1,4 +1,4 @@
-export type Channel = 'lehra' | 'tanpura' | 'metronome';
+export type Channel = 'lehra' | 'tanpura' | 'tabla' | 'metronome';
 export type Volumes = Record<Channel | 'master', number>;
 
 /** Slider position (0–1) to gain, roughly matching how loudness is heard. */
@@ -27,7 +27,7 @@ export class Mixer {
       g.connect(this.master);
       return g;
     };
-    this.channels = { lehra: channel(), tanpura: channel(), metronome: channel() };
+    this.channels = { lehra: channel(), tanpura: channel(), tabla: channel(), metronome: channel() };
   }
 
   setVolumes(v: Volumes): void {
@@ -36,6 +36,7 @@ export class Mixer {
     set(this.master, v.master);
     set(this.channels.lehra, v.lehra);
     set(this.channels.tanpura, v.tanpura);
+    set(this.channels.tabla, v.tabla);
     set(this.channels.metronome, v.metronome);
   }
 }

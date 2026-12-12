@@ -19,6 +19,8 @@ export interface Settings {
   /** Whether the full-cycle display shows the lehra's sargam under the bols. */
   showNotes: boolean;
   metronomeOn: boolean;
+  /** The tabla playing the theka. */
+  tablaOn: boolean;
   /** Not saved: sound only starts on an explicit tap. */
   tanpuraOn: boolean;
   tanpuraFirst: TanpuraFirst;
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lehraOn: true,
   showNotes: false,
   metronomeOn: true,
+  tablaOn: false,
   tanpuraOn: false,
   tanpuraFirst: 'P',
   tanpuraSound: 'recorded',
@@ -58,7 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countIn: false,
   stopAfter: { on: false, amount: 10, unit: 'minutes' },
   trainer: { start: 60, target: 120, step: 5, every: 2 },
-  volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, metronome: 0.6 },
+  volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, tabla: 0.6, metronome: 0.6 },
 };
 
 export type Action =
@@ -121,6 +124,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     lehraOn: typeof raw.lehraOn === 'boolean' ? raw.lehraOn : d.lehraOn,
     showNotes: typeof raw.showNotes === 'boolean' ? raw.showNotes : d.showNotes,
     metronomeOn: typeof raw.metronomeOn === 'boolean' ? raw.metronomeOn : d.metronomeOn,
+    tablaOn: typeof raw.tablaOn === 'boolean' ? raw.tablaOn : d.tablaOn,
     tanpuraOn: typeof raw.tanpuraOn === 'boolean' ? raw.tanpuraOn : d.tanpuraOn,
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,
     tanpuraSound: raw.tanpuraSound === 'synth' || raw.tanpuraSound === 'recorded' ? raw.tanpuraSound : d.tanpuraSound,
@@ -140,7 +144,13 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
       step: Math.round(num(tr.step, d.trainer.step, 1, 50)),
       every: Math.round(num(tr.every, d.trainer.every, 1, 32)),
     },
-    volumes: { master: vol('master'), lehra: vol('lehra'), tanpura: vol('tanpura'), metronome: vol('metronome') },
+    volumes: {
+      master: vol('master'),
+      lehra: vol('lehra'),
+      tanpura: vol('tanpura'),
+      tabla: vol('tabla'),
+      metronome: vol('metronome'),
+    },
   };
 }
 

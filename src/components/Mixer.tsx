@@ -7,6 +7,7 @@ import { Panel, Segmented, Slider, Toggle } from './controls';
 const ROWS: { key: keyof Volumes; label: string }[] = [
   { key: 'lehra', label: 'Lehra' },
   { key: 'tanpura', label: 'Tanpura' },
+  { key: 'tabla', label: 'Tabla' },
   { key: 'metronome', label: 'Metronome' },
   { key: 'master', label: 'Master' },
 ];

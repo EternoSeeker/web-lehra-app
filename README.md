@@ -1,8 +1,8 @@
 # Lehra Baithak · लहरा बैठक
 
 A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
-the chosen taal, a tanpura drone, a metronome that marks sam, tali and khali,
-and a large matra display.
+the chosen taal, a tanpura drone, a tabla playing the theka, a metronome that
+marks sam, tali and khali, and a large matra display.
 
 The lehra can be played on harmonium, violin, sitar, flute or piano, all from
 recordings. The harmonium and tanpura also have voices synthesized in the browser,
@@ -78,6 +78,32 @@ npm run instruments:build   # rebuild the samples (needs ffmpeg)
   semitones.
 - The harmonium synth plays any note whose recording has not arrived.
 
+## Tabla
+
+Switched on, the tabla plays the taal's theka in time with the lehra. It is built
+from single strokes recorded by
+[mmiron](https://freesound.org/people/mmiron/packs/8162/) on Freesound (CC0):
+10 files, about 120 kB, in `public/samples/tabla/`.
+
+```bash
+npm run tabla:build   # rebuild the strokes (needs ffmpeg)
+```
+
+- `src/music/bols.ts` says which strokes make each bol, and where in the matra
+  they fall (DhaGe is two halves, TiRaKiTa four quarters).
+- The dayan (right drum) is tuned to Sa by changing its playback speed; the bayan
+  plays as recorded.
+- Tabla Sa runs from E (164.8 Hz), the lowest, up through B and C to D♯
+  (311.1 Hz), the highest. The drum was recorded near C♯, so the lowest keys are
+  slowed the most and ring longer.
+- The next stroke on a drum silences the one still ringing, as the hand would.
+- The pack linked above has no ringing bayan stroke, so `ghe` comes from the same
+  user's other uploads.
+- The picture in the tabla panel is a
+  [tabla](https://www.metmuseum.org/art/collection/search/500712) from The
+  Metropolitan Museum of Art's open access collection (CC0), cut out from its
+  backdrop (`src/assets/tabla.webp`).
+
 ## Recorded tanpura
 
 The default tanpura sound is a recording from
@@ -126,8 +152,8 @@ if the app moves.
 ## Features
 
 - **Taals:** Teental (16), with two lehras in Desh and one each in Alhaiya
-  Bilawal, Bhoop, Janasamohini and Bhinna Shadj; Jhaptaal (10) and Rupak (7),
-  with one lehra each.
+  Bilawal, Bhoop, Janasamohini and Bhinna Shadj; Ektaal (12), Jhaptaal (10) and
+  Rupak (7), with one lehra each.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
   marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
   is switched on (off by default); avartan counter; practice timer.
@@ -139,6 +165,8 @@ if the app moves.
 - **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
   recorded or synthesized sound; speed control for the synth. The synth plays
   while a recording is loading.
+- **Tabla:** the theka in recorded strokes, on/off separately from the lehra and
+  the metronome, tuned to Sa.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
   and other matras (soft tick).
 - **Riyaz:**
@@ -154,14 +182,14 @@ if the app moves.
   with its laya name, avartan count (of the limit, when stopping after avartans),
   practice time, Sa, tanpura, the full theka (with the lehra's notes if wanted) and
   the settings in use (laya trainer, stop on sam, count-in). Play, tempo nudges, tap
-  and the tanpura, metronome and lehra switches stay within reach. While playing,
+  and the tanpura, tabla, metronome and lehra switches stay within reach. While playing,
   the controls fade out after a few seconds and return on any movement, touch or
   key; **Esc** or Exit leaves. It is an overlay, so it also works where the browser
   has no Fullscreen API (iPhone Safari), and it keeps the screen awake.
 - **Instrument:** harmonium, violin, sitar, flute or piano for the lehra.
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
   combination), as with the stops on a hand harmonium.
-- **Mixer:** volume for lehra, tanpura, metronome and master; lehra on/off.
+- **Mixer:** volume for lehra, tanpura, tabla, metronome and master; lehra on/off.
 - **Other:** settings saved in the browser; keyboard shortcuts; the screen stays
   awake while playing; works on phones.
 
@@ -172,6 +200,7 @@ if the app moves.
 | ← / → | Tempo ±5 |
 | T | Tap tempo |
 | D | Tanpura on/off |
+| B | Tabla on/off |
 | M | Metronome on/off |
 | L | Lehra on/off |
 | F | Full screen on/off |
@@ -191,6 +220,8 @@ Add an entry to `src/data/taals.ts`:
   theka: ['Dha', 'Dhi', 'Na', 'Dha', 'Ti', 'Na'],
 }
 ```
+
+Every bol in the theka needs an entry in `src/music/bols.ts`, for the tabla.
 
 The first vibhag must be marked `X`, even for a taal like Rupak whose sam
 falls on khali; the metronome plays the sam sound on beat 1.
@@ -228,8 +259,8 @@ short break between; use `-` to sustain instead.
 uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
 listed for a taal is that taal's default.
 
-The Jhaptaal (Kirwani) lehra is a simple draft written for this app, not a
-traditional composition.
+The Ektaal (Yaman) and Jhaptaal (Kirwani) lehras are simple drafts written for
+this app, not traditional compositions.
 
 ## How it works
 
@@ -239,7 +270,7 @@ traditional composition.
   accuracy and continues in background tabs. Lehra and metronome share this one
   clock.
 - `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
-  each beat into metronome clicks and lehra notes.
+  each beat into metronome clicks, tabla strokes and lehra notes.
 - `src/audio/instruments/`: harmonium (looped recordings, or a synthesized
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable

@@ -37,6 +37,7 @@ export function FocusView(props: {
   onNudge: (delta: number) => void;
   onTap: () => void;
   onTanpura: (on: boolean) => void;
+  onTabla: (on: boolean) => void;
   onMetronome: (on: boolean) => void;
   onLehra: (on: boolean) => void;
   onShowNotes: (on: boolean) => void;
@@ -150,6 +151,7 @@ export function FocusView(props: {
         </button>
         <div className="focus-toggles">
           <Toggle label="Tanpura" checked={s.tanpuraOn} onChange={props.onTanpura} hint="D" />
+          <Toggle label="Tabla" checked={s.tablaOn} onChange={props.onTabla} hint="B" />
           <Toggle label="Metronome" checked={s.metronomeOn} onChange={props.onMetronome} hint="M" />
           <Toggle label="Lehra" checked={s.lehraOn} onChange={props.onLehra} hint="L" />
         </div>

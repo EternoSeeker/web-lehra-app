@@ -85,6 +85,16 @@ export function tanpuraSaFrequency(saIndex: number, cents = 0): number {
   return 110 * 2 ** ((fromA + cents / 100) / 12);
 }
 
+/**
+ * Frequency of the tabla's Sa, which the dayan is tuned to. E (164.8 Hz) is the
+ * lowest key; it rises through B and C to D♯ (311.1 Hz), the highest.
+ */
+export function tablaSaFrequency(saIndex: number, cents = 0): number {
+  const i = ((Math.round(saIndex) % 12) + 12) % 12;
+  const rel = i >= 4 ? i - 12 : i;
+  return C4 * 2 ** ((rel + cents / 100) / 12);
+}
+
 export function swaraFrequency(saHz: number, semitones: number): number {
   return saHz * 2 ** (semitones / 12);
 }

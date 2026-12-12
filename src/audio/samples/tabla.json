@@ -1,0 +1,18 @@
+{
+  "source": "https://freesound.org/people/mmiron/packs/8162/",
+  "license": "CC0-1.0",
+  "dir": "samples/tabla",
+  "dayanHz": 279.4,
+  "strokes": {
+    "na": {"file":"na.mp3","drum":"dayan","gain":0.55},
+    "tin": {"file":"tin.mp3","drum":"dayan","gain":0.55},
+    "tun": {"file":"tun.mp3","drum":"dayan","gain":0.55},
+    "te": {"file":"te.mp3","drum":"dayan","gain":0.5},
+    "re": {"file":"re.mp3","drum":"dayan","gain":0.4},
+    "ta": {"file":"ta.mp3","drum":"dayan","gain":0.45},
+    "ghe": {"file":"ghe.mp3","drum":"bayan","gain":0.8},
+    "ge": {"file":"ge.mp3","drum":"bayan","gain":0.55},
+    "ke": {"file":"ke.mp3","drum":"bayan","gain":0.4},
+    "kat": {"file":"kat.mp3","drum":"bayan","gain":0.6}
+  }
+}

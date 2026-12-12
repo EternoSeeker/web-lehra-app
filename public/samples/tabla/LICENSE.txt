@@ -1,0 +1,9 @@
+Tabla strokes recorded by mmiron, from Freesound.
+Creative Commons 0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: https://freesound.org/people/mmiron/packs/8162/
+and the same user's sounds 130421, 130430, 130416, 130415, 130427, 130429, 130405, 130408, 130413, 130423
+(https://freesound.org/s/<number>/).
+
+Processed for this app by scripts/build-tabla.mjs.

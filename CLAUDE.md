@@ -12,6 +12,7 @@ npm run build          # type-check and build
 npm run tanpura:fetch  # local copies of the recordings for the dev server (~1 GB)
 npm run harmonium:build  # rebuild the harmonium samples (needs ffmpeg)
 npm run instruments:build  # rebuild violin, sitar, flute, piano samples (needs ffmpeg)
+npm run tabla:build      # rebuild the tabla strokes (needs ffmpeg)
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
@@ -57,6 +58,19 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   C5/C♯5 from the E5 recording, over slides and extra room.
 - Piano: the owner picked the Steinway grand over a Yamaha upright. Accordion and
   clarinet were set aside for now.
+
+## Tabla (2026-12-12)
+
+- Plays the theka from CC0 single strokes by mmiron (`public/samples/tabla/`,
+  committed). Off by default.
+- The owner approved the sound from offline renders and left the choice of strokes
+  to Claude. `tin` is the recordist's `tas_3`: no stroke is labelled "tin".
+- Tabla Sa: E lowest (164.8 Hz), rising to D♯ highest (311.1 Hz), as the owner
+  asked. This differs from the lehra and tanpura ranges.
+- Ektaal and its Yaman lehra were added with it. The lehra is a draft written for
+  the app, not yet judged by ear.
+- Checked in headless Chrome only (timing, tuning, layout): the app itself has not
+  been heard on a real device.
 
 ## Open items
 

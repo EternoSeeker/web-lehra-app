@@ -4,6 +4,12 @@ import { LEHRA_INSTRUMENTS, type LehraInstrument } from '../audio/samples/instru
 import type { Lehra, Taal } from '../data/types';
 import { Dropdown } from './Dropdown';
 
+/** "4+4+4+4", or "6×2" where a long run of equal vibhags would not fit. */
+function grouping(vibhags: number[]): string {
+  const equal = vibhags.every((v) => v === vibhags[0]);
+  return equal && vibhags.length > 4 ? `${vibhags.length}×${vibhags[0]}` : vibhags.join('+');
+}
+
 export function TaalSelector(props: {
   taal: Taal;
   lehra: Lehra;
@@ -26,7 +32,7 @@ export function TaalSelector(props: {
               <span className="deva" lang="hi">
                 {t.nameDevanagari}
               </span>{' '}
-              · {t.matras} matras · {t.vibhags.join('+')}
+              · {t.matras} matras · {grouping(t.vibhags)}
             </>
           ),
         }))}

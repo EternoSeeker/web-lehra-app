@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { LehraEngine, TanpuraSource } from '../audio/engine';
 import type { LehraSource } from '../audio/instruments/harmonium';
+import type { TablaSource } from '../audio/instruments/tabla';
 
 export interface FrameView {
   /** Matra being heard (0-based), or null when stopped / before the first beat. */
@@ -9,6 +10,7 @@ export interface FrameView {
   practiceSeconds: number;
   tanpuraSource: TanpuraSource;
   lehraSource: LehraSource;
+  tablaSource: TablaSource;
   /** Tempo of the beat being heard. */
   bpm: number | null;
   countIn: number | null;
@@ -21,6 +23,7 @@ const EMPTY: FrameView = {
   practiceSeconds: 0,
   tanpuraSource: 'synth',
   lehraSource: 'synth',
+  tablaSource: 'recorded',
   bpm: null,
   countIn: null,
   training: false,
@@ -33,6 +36,7 @@ function same(a: FrameView, b: FrameView): boolean {
     a.practiceSeconds === b.practiceSeconds &&
     a.tanpuraSource === b.tanpuraSource &&
     a.lehraSource === b.lehraSource &&
+    a.tablaSource === b.tablaSource &&
     a.bpm === b.bpm &&
     a.countIn === b.countIn &&
     a.training === b.training
@@ -56,6 +60,7 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         practiceSeconds: Math.floor(f.practiceSeconds),
         tanpuraSource: f.tanpuraSource,
         lehraSource: f.lehraSource,
+        tablaSource: f.tablaSource,
         bpm: f.beat?.bpm ?? null,
         countIn: f.countIn,
         training: f.training,
