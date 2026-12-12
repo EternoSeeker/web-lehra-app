@@ -15,8 +15,8 @@ const together = (...strokes: Stroke[]): BolHit[] => strokes.map((stroke) => ({ 
 const inTurn = (...parts: Stroke[][]): BolHit[] =>
   parts.flatMap((strokes, i) => strokes.map((stroke) => ({ at: i / parts.length, stroke })));
 
-/** Sam is struck a little harder than the rest, a light matra more softly. */
-export const SAM_WEIGHT = 1.3;
+/** Sam is struck clearly harder than the rest, a light matra more softly. */
+export const SAM_WEIGHT = 1.8;
 export const LIGHT_WEIGHT = 0.65;
 
 /** How hard the tabla strikes the matra at `index` (0-based); 1 is an ordinary stroke. */

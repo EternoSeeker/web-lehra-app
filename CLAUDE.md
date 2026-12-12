@@ -70,7 +70,9 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 - Tabla Sa: E lowest (164.8 Hz), rising to D♯ highest (311.1 Hz), as the owner
   asked. This differs from the lehra and tanpura ranges.
 - Sam is struck harder in every taal, and Teental's matras 4, 8 and 16 more
-  lightly (`lightMatras`), as the owner described.
+  lightly (`lightMatras`), as the owner described. The lehra is accented on sam
+  too (`src/audio/accent.ts`). The owner asked for more after a first, subtler
+  version.
 - The panel picture is a CC0 rendering: the owner wants one that needs no
   attribution.
 - Ektaal and its Yaman lehra were added with it. The lehra is a draft written for

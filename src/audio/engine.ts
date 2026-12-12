@@ -1,4 +1,5 @@
 import type { Lehra, Taal } from '../data/types';
+import { accentSam } from './accent';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { BOLS, matraWeight } from '../music/bols';
 import { compileLehra, type NoteEvent } from '../music/sequence';
@@ -82,6 +83,8 @@ export class LehraEngine {
   /** Whichever of the two plays the lehra. */
   private lehraVoice!: Instrument;
   private metronome!: Metronome;
+  /** Both lehra voices pass through this, which lifts them on sam. */
+  private lehraAccent!: GainNode;
   private tabla!: Tabla;
   private readonly tablaSamples = new TablaSamples();
   private tanpuraStrings!: TanpuraStrings;
@@ -120,10 +123,12 @@ export class LehraEngine {
       const ctx = new AudioContext({ latencyHint: 'interactive' });
       this.ctx = ctx;
       this.mixer = new Mixer(ctx);
+      this.lehraAccent = ctx.createGain();
+      this.lehraAccent.connect(this.mixer.channels.lehra);
       this.harmonium = new Harmonium(ctx);
-      this.harmonium.output.connect(this.mixer.channels.lehra);
+      this.harmonium.output.connect(this.lehraAccent);
       this.sampled = new SampledInstrument(ctx, this.harmonium);
-      this.sampled.output.connect(this.mixer.channels.lehra);
+      this.sampled.output.connect(this.lehraAccent);
       this.lehraVoice = this.harmonium;
       this.metronome = new Metronome(ctx);
       this.metronome.output.connect(this.mixer.channels.metronome);
@@ -195,6 +200,7 @@ export class LehraEngine {
     this.counting = null;
     this.scheduler.stop();
     this.lehraVoice.stop(now);
+    this.clearAccent(now);
     this.metronome.stop(now);
     this.tabla.stop(now);
     this.playing = false;
@@ -237,6 +243,7 @@ export class LehraEngine {
     if (prev && this.playing && (next.taal !== prev.taal || next.lehra !== prev.lehra)) {
       // Changing taal or lehra restarts from sam.
       this.lehraVoice.stop(now);
+      this.clearAccent(now);
       this.metronome.stop(now);
       this.tabla.stop(now);
       this.trainer = null;
@@ -311,7 +318,10 @@ export class LehraEngine {
       // Sound sam alone, hold it, and schedule nothing further.
       const hold = Math.max(spb, CLOSING_SECONDS);
       const first = this.compiled[0]?.[0];
-      if (lehraOn && first) this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
+      if (lehraOn && first) {
+        accentSam(this.lehraAccent.gain, beat.time, spb);
+        this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
+      }
       // Sam's own stroke, without any that would follow it in the matra.
       if (tablaOn) this.strikeMatra(0, beat.time, 0);
       this.closing = { sam: beat.time, end: beat.time + hold + CLOSING_TAIL };
@@ -320,6 +330,7 @@ export class LehraEngine {
     }
     if (tablaOn) this.strikeMatra(beat.index, beat.time, spb);
     if (!lehraOn) return;
+    if (beat.index === 0) accentSam(this.lehraAccent.gain, beat.time, spb);
     for (const ev of this.compiled[beat.index] ?? []) {
       const length = ev.duration * spb;
       // Lift the key briefly before striking the same swara again.
@@ -327,6 +338,12 @@ export class LehraEngine {
       this.lehraVoice.noteOn(swaraFrequency(saHz, ev.semitones), beat.time + ev.offset * spb, length - gap);
     }
   };
+
+  /** Drop a sam accent that is scheduled or still dying away. */
+  private clearAccent(now: number): void {
+    this.lehraAccent.gain.cancelScheduledValues(now);
+    this.lehraAccent.gain.setTargetAtTime(1, now, 0.02);
+  }
 
   /** Play a matra's bol over `spb` seconds; with 0, only what falls on the matra itself. */
   private strikeMatra(index: number, time: number, spb: number): void {

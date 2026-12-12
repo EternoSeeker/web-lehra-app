@@ -97,7 +97,8 @@ npm run tabla:build   # rebuild the strokes (needs ffmpeg)
   (311.1 Hz), the highest. The drum was recorded near C♯, so the lowest keys are
   slowed the most and ring longer.
 - The next stroke on a drum silences the one still ringing, as the hand would.
-- Sam is struck a little harder in every taal. A taal can list `lightMatras`,
+- Sam is struck harder in every taal, and the lehra leans into it too
+  (`src/audio/accent.ts`), then eases back. A taal can list `lightMatras`,
   which are struck more softly: Teental's Dha on matras 4, 8 and 16.
 - The pack linked above has no ringing bayan stroke, so `ghe` comes from the same
   user's other uploads.
