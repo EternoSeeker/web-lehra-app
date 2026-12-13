@@ -142,8 +142,8 @@ if the app moves.
 
 - **Taals:** Teental (16), with two lehras in Desh and one each in Alhaiya
   Bilawal, Bhoop, Janasamohini, Bhinna Shadj and Pilu; Ektaal (12), with a Kedar
-  lehra that changes to its drut form from 160 BPM; Jhaptaal (10) and Rupak (7),
-  with one lehra each.
+  lehra that changes to its drut form from 160 BPM; Jhaptaal (10), with a Tilang
+  lehra that does the same; and Rupak (7), with one lehra.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
   marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
   is switched on (off by default); avartan counter; practice timer.
@@ -255,7 +255,7 @@ drut: { fromBpm: 160, beats: ['S', 'R', 'G', 'M', 'R', 'S'] },
 uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
 listed for a taal is that taal's default.
 
-The Jhaptaal (Kirwani) lehra is a simple draft written for this app, not a
+The Jhaptaal (Tilang) lehra was composed for this app and is not a
 traditional composition.
 
 ## How it works

@@ -11,6 +11,7 @@ const BHOOP = ['S', 'R', 'G', 'P', 'D'];
 const JANASAMOHINI = ['S', 'R', 'G', 'P', 'D', 'n'];
 const BHINNA_SHADJ = ['S', 'G', 'm', 'D', 'N'];
 const PILU = ['S', 'R', 'g', 'G', 'm', 'P', 'd', 'D', 'n', 'N'];
+const TILANG = ['S', 'G', 'm', 'P', 'n', 'N'];
 const KEDAR = ['S', 'R', 'G', 'm', 'M', 'P', 'D', 'N'];
 
 export const LEHRAS: Lehra[] = [
@@ -117,19 +118,28 @@ export const LEHRAS: Lehra[] = [
       'D', 'n',
     ],
   },
-  // A simple original melody written for this app, not a traditional composition.
+  // Composed for this app, not a traditional composition.
   {
-    id: 'jhaptaal-kirwani',
+    id: 'jhaptaal-tilang',
     taalId: 'jhaptaal',
-    name: 'Kirwani lehra',
-    raga: 'Kirwani',
-    ragaNotes: ['S', 'R', 'g', 'm', 'P', 'd', 'N'],
+    name: 'Tilang lehra',
+    raga: 'Tilang',
+    ragaNotes: TILANG,
     beats: [
-      "S'", '-',
-      'd', 'P', 'm',
-      'g', 'R',
-      'S', 'g m', 'P N',
+      "S'", "S'",
+      'P N', "S' G'", "S'",
+      'n', 'P',
+      'G m', 'P m', 'P N',
     ],
+    drut: {
+      fromBpm: 160,
+      beats: [
+        "S'", '-',
+        'P', 'N', "S'",
+        "G'", "S'",
+        'n', 'P', 'N',
+      ],
+    },
   },
   {
     id: 'ektaal-kedar',

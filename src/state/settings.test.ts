@@ -92,12 +92,12 @@ describe('settings', () => {
 
   it('picks a lehra that belongs to the taal', () => {
     const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-desh' });
-    expect(s.lehraId).toBe('jhaptaal-kirwani');
+    expect(s.lehraId).toBe('jhaptaal-tilang');
   });
 
   it('switches lehra when the taal changes', () => {
     const s = reducer(DEFAULT_SETTINGS, { type: 'setTaal', taalId: 'jhaptaal' });
-    expect(s).toMatchObject({ taalId: 'jhaptaal', lehraId: 'jhaptaal-kirwani' });
+    expect(s).toMatchObject({ taalId: 'jhaptaal', lehraId: 'jhaptaal-tilang' });
   });
 
   it('keeps the practice settings valid', () => {
@@ -118,7 +118,7 @@ describe('settings', () => {
     const teacher = sanitize({
       ...DEFAULT_SETTINGS,
       taalId: 'jhaptaal',
-      lehraId: 'jhaptaal-kirwani',
+      lehraId: 'jhaptaal-tilang',
       instrument: 'sitar',
       bpm: 72,
       saIndex: 8,
