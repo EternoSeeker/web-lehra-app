@@ -2,20 +2,30 @@ import type { TanpuraSound, TanpuraSource } from '../audio/engine';
 import tanpuraPhoto from '../assets/tanpura.webp';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import type { RecordingChoice } from '../audio/samples/tanpuraRecordings';
-import { TANPURA_CYCLE_MAX, TANPURA_CYCLE_MIN } from '../state/settings';
+import { TANPURA_ROUND_MAX, TANPURA_ROUND_MIN } from '../state/settings';
 import { Panel, Segmented, Slider, Toggle } from './controls';
 
 export const FIRST_LABEL: Record<TanpuraFirst, string> = { P: 'Pa', m: 'Ma', N: 'Ni' };
 
-/** Why the synth is sounding although "Recorded" is chosen, or null when it is not. */
-function recordingNote(on: boolean, source: TanpuraSource, recording: RecordingChoice | null): string | null {
-  if (!recording) return 'No Ni recording, so this plays the synth.';
+/** What to say when something other than the chosen sound is heard, or null. */
+function soundNote(
+  on: boolean,
+  sound: TanpuraSound,
+  source: TanpuraSource,
+  recording: RecordingChoice | null,
+): string | null {
+  if (on && source === 'loading') return 'Loading…';
+  if (on && source === 'failed') {
+    return 'Could not load the tanpura. Check the connection, then switch it off and on.';
+  }
+  if (sound !== 'recorded') return null;
+  if (!recording) return 'No Ni recording, so this plays the plucked strings.';
   if (on && source === 'fallback') {
     return import.meta.env.DEV
-      ? 'Recording not found, so this plays the synth. Run npm run tanpura:fetch.'
-      : 'Could not load the recording, so this plays the synth.';
+      ? 'Recording not found, so this plays the plucked strings. Run npm run tanpura:fetch.'
+      : 'Could not load the recording, so this plays the plucked strings.';
   }
-  return on && source === 'loading' ? 'Loading, with the synth until then…' : null;
+  return null;
 }
 
 export function TanpuraPanel(props: {
@@ -26,18 +36,18 @@ export function TanpuraPanel(props: {
   onSound: (sound: TanpuraSound) => void;
   on: boolean;
   first: TanpuraFirst;
-  cycle: number;
+  /** Seconds for one round of the plucked strings. */
+  round: number;
   onToggle: (on: boolean) => void;
   onFirst: (f: TanpuraFirst) => void;
-  onCycle: (seconds: number) => void;
+  onRound: (seconds: number) => void;
 }) {
-  // Slider runs slow → fast, so invert the cycle length.
-  const speed = TANPURA_CYCLE_MAX + TANPURA_CYCLE_MIN - props.cycle;
-  const recorded = props.sound === 'recorded';
-  // A recording has its own pluck speed; the slider only drives the synth.
-  const synthStandingIn = props.on && (props.source === 'fallback' || props.source === 'loading');
-  const fixedSpeed = recorded && props.recording !== null && !synthStandingIn;
-  const note = recorded ? recordingNote(props.on, props.source, props.recording) : null;
+  // Slider runs slow → fast, so invert the length of a round.
+  const speed = TANPURA_ROUND_MAX + TANPURA_ROUND_MIN - props.round;
+  // A recording has its own pluck speed; the slider only drives the plucked strings.
+  const fixedSpeed =
+    props.sound === 'recorded' && props.recording !== null && !(props.on && props.source === 'fallback');
+  const note = soundNote(props.on, props.sound, props.source, props.recording);
   return (
     <Panel
       title="Tanpura"
@@ -65,14 +75,14 @@ export function TanpuraPanel(props: {
       </div>
       <Slider
         label="Speed"
-        min={TANPURA_CYCLE_MIN}
-        max={TANPURA_CYCLE_MAX}
+        min={TANPURA_ROUND_MIN}
+        max={TANPURA_ROUND_MAX}
         step={0.5}
         value={speed}
         disabled={fixedSpeed}
-        display={fixedSpeed ? '–' : `${props.cycle.toFixed(1)} s`}
-        ariaValueText={fixedSpeed ? 'Set by the recording' : `${props.cycle.toFixed(1)} seconds per round`}
-        onChange={(v) => props.onCycle(TANPURA_CYCLE_MAX + TANPURA_CYCLE_MIN - v)}
+        display={fixedSpeed ? '–' : `${props.round.toFixed(1)} s`}
+        ariaValueText={fixedSpeed ? 'Set by the recording' : `${props.round.toFixed(1)} seconds per round`}
+        onChange={(v) => props.onRound(TANPURA_ROUND_MAX + TANPURA_ROUND_MIN - v)}
       />
       <div className="field sound">
         <span className="field-label">Sound</span>
@@ -81,7 +91,7 @@ export function TanpuraPanel(props: {
           value={props.sound}
           onChange={props.onSound}
           options={[
-            { value: 'synth', label: 'Synth' },
+            { value: 'plucked', label: 'Plucked' },
             { value: 'recorded', label: 'Recorded' },
           ]}
         />

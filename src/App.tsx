@@ -57,7 +57,7 @@ export default function App() {
       tanpuraOn: settings.tanpuraOn,
       tanpuraSound: settings.tanpuraSound,
       tanpuraFirst: settings.tanpuraFirst,
-      tanpuraCycle: settings.tanpuraCycle,
+      tanpuraRound: settings.tanpuraRound,
       reeds: settings.reeds,
       harmoniumSound: settings.harmoniumSound,
       countIn: settings.countIn,
@@ -207,7 +207,7 @@ export default function App() {
             <TanpuraPanel
               on={settings.tanpuraOn}
               first={settings.tanpuraFirst}
-              cycle={settings.tanpuraCycle}
+              round={settings.tanpuraRound}
               saHz={tanpuraSaFrequency(settings.saIndex, settings.fineCents)}
               sound={settings.tanpuraSound}
               source={frame.tanpuraSource}
@@ -215,7 +215,7 @@ export default function App() {
               onSound={(tanpuraSound) => dispatch({ type: 'patch', patch: { tanpuraSound } })}
               onToggle={setTanpura}
               onFirst={(tanpuraFirst) => dispatch({ type: 'patch', patch: { tanpuraFirst } })}
-              onCycle={(tanpuraCycle) => dispatch({ type: 'patch', patch: { tanpuraCycle } })}
+              onRound={(tanpuraRound) => dispatch({ type: 'patch', patch: { tanpuraRound } })}
             />
             <TablaPanel
               on={settings.tablaOn}

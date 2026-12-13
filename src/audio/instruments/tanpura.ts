@@ -1,71 +1,79 @@
-import { VoiceSet, type Instrument } from './types';
-import { renderTanpuraString } from './tanpuraSynth';
+import { SampleBank, type BankStatus } from '../samples/sampleBank';
+import { pickPluck, pluckFiles, pluckPath, trimRing } from '../samples/tanpuraPlucks';
+import { VoiceSet } from './types';
 
 export type TanpuraFirst = 'P' | 'm' | 'N';
 
-const FIRST_SEMITONES: Record<TanpuraFirst, number> = { P: 7, m: 5, N: 11 };
+/** Uneven timing of a hand: each pluck is this far off at most, in seconds. */
+const JITTER = 0.012;
 
-/**
- * String frequencies for the middle (jodi) Sa: first (mandra Pa / Ma / Ni),
- * Sa, Sa, kharaj (low) Sa an octave below.
- */
-export function tanpuraStringFreqs(jodiHz: number, first: TanpuraFirst): number[] {
-  const low = jodiHz / 2;
-  return [low * 2 ** (FIRST_SEMITONES[first] / 12), jodiHz, jodiHz, low];
+/** Whatever sounds a string when the player plucks it. */
+export interface PluckVoice {
+  pluck(string: number, jodiHz: number, first: TanpuraFirst, time: number, velocity: number): void;
+  stop(time: number, fadeSeconds?: number): void;
 }
 
-/** Plays rendered tanpura string buffers. Implements the shared Instrument interface. */
-export class TanpuraStrings implements Instrument {
+/** Plays the recorded string plucks, retuned by playback speed. */
+export class TanpuraStrings implements PluckVoice {
   readonly output: GainNode;
-  private readonly cache = new Map<string, { freq: number; buffer: AudioBuffer }>();
+  private readonly bank: SampleBank<AudioBuffer>;
   private readonly voices = new VoiceSet();
 
-  constructor(private readonly ctx: BaseAudioContext) {
+  constructor(
+    private readonly ctx: BaseAudioContext,
+    /** Called as recordings arrive or fail. */
+    onChange: () => void,
+  ) {
     this.output = ctx.createGain();
+    this.bank = new SampleBank((name) => this.fetchPluck(name), onChange);
   }
 
-  /** Pre-render the strings for this jodi Sa (Pa tuning); others render on first use. */
+  /** Fetch the recordings for this Sa. */
   load(jodiHz: number): void {
-    for (const f of tanpuraStringFreqs(jodiHz, 'P')) this.bufferFor(f);
+    this.bank.want(pluckFiles(jodiHz));
   }
 
-  /**
-   * A buffer for `freq`. Any cached buffer within 60 cents is reused at an
-   * adjusted playback rate, so fine-tuning Sa doesn't re-render.
-   */
-  private bufferFor(freq: number): { freq: number; buffer: AudioBuffer } {
-    for (const e of this.cache.values()) {
-      if (Math.abs(1200 * Math.log2(freq / e.freq)) < 60) return e;
-    }
-    const data = renderTanpuraString(this.ctx.sampleRate, freq, 7, Math.round(freq * 100));
-    const buffer = this.ctx.createBuffer(1, data.length, this.ctx.sampleRate);
-    buffer.getChannelData(0).set(data);
-    const entry = { freq, buffer };
-    this.cache.set(freq.toFixed(2), entry);
-    if (this.cache.size > 24) this.cache.delete(this.cache.keys().next().value!);
-    return entry;
+  /** State of the recordings last asked for. */
+  get status(): BankStatus {
+    return this.bank.status;
   }
 
-  /** `duration` is ignored: a plucked string rings out on its own. */
-  noteOn(freq: number, time: number, _duration: number, velocity = 1): void {
-    const { freq: bufFreq, buffer } = this.bufferFor(freq);
+  /** Try recordings that failed to load again. */
+  retry(): void {
+    this.bank.retry();
+  }
+
+  pluck(string: number, jodiHz: number, first: TanpuraFirst, time: number, velocity: number): void {
+    const choice = pickPluck(string, jodiHz, first);
+    const buffer = this.bank.get(choice.file);
+    if (!buffer) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
-    src.playbackRate.value = freq / bufFreq;
+    src.playbackRate.value = choice.rate;
     const gain = this.ctx.createGain();
-    gain.gain.value = 0.55 * velocity;
+    gain.gain.value = choice.gain * velocity;
     src.connect(gain).connect(this.output);
-    src.start(time);
+    src.start(Math.max(this.ctx.currentTime, time + (Math.random() * 2 - 1) * JITTER));
     this.voices.add({ gain, sources: [src] });
   }
 
   stop(time: number, fadeSeconds = 0.6): void {
     this.voices.stopAll(time, fadeSeconds);
   }
+
+  private async fetchPluck(name: string): Promise<AudioBuffer> {
+    const res = await fetch(`${import.meta.env.BASE_URL}${pluckPath(name)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const decoded = await this.ctx.decodeAudioData(await res.arrayBuffer());
+    const data = trimRing(decoded.getChannelData(0), decoded.sampleRate);
+    const buffer = this.ctx.createBuffer(1, data.length, decoded.sampleRate);
+    buffer.copyToChannel(data, 0);
+    return buffer;
+  }
 }
 
-/** Fraction of the cycle to wait after each of the four strings. */
-const GAPS = [0.22, 0.22, 0.22, 0.34];
+/** Fraction of the round to wait after each of the four strings. */
+const GAPS = [0.2, 0.2, 0.2, 0.4];
 
 export interface Pluck {
   string: number;
@@ -80,13 +88,13 @@ export class TanpuraPlayer {
   on = false;
   jodiHz = 130.81;
   first: TanpuraFirst = 'P';
-  cycleSeconds = 5;
+  cycleSeconds = 6;
   private nextTime = 0;
   private nextString = 0;
   private plucks: Pluck[] = [];
 
   constructor(
-    private readonly strings: Instrument,
+    private readonly strings: PluckVoice,
     private readonly lookahead = 0.15,
   ) {}
 
@@ -111,11 +119,8 @@ export class TanpuraPlayer {
   tick(now: number): void {
     if (!this.on) return;
     while (this.nextTime < now + this.lookahead) {
-      const freqs = tanpuraStringFreqs(this.jodiHz, this.first);
       const s = this.nextString;
-      // The second Sa string is a hair sharp, like two real strings beating gently.
-      const f = s === 2 ? freqs[s] * 2 ** (1.2 / 1200) : freqs[s];
-      this.strings.noteOn(f, this.nextTime, 0, 0.9 + 0.1 * Math.random());
+      this.strings.pluck(s, this.jodiHz, this.first, this.nextTime, 0.9 + 0.1 * Math.random());
       this.plucks.push({ string: s, time: this.nextTime });
       if (this.plucks.length > 8) this.plucks.shift();
       this.nextTime += GAPS[s] * this.cycleSeconds;

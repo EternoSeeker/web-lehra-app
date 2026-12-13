@@ -1,84 +1,63 @@
 import { describe, expect, it } from 'vitest';
 import { reedHarmonics, reedLayout, roomImpulse } from './instruments/harmonium';
-import { renderTanpuraString } from './instruments/tanpuraSynth';
-import { tanpuraStringFreqs, TanpuraPlayer } from './instruments/tanpura';
-import type { Instrument } from './instruments/types';
+import { TanpuraPlayer, type PluckVoice } from './instruments/tanpura';
+import { pickPluck, PLUCK_SETS, pluckFiles, pluckPath, pluckSet, trimRing } from './samples/tanpuraPlucks';
 import { volumeToGain } from './mixer';
 
-describe('tanpura tuning', () => {
-  it('puts the low Sa an octave below the jodi and the first string between', () => {
-    const [first, sa1, sa2, low] = tanpuraStringFreqs(120, 'P');
-    expect(sa1).toBe(120);
-    expect(sa2).toBe(120);
-    expect(low).toBe(60);
-    expect(first).toBeCloseTo(60 * 2 ** (7 / 12), 6); // mandra Pa
-    expect(tanpuraStringFreqs(120, 'm')[0]).toBeCloseTo(60 * 2 ** (5 / 12), 6);
-    expect(tanpuraStringFreqs(120, 'N')[0]).toBeCloseTo(60 * 2 ** (11 / 12), 6);
-  });
-});
+describe('plucked tanpura strings', () => {
+  /** Pitch a string sounds at: the recording's pitch times its playback rate. */
+  const sounding = (string: number, jodi: number, first: 'P' | 'm' | 'N') => {
+    const set = PLUCK_SETS[pluckSet(jodi)];
+    const recorded = [set.paHz, set.sa, set.sa, set.sa / 2][string];
+    return pickPluck(string, jodi, first).rate * recorded;
+  };
 
-describe('renderTanpuraString', () => {
-  const sr = 24000;
-  const freq = 130;
-  const data = renderTanpuraString(sr, freq, 3);
-
-  it('is normalised, finite and decays', () => {
-    let peak = 0;
-    for (const x of data) {
-      expect(Number.isFinite(x)).toBe(true);
-      peak = Math.max(peak, Math.abs(x));
+  it('ships every recording it asks for', () => {
+    const files = Object.keys(import.meta.glob('../../public/samples/tanpura/*.mp3'));
+    for (const jodi of [110, 207.65]) {
+      for (const name of pluckFiles(jodi)) expect(files).toContain(`../../public/${pluckPath(name)}`);
     }
-    expect(peak).toBeCloseTo(0.8, 5);
-    const rms = (a: number, b: number) => {
-      let s = 0;
-      for (let i = a; i < b; i++) s += data[i] * data[i];
-      return Math.sqrt(s / (b - a));
-    };
-    expect(rms(sr * 2, sr * 2.5)).toBeLessThan(rms(sr * 0.1, sr * 0.6));
   });
 
-  it('is pitched at the requested frequency', () => {
-    // Autocorrelation peak should sit at one period.
-    const start = sr; // 1 s in, past the pluck
-    const len = 4096;
-    const corr = (lag: number) => {
-      let s = 0;
-      for (let i = 0; i < len; i++) s += data[start + i] * data[start + i + lag];
-      return s;
-    };
-    const period = sr / freq;
-    let best = 0;
-    let bestLag = 0;
-    for (let lag = Math.floor(period * 0.7); lag < period * 1.3; lag++) {
-      const c = corr(lag);
-      if (c > best) {
-        best = c;
-        bestLag = lag;
-      }
+  it('uses the set whose Sa is nearer', () => {
+    expect([110, 164.81, 174.61, 207.65].map(pluckSet)).toEqual(['male', 'male', 'female', 'female']);
+    expect(pluckFiles(130)).toEqual(['tn1str10', 'tn1str20', 'tn1str40']);
+    expect(pluckFiles(196)).toEqual(['tn2str10', 'tn2str20', 'tn2str40']);
+  });
+
+  it('tunes the first string below Sa and the others to it', () => {
+    for (const jodi of [110, 138.59, 196]) {
+      expect(sounding(0, jodi, 'P')).toBeCloseTo((jodi * 3) / 4, 6);
+      expect(sounding(0, jodi, 'm')).toBeCloseTo((jodi * 2) / 3, 6);
+      expect(sounding(0, jodi, 'N')).toBeCloseTo((jodi * 15) / 16, 6);
+      const set = PLUCK_SETS[pluckSet(jodi)];
+      for (const string of [1, 2, 3]) expect(pickPluck(string, jodi, 'P').rate).toBeCloseTo(jodi / set.sa, 9);
     }
-    expect(Math.abs(bestLag - period)).toBeLessThan(1.5);
+  });
+
+  it('cuts a long ring and fades its end', () => {
+    const out = trimRing(new Float32Array(2000).fill(1), 100);
+    expect(out.length).toBe(1600);
+    expect(out[1549]).toBe(1);
+    expect(out[1575]).toBeLessThan(0.6);
+    expect(out[1599]).toBe(0);
   });
 });
 
 describe('TanpuraPlayer', () => {
   it('plucks the four strings in order on its own cycle', () => {
-    const notes: { freq: number; time: number }[] = [];
-    const fake: Instrument = {
-      output: null as unknown as AudioNode,
-      load: () => {},
-      noteOn: (freq, time) => notes.push({ freq, time }),
+    const plucks: { string: number; time: number }[] = [];
+    const fake: PluckVoice = {
+      pluck: (string, _jodiHz, _first, time) => plucks.push({ string, time }),
       stop: () => {},
     };
     const p = new TanpuraPlayer(fake, 0.1);
-    p.jodiHz = 120;
-    p.cycleSeconds = 5;
+    p.cycleSeconds = 6;
     p.start(0);
-    for (let t = 0; t <= 10; t += 0.025) p.tick(t);
-    const times = notes.map((n) => +n.time.toFixed(3));
-    expect(times.slice(0, 6)).toEqual([0.05, 1.15, 2.25, 3.35, 5.05, 6.15]);
-    expect(notes[0].freq).toBeCloseTo(60 * 2 ** (7 / 12), 6);
-    expect(notes[3].freq).toBe(60);
-    expect(p.pluckAt(3.4)?.string).toBe(3);
+    for (let t = 0; t <= 12; t += 0.025) p.tick(t);
+    expect(plucks.slice(0, 6).map((n) => +n.time.toFixed(3))).toEqual([0.05, 1.25, 2.45, 3.65, 6.05, 7.25]);
+    expect(plucks.slice(0, 5).map((n) => n.string)).toEqual([0, 1, 2, 3, 0]);
+    expect(p.pluckAt(3.7)?.string).toBe(3);
   });
 });
 

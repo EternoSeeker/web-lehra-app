@@ -24,10 +24,10 @@ export interface Settings {
   /** Not saved: sound only starts on an explicit tap. */
   tanpuraOn: boolean;
   tanpuraFirst: TanpuraFirst;
-  /** `recorded` falls back to the synth when there is no recording to play. */
+  /** `recorded` falls back to the plucked strings when there is no recording to play. */
   tanpuraSound: TanpuraSound;
-  /** Seconds for one round of four plucks. */
-  tanpuraCycle: number;
+  /** Seconds for one round of four plucks of the plucked tanpura. */
+  tanpuraRound: number;
   /** Harmonium reed banks. */
   reeds: ReedStops;
   /** `recorded` falls back to the synth until its samples have loaded. */
@@ -38,8 +38,8 @@ export interface Settings {
   volumes: Volumes;
 }
 
-export const TANPURA_CYCLE_MIN = 3;
-export const TANPURA_CYCLE_MAX = 9;
+export const TANPURA_ROUND_MIN = 4.5;
+export const TANPURA_ROUND_MAX = 7.5;
 
 export const DEFAULT_SETTINGS: Settings = {
   taalId: 'teental',
@@ -55,7 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tanpuraOn: false,
   tanpuraFirst: 'P',
   tanpuraSound: 'recorded',
-  tanpuraCycle: 5,
+  tanpuraRound: 6,
   reeds: DEFAULT_REEDS,
   harmoniumSound: 'recorded',
   countIn: false,
@@ -106,6 +106,7 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
   const v = (raw.volumes ?? {}) as Partial<Volumes>;
   const vol = (k: keyof Volumes) => (typeof v[k] === 'number' ? clamp01(v[k]) : d.volumes[k]);
   const first = raw.tanpuraFirst;
+  const sound: unknown = raw.tanpuraSound;
   const r = (raw.reeds ?? {}) as Partial<ReedStops>;
   const reeds = Object.fromEntries(
     REEDS.map((k) => [k, typeof r[k] === 'boolean' ? r[k] : d.reeds[k]]),
@@ -127,8 +128,9 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     tablaOn: typeof raw.tablaOn === 'boolean' ? raw.tablaOn : d.tablaOn,
     tanpuraOn: typeof raw.tanpuraOn === 'boolean' ? raw.tanpuraOn : d.tanpuraOn,
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,
-    tanpuraSound: raw.tanpuraSound === 'synth' || raw.tanpuraSound === 'recorded' ? raw.tanpuraSound : d.tanpuraSound,
-    tanpuraCycle: num(raw.tanpuraCycle, d.tanpuraCycle, TANPURA_CYCLE_MIN, TANPURA_CYCLE_MAX),
+    // 'synth' was saved before the plucked strings replaced it.
+    tanpuraSound: sound === 'plucked' || sound === 'synth' ? 'plucked' : sound === 'recorded' ? 'recorded' : d.tanpuraSound,
+    tanpuraRound: num(raw.tanpuraRound, d.tanpuraRound, TANPURA_ROUND_MIN, TANPURA_ROUND_MAX),
     reeds,
     harmoniumSound:
       raw.harmoniumSound === 'synth' || raw.harmoniumSound === 'recorded' ? raw.harmoniumSound : d.harmoniumSound,

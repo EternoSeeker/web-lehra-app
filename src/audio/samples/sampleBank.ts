@@ -7,7 +7,11 @@ export class SampleBank<T> {
   private readonly failed = new Set<string>();
   private wanted: string[] = [];
 
-  constructor(private readonly fetchSample: (file: string) => Promise<T>) {}
+  constructor(
+    private readonly fetchSample: (file: string) => Promise<T>,
+    /** A file has arrived or failed. */
+    private readonly onSettled: () => void = () => {},
+  ) {}
 
   /** Start loading whatever of `files` is missing. Files that failed wait for `retry`. */
   want(files: string[]): void {
@@ -23,7 +27,10 @@ export class SampleBank<T> {
             console.warn(`Sample ${file} unavailable:`, error);
           },
         )
-        .finally(() => this.pending.delete(file));
+        .finally(() => {
+          this.pending.delete(file);
+          this.onSettled();
+        });
     }
   }
 

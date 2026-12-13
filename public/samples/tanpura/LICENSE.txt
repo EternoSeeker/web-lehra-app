@@ -1,0 +1,5 @@
+Single plucks of tanpura strings, from the Swaralaya lehra player
+(https://swarlaya-music.vercel.app), a project of this app's owner, who added
+them here. No licence for reuse elsewhere is stated.
+
+Processed for this app: the first 16 seconds of each WAV, as 192 kbps mono MP3.

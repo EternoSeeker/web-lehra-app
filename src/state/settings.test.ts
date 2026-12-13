@@ -140,6 +140,13 @@ describe('settings', () => {
     expect(s.lehraId).toBe('teental-desh');
   });
 
+  it('moves a saved synth tanpura to the plucked one at the new speed', () => {
+    const store = memoryStorage();
+    store.setItem('lehra.settings.v1', JSON.stringify({ tanpuraSound: 'synth', tanpuraCycle: 5 }));
+    expect(loadSettings(store)).toMatchObject({ tanpuraSound: 'plucked', tanpuraRound: 6 });
+    expect(sanitize({ tanpuraRound: 99 }).tanpuraRound).toBe(7.5);
+  });
+
   it('clamps tempo changes', () => {
     expect(reducer(DEFAULT_SETTINGS, { type: 'nudgeBpm', delta: -500 }).bpm).toBe(30);
     expect(reducer(DEFAULT_SETTINGS, { type: 'setBpm', bpm: 1000 }).bpm).toBe(300);

@@ -11,7 +11,7 @@ export type RecordedStatus = 'off' | 'loading' | 'playing' | 'failed';
  */
 const SKIP_SECONDS = 30;
 const FETCH_BYTES = 6_000_000;
-/** The files are quiet; this brings them level with the synthesized strings. */
+/** The files are quiet; this brings them level with the plucked strings. */
 const GAIN = 3;
 const FADE_IN = 0.4;
 

@@ -5,9 +5,10 @@ the chosen taal, a tanpura drone, a tabla playing the theka, a metronome that
 marks sam, tali and khali, and a large matra display.
 
 The lehra can be played on harmonium, violin, sitar, flute or piano, all from
-recordings. The harmonium and tanpura also have voices synthesized in the browser,
-as an alternative and fallback. The metronome is synthesized. Any Sa and tempo
-work.
+recordings. The harmonium also has a voice synthesized in the browser, as an
+alternative and fallback. The tanpura is either a looped recording or recorded
+single plucks, strung together in the browser. The metronome is synthesized. Any
+Sa and tempo work.
 
 **Live app:** https://eternoseeker.github.io/web-lehra-app/
 
@@ -109,7 +110,7 @@ npm run tabla:build   # rebuild the strokes (needs ffmpeg)
 
 ## Recorded tanpura
 
-The default tanpura sound is a recording from
+The **Recorded** tanpura, the default, is a recording from
 [Raga Junglism](https://ragajunglism.org/ragas/tanpuras/) (George Howlett).
 The app itself shows no credits. The visitor's browser loads about 6 MB per
 recording directly from ragajunglism.org; this project hosts no copy.
@@ -130,9 +131,24 @@ npm run dev
 - Only the first 6 MB of a file is read; a loop of 60–90 s is cut from it.
 - Sa–Pa has recordings for A to F; F♯, G and G♯ are the F recording raised 1–3
   semitones. Sa–Ma has A to E; F to G♯ are E raised 1–4 semitones.
-- There is no Ni recording, so Ni uses the synth.
+- There is no Ni recording, so Ni uses the plucked strings, as does a recording
+  that cannot be loaded.
 - Raising a recording, or fine tuning it, also changes its speed. The speed
-  slider only affects the synth.
+  slider only affects the plucked strings.
+
+## Plucked tanpura
+
+The **Plucked** tanpura plays one recorded pluck per string, at a pace you can
+set (4.5 to 7.5 seconds a round, 6 by default).
+
+There are two sets of three strings, with Sa near C♯ (used up to E) and near G♯
+(from F): six files, about 2 MB, in `public/samples/tanpura/`. They come from the
+[Swaralaya lehra player](https://swarlaya-music.vercel.app/lehra), a project of
+this app's owner. No licence for reuse elsewhere is stated.
+
+- The first string is always the Pa pluck, retuned to Pa, Ma or Ni.
+- Retuning is by playback speed, so a string rings longer on a lower Sa. The pace
+  stays as set.
 
 The picture in the tanpura panel is a
 [Tanjore tambura](https://commons.wikimedia.org/wiki/File:Tanjore_T%C4%81mb%C5%ABra_(male)_MET_DP165287.jpg)
@@ -166,8 +182,7 @@ if the app moves.
   tuning. Lehra and tanpura follow it together; the tanpura's middle Sa strings
   stay between A (110 Hz) and G♯ (207.65 Hz).
 - **Tanpura:** on/off separately from the lehra; first string Pa, Ma or Ni;
-  recorded or synthesized sound; speed control for the synth. The synth plays
-  while a recording is loading.
+  plucked or recorded sound; speed control for the plucked strings.
 - **Tabla:** the theka in recorded strokes, on/off separately from the lehra and
   the metronome, tuned to Sa.
 - **Metronome:** different sounds for sam (bell), tali (click), khali (low tok)
@@ -278,10 +293,9 @@ this app, not traditional compositions.
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable
   reed banks slightly out of tune with each other and a small room), the sampled
-  violin, sitar, flute and piano, additive-synthesis
-  tanpura strings with a sweeping "jawari" band, and metronome clicks. Lehra
-  and tanpura implement the `Instrument` interface (`load`, `noteOn`, `stop`),
-  so a recorded-sample instrument can replace either one later.
+  violin, sitar, flute and piano, the plucked and recorded tanpura, and metronome
+  clicks. The lehra voices implement the `Instrument` interface (`load`,
+  `noteOn`, `stop`), so another can be added.
 - `src/components/FocusView.tsx`: the full-screen practice view (`useFocusMode`
   opens it and the browser's full screen; `useIdle` fades its controls).
 - `src/music/`: notation parsing, swara frequencies, taal structure and tap

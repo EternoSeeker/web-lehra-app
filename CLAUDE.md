@@ -25,19 +25,28 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
   may be committed.
 - Never commit files containing local paths or personal details.
 
-## Tanpura: where things stand (2026-12-05)
+## Tanpura: where things stand (2026-12-13)
 
 - The middle (jodi) Sa strings run from A = 110 Hz to G♯ = 207.65 Hz
   (`tanpuraSaFrequency`). The lehra Sa is separate; on G♯ the two are in unison.
-- All visitors get recorded sound by default, loaded by their browser from
-  ragajunglism.org (`src/audio/samples/`, `tanpuraRecorded.ts`). The synth is the
-  alternative, the offline fallback and the only sound for a Ni first string.
+- Two sounds, **Recorded** (default) and **Plucked**. The owner had the synth
+  removed altogether, after choosing the plucked sound by ear from offline renders.
+- Recorded: loaded by the visitor's browser from ragajunglism.org
+  (`src/audio/samples/`, `tanpuraRecorded.ts`). Plucked strings stand in for Ni and
+  for a recording that fails to load. While one loads there is silence, unless
+  plucked strings are already sounding in that tuning.
+- Plucked: six single-string plucks in `public/samples/tanpura/`, committed
+  (`tanpuraPlucks.ts`), played one by one. Round of 6 s by default, slider
+  4.5–7.5 s (the owner asked for slightly slower, slightly adjustable). They come
+  from swarlaya-music.vercel.app, which the owner says is their own project
+  (2026-12-13), and asked for the files to be committed.
 - The owner had all credit lines removed from the app (2026-12-12), the
   tanpura's included. Credits stay in `README.md` and the `LICENSE.txt` files.
-- No licence has been confirmed. The owner has emailed the site's author, George
-  Howlett, and is waiting for a reply. The author did not record the originals.
-  If permission is refused, remove the recorded sound. Keep it out of any Google
-  Play build until permission is in writing.
+- No licence has been confirmed for Recorded. The owner has emailed George
+  Howlett (ragajunglism; he did not record the originals) and is waiting for a
+  reply. If permission is refused, remove the recorded sound. Never commit its
+  audio, and keep it out of any Google Play build until permission is in writing.
+- The app's plucked sound was checked in headless Chrome only.
 - Background and plan: `reports/Tanpura sound samples and plan.md`. It was written
   before the implementation, so this section is newer where they differ.
 
@@ -89,6 +98,5 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 - The full-screen practice view (F) was checked in headless Chrome at desktop, phone
   and landscape-phone sizes only: not yet on a real phone, Safari or Firefox, and the
   browser's own full screen (not just the overlay) was not exercised.
-- Synth improvements (report, Phase 2) are not done.
 - The Android plan is on the local branch `docs/android-plan`, not pushed and
   behind `main`. It still says all sound is synthesized.
