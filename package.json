@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tanpura:fetch": "node scripts/fetch-tanpura.mjs",
     "harmonium:build": "node scripts/build-harmonium.mjs",
     "instruments:build": "node scripts/build-instruments.mjs",
     "tabla:build": "node scripts/build-tabla.mjs",

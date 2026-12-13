@@ -9,7 +9,6 @@ features, notation and how the audio code is laid out.
 npm run dev            # http://localhost:5173
 npm test               # unit tests (Node, no Web Audio: keep logic pure)
 npm run build          # type-check and build
-npm run tanpura:fetch  # local copies of the recordings for the dev server (~1 GB)
 npm run harmonium:build  # rebuild the harmonium samples (needs ffmpeg)
 npm run instruments:build  # rebuild violin, sitar, flute, piano samples (needs ffmpeg)
 npm run tabla:build      # rebuild the tabla strokes (needs ffmpeg)
@@ -21,7 +20,13 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 The owner requires the site to work with no connection (2026-12-13). `npm run
 build` writes `dist/sw.js` (`scripts/service-worker.js`), which keeps every built
 file on the device, so anything the app needs must be served by the app itself,
-not loaded from another site. Recorded tanpura is the one exception.
+not loaded from another site.
+
+## Decisions
+
+When the owner decides to drop, replace or change the default of something, note
+it in `local-files/decisions.md`: what, why, and how to bring it back. That file
+is git-ignored; never commit it.
 
 ## Git
 
@@ -36,26 +41,19 @@ not loaded from another site. Recorded tanpura is the one exception.
 
 - The middle (jodi) Sa strings run from A = 110 Hz to G♯ = 207.65 Hz
   (`tanpuraSaFrequency`). The lehra Sa is separate; on G♯ the two are in unison.
-- Two sounds, **Recorded** (default) and **Plucked**. The owner had the synth
-  removed altogether, after choosing the plucked sound by ear from offline renders.
-- Recorded: loaded by the visitor's browser from ragajunglism.org
-  (`src/audio/samples/`, `tanpuraRecorded.ts`). Plucked strings stand in for Ni and
-  for a recording that fails to load. While one loads there is silence, unless
-  plucked strings are already sounding in that tuning.
-- Plucked: six single-string plucks in `public/samples/tanpura/`, committed
+- One sound: six single-string plucks in `public/samples/tanpura/`, committed
   (`tanpuraPlucks.ts`), played one by one. Round of 6 s by default, slider
-  4.5–7.5 s (the owner asked for slightly slower, slightly adjustable). They come
-  from swarlaya-music.vercel.app, which the owner says is their own project
-  (2026-12-13), and asked for the files to be committed.
+  4.5–7.5 s. They come from swarlaya-music.vercel.app, which the owner says is
+  their own project.
+- The synth and the looped ragajunglism.org recordings were both removed
+  (2026-12-13). `local-files/decisions.md` says how to restore the recordings;
+  they have no confirmed licence.
 - The owner had all credit lines removed from the app (2026-12-12), the
   tanpura's included. Credits stay in `README.md` and the `LICENSE.txt` files.
-- No licence has been confirmed for Recorded. The owner has emailed George
-  Howlett (ragajunglism; he did not record the originals) and is waiting for a
-  reply. If permission is refused, remove the recorded sound. Never commit its
-  audio, and keep it out of any Google Play build until permission is in writing.
-- The app's plucked sound was checked in headless Chrome only.
-- Background and plan: `reports/Tanpura sound samples and plan.md`. It was written
-  before the implementation, so this section is newer where they differ.
+- Checked in headless Chrome only: the app itself has not been heard on a real
+  device.
+- Background: `reports/Tanpura sound samples and plan.md`, written before the
+  implementation, so this section is newer where they differ.
 
 ## Harmonium samples (2026-12-05)
 
@@ -100,8 +98,7 @@ not loaded from another site. Recorded tanpura is the one exception.
 
 - Offline use was checked in headless Chrome with a preview build only: not on a
   real phone or Safari, and not on the deployed site.
-- Listen on a real phone, Safari and Firefox (only headless Chrome was tested),
-  especially G♯ with Ma (E recording raised 4 semitones) and the loop join.
+- Listen on a real phone, Safari and Firefox (only headless Chrome was tested).
 - The riyaz tools (count-in, stop on sam, laya trainer) were checked in headless
   Chrome only: not yet heard.
 - The full-screen practice view (F) was checked in headless Chrome at desktop, phone

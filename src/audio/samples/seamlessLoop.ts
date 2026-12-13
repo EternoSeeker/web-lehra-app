@@ -11,8 +11,6 @@ export interface LoopOptions {
   matchSeconds: number;
 }
 
-export const DEFAULT_LOOP: LoopOptions = { minSeconds: 60, maxSeconds: 90, fadeSeconds: 2, matchSeconds: 8 };
-
 const HOP_SECONDS = 0.01;
 const REFINE_SECONDS = 0.015;
 const WAVE_SECONDS = 0.5;
@@ -91,7 +89,7 @@ export function findLoopLength(mono: Float32Array, sampleRate: number, o: LoopOp
 export function makeSeamlessLoop(
   channels: Float32Array[],
   sampleRate: number,
-  o: LoopOptions = DEFAULT_LOOP,
+  o: LoopOptions,
 ): Float32Array<ArrayBuffer>[] {
   const total = channels[0].length;
   const mono = new Float32Array(total);

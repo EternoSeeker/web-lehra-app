@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { LehraEngine, TanpuraSource } from '../audio/engine';
+import type { LehraEngine } from '../audio/engine';
 import type { LehraSource } from '../audio/instruments/harmonium';
 import type { TablaSource } from '../audio/instruments/tabla';
+import type { BankStatus } from '../audio/samples/sampleBank';
 
 export interface FrameView {
   /** Matra being heard (0-based), or null when stopped / before the first beat. */
   beatIndex: number | null;
   cycle: number;
   practiceSeconds: number;
-  tanpuraSource: TanpuraSource;
+  tanpuraStatus: BankStatus;
   lehraSource: LehraSource;
   tablaSource: TablaSource;
   /** Tempo of the beat being heard. */
@@ -21,7 +22,7 @@ const EMPTY: FrameView = {
   beatIndex: null,
   cycle: 0,
   practiceSeconds: 0,
-  tanpuraSource: 'plucked',
+  tanpuraStatus: 'ready',
   lehraSource: 'synth',
   tablaSource: 'recorded',
   bpm: null,
@@ -34,7 +35,7 @@ function same(a: FrameView, b: FrameView): boolean {
     a.beatIndex === b.beatIndex &&
     a.cycle === b.cycle &&
     a.practiceSeconds === b.practiceSeconds &&
-    a.tanpuraSource === b.tanpuraSource &&
+    a.tanpuraStatus === b.tanpuraStatus &&
     a.lehraSource === b.lehraSource &&
     a.tablaSource === b.tablaSource &&
     a.bpm === b.bpm &&
@@ -58,7 +59,7 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         beatIndex: f.beat?.index ?? null,
         cycle: f.beat?.cycle ?? 0,
         practiceSeconds: Math.floor(f.practiceSeconds),
-        tanpuraSource: f.tanpuraSource,
+        tanpuraStatus: f.tanpuraStatus,
         lehraSource: f.lehraSource,
         tablaSource: f.tablaSource,
         bpm: f.beat?.bpm ?? null,

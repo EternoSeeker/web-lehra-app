@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { getLehra } from './data/lehras';
 import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
-import { pickRecording } from './audio/samples/tanpuraRecordings';
 import { SA_OPTIONS, saFrequency, tablaSaFrequency, tanpuraSaFrequency } from './music/swara';
 import { clampBpm, TapTempo } from './music/tapTempo';
 import { fromShareQuery, loadSettings, reducer, saveSettings, SHARE_KEYS, toShareQuery } from './state/settings';
@@ -55,7 +54,6 @@ export default function App() {
       metronomeOn: settings.metronomeOn,
       tablaOn: settings.tablaOn,
       tanpuraOn: settings.tanpuraOn,
-      tanpuraSound: settings.tanpuraSound,
       tanpuraFirst: settings.tanpuraFirst,
       tanpuraRound: settings.tanpuraRound,
       reeds: settings.reeds,
@@ -209,10 +207,7 @@ export default function App() {
               first={settings.tanpuraFirst}
               round={settings.tanpuraRound}
               saHz={tanpuraSaFrequency(settings.saIndex, settings.fineCents)}
-              sound={settings.tanpuraSound}
-              source={frame.tanpuraSource}
-              recording={pickRecording(settings.tanpuraFirst, settings.saIndex, settings.fineCents)}
-              onSound={(tanpuraSound) => dispatch({ type: 'patch', patch: { tanpuraSound } })}
+              status={frame.tanpuraStatus}
               onToggle={setTanpura}
               onFirst={(tanpuraFirst) => dispatch({ type: 'patch', patch: { tanpuraFirst } })}
               onRound={(tanpuraRound) => dispatch({ type: 'patch', patch: { tanpuraRound } })}

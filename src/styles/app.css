@@ -910,9 +910,6 @@ input[type='range']::-moz-range-thumb {
   filter: drop-shadow(0 0 6px rgba(242, 140, 40, 0.45));
 }
 
-.tanpura .slider input:disabled {
-  opacity: 0.4;
-}
 .mixer .sound-note {
   margin-bottom: 12px;
 }
