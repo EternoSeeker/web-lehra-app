@@ -121,7 +121,7 @@ describe('settings', () => {
       ...DEFAULT_SETTINGS,
       taalId: 'jhaptaal',
       lehraId: 'jhaptaal-kirwani',
-      instrument: 'flute',
+      instrument: 'sitar',
       bpm: 72,
       saIndex: 8,
       fineCents: -12,
@@ -147,6 +147,11 @@ describe('settings', () => {
     expect(s).toEqual(DEFAULT_SETTINGS);
     expect(s.tanpuraRound).toBe(6);
     expect(sanitize({ tanpuraRound: 99 }).tanpuraRound).toBe(7.5);
+  });
+
+  it('plays the harmonium for an instrument that no longer exists', () => {
+    expect(sanitize({ instrument: 'violin' as never }).instrument).toBe('harmonium');
+    expect(fromShareQuery('?inst=flute', DEFAULT_SETTINGS).instrument).toBe('harmonium');
   });
 
   it('clamps tempo changes', () => {
