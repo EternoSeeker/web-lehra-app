@@ -4,7 +4,7 @@ const LEGEND = [
   { kind: 'sam', mark: 'X', name: 'Sam', sound: 'bell' },
   { kind: 'tali', mark: '2 3', name: 'Tali', sound: 'click' },
   { kind: 'khali', mark: '0', name: 'Khali', sound: 'low tok' },
-  { kind: 'beat', mark: '·', name: 'Other matras', sound: 'soft tick' },
+  { kind: 'beat', mark: '·', name: 'Other', sound: 'soft tick' },
 ];
 
 export function MetronomePanel(props: { on: boolean; onToggle: (on: boolean) => void }) {
