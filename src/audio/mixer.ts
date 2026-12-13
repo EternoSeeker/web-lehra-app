@@ -7,6 +7,17 @@ export function volumeToGain(v: number): number {
   return c * c;
 }
 
+/**
+ * Evens out the sources, so that equal sliders give a balanced mix. As recorded,
+ * the tanpura is far louder than the lehra; trimmed, the drone sits under it.
+ */
+export const CHANNEL_TRIM: Record<Channel, number> = {
+  lehra: 1.41, // +3 dB
+  tanpura: 0.32, // -10 dB
+  tabla: 1,
+  metronome: 1,
+};
+
 /** Channel gains → master gain → limiter → speakers. */
 export class Mixer {
   readonly channels: Record<Channel, GainNode>;
@@ -32,11 +43,11 @@ export class Mixer {
 
   setVolumes(v: Volumes): void {
     const t = this.ctx.currentTime;
-    const set = (node: GainNode, value: number) => node.gain.setTargetAtTime(volumeToGain(value), t, 0.02);
+    const set = (node: GainNode, value: number, trim = 1) =>
+      node.gain.setTargetAtTime(volumeToGain(value) * trim, t, 0.02);
     set(this.master, v.master);
-    set(this.channels.lehra, v.lehra);
-    set(this.channels.tanpura, v.tanpura);
-    set(this.channels.tabla, v.tabla);
-    set(this.channels.metronome, v.metronome);
+    for (const name of Object.keys(this.channels) as Channel[]) {
+      set(this.channels[name], v[name], CHANNEL_TRIM[name]);
+    }
   }
 }

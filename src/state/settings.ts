@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countIn: false,
   stopAfter: { on: false, amount: 10, unit: 'minutes' },
   trainer: { start: 60, target: 120, step: 5, every: 2 },
-  volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, tabla: 0.6, metronome: 0.6 },
+  volumes: { master: 0.8, lehra: 0.8, tanpura: 0.6, tabla: 0.8, metronome: 0.65 },
 };
 
 export type Action =
