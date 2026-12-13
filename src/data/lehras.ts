@@ -100,7 +100,7 @@ export const LEHRAS: Lehra[] = [
     ragaNotes: PILU,
     beats: [
       'G', '-', 'G', 'S',
-      'G', 'm', 'D', 'P',
+      'G', 'm', 'd', 'P',
       'g', '-', 'g', 'R',
       'S', 'R', '.N', 'S',
     ],
