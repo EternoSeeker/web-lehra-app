@@ -61,10 +61,8 @@ describe('settings', () => {
     expect(sanitize({ reeds: { bass: 'yes' } as never }).reeds.bass).toBe(DEFAULT_SETTINGS.reeds.bass);
   });
 
-  it('plays the recorded harmonium unless the synth was chosen', () => {
-    expect(sanitize({}).harmoniumSound).toBe('recorded');
-    expect(sanitize({ harmoniumSound: 'synth' }).harmoniumSound).toBe('synth');
-    expect(sanitize({ harmoniumSound: 'organ' as never }).harmoniumSound).toBe('recorded');
+  it('drops a saved choice of the old harmonium synth', () => {
+    expect(sanitize({ harmoniumSound: 'synth' })).not.toHaveProperty('harmoniumSound');
   });
 
   it('leaves the tabla off unless it was switched on, and remembers it', () => {

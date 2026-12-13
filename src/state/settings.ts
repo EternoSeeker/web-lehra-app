@@ -1,6 +1,6 @@
 import { getTaal } from '../data/taals';
 import { getLehra, lehrasForTaal } from '../data/lehras';
-import { DEFAULT_REEDS, REEDS, type HarmoniumSound, type ReedStops } from '../audio/instruments/harmonium';
+import { DEFAULT_REEDS, REEDS, type ReedStops } from '../audio/instruments/harmonium';
 import type { TanpuraFirst } from '../audio/instruments/tanpura';
 import { LEHRA_INSTRUMENTS, type LehraInstrument } from '../audio/samples/instrumentSamples';
 import type { Volumes } from '../audio/mixer';
@@ -27,8 +27,6 @@ export interface Settings {
   tanpuraRound: number;
   /** Harmonium reed banks. */
   reeds: ReedStops;
-  /** `recorded` falls back to the synth until its samples have loaded. */
-  harmoniumSound: HarmoniumSound;
   countIn: boolean;
   stopAfter: StopAfter;
   trainer: TrainerPlan;
@@ -53,7 +51,6 @@ export const DEFAULT_SETTINGS: Settings = {
   tanpuraFirst: 'P',
   tanpuraRound: 6,
   reeds: DEFAULT_REEDS,
-  harmoniumSound: 'recorded',
   countIn: false,
   stopAfter: { on: false, amount: 10, unit: 'minutes' },
   trainer: { start: 60, target: 120, step: 5, every: 2 },
@@ -125,8 +122,6 @@ export function sanitize(raw: Partial<Settings> & Record<string, unknown>): Sett
     tanpuraFirst: first === 'P' || first === 'm' || first === 'N' ? first : d.tanpuraFirst,
     tanpuraRound: num(raw.tanpuraRound, d.tanpuraRound, TANPURA_ROUND_MIN, TANPURA_ROUND_MAX),
     reeds,
-    harmoniumSound:
-      raw.harmoniumSound === 'synth' || raw.harmoniumSound === 'recorded' ? raw.harmoniumSound : d.harmoniumSound,
     countIn: typeof raw.countIn === 'boolean' ? raw.countIn : d.countIn,
     stopAfter: {
       on: typeof stop.on === 'boolean' ? stop.on : d.stopAfter.on,

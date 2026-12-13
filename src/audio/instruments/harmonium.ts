@@ -9,9 +9,8 @@ import { VoiceSet, type Instrument } from './types';
 export type Reed = 'bass' | 'male' | 'female';
 export type ReedStops = Record<Reed, boolean>;
 
-export type HarmoniumSound = 'synth' | 'recorded';
 /** What is actually sounding; the synth covers for samples that are loading or missing. */
-export type LehraSource = 'synth' | 'loading' | 'recorded' | 'fallback';
+export type LehraSource = 'loading' | 'recorded' | 'fallback';
 
 export const REEDS: Reed[] = ['bass', 'male', 'female'];
 export const DEFAULT_REEDS: ReedStops = { bass: true, male: true, female: false };
@@ -102,9 +101,9 @@ export function samplesFor(freqs: number[], layout: ReedSpec[]): string[] {
 }
 
 /**
- * The lehra's harmonium. By default each reed plays a recording of that key
- * (see `harmoniumSamples.ts`). The synthesized voice is the alternative, and
- * plays any note whose recordings have not arrived.
+ * The lehra's harmonium. Each reed plays a recording of that key (see
+ * `harmoniumSamples.ts`). A synthesized voice plays any note whose recordings
+ * have not arrived.
  *
  * The synthesized voice is after the virtual harmonium at playthenote.com (a bright
  * sawtooth reed shaped by a band-pass "body", near-instant attack, smooth
@@ -118,7 +117,6 @@ export class Harmonium implements Instrument {
   private readonly input: GainNode;
   private readonly sampleInput: BiquadFilterNode;
   private readonly bank: SampleBank<AudioBuffer>;
-  private sound: HarmoniumSound = 'recorded';
   private readonly wave: PeriodicWave;
   private readonly noise: AudioBuffer;
   private readonly voices = new VoiceSet();
@@ -198,27 +196,22 @@ export class Harmonium implements Instrument {
     this.layout = reedLayout(stops);
   }
 
-  setSound(sound: HarmoniumSound): void {
-    this.sound = sound;
-  }
-
   /** Fetch the recordings for the notes about to be played. */
   prepare(freqs: number[]): void {
-    if (this.sound === 'recorded') this.bank.want(samplesFor(freqs, this.layout));
+    this.bank.want(samplesFor(freqs, this.layout));
   }
 
   retry(): void {
-    if (this.sound === 'recorded') this.bank.retry();
+    this.bank.retry();
   }
 
   get source(): LehraSource {
-    if (this.sound === 'synth') return 'synth';
     const status = this.bank.status;
     return status === 'ready' ? 'recorded' : status === 'failed' ? 'fallback' : 'loading';
   }
 
   noteOn(freq: number, time: number, duration: number, velocity = 1): void {
-    const reeds = this.sound === 'recorded' ? this.recordings(freq) : null;
+    const reeds = this.recordings(freq);
     if (reeds) this.playRecorded(reeds, time, duration, velocity);
     else this.playSynth(freq, time, duration, velocity);
   }

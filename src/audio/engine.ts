@@ -5,7 +5,7 @@ import { BOLS, matraWeight } from '../music/bols';
 import { compileLehra, lehraBeats, type NoteEvent } from '../music/sequence';
 import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
-import { Harmonium, type HarmoniumSound, type LehraSource, type ReedStops } from './instruments/harmonium';
+import { Harmonium, type LehraSource, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
 import { SampledInstrument } from './instruments/sampled';
@@ -32,7 +32,6 @@ export interface EngineConfig {
   tanpuraFirst: TanpuraFirst;
   tanpuraRound: number;
   reeds: ReedStops;
-  harmoniumSound: HarmoniumSound;
   /** Click through one vibhag before the first sam. */
   countIn: boolean;
   stopAfter: StopAfter;
@@ -218,7 +217,6 @@ export class LehraEngine {
     // Only a changed setting moves the tempo, so other controls cannot undo a ramp.
     if (!this.trainer && (!prev || prev.bpm !== next.bpm)) this.scheduler.setBpm(next.bpm);
     this.harmonium.setReeds(next.reeds);
-    this.harmonium.setSound(next.harmoniumSound);
     // Silence the old instrument; the new one takes over from the next note.
     if (prev && next.instrument !== prev.instrument) this.lehraVoice.stop(now);
     // Both forms, so that crossing into drut finds its notes loaded.
@@ -343,7 +341,7 @@ export class LehraEngine {
         beat: null,
         pluck: null,
         tanpuraStatus: 'ready',
-        lehraSource: this.config.instrument === 'harmonium' ? this.config.harmoniumSound : 'recorded',
+        lehraSource: 'recorded',
         tablaSource: this.tablaSamples.source,
         practiceSeconds: this.practiced,
         countIn: null,

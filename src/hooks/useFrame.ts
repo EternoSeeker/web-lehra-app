@@ -25,7 +25,7 @@ const EMPTY: FrameView = {
   cycle: 0,
   practiceSeconds: 0,
   tanpuraStatus: 'ready',
-  lehraSource: 'synth',
+  lehraSource: 'recorded',
   tablaSource: 'recorded',
   bpm: null,
   samBpm: null,

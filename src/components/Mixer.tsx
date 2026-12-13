@@ -1,7 +1,7 @@
-import { REEDS, type HarmoniumSound, type LehraSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
+import { REEDS, type LehraSource, type Reed, type ReedStops } from '../audio/instruments/harmonium';
 import type { Volumes } from '../audio/mixer';
 import type { LehraInstrument } from '../audio/samples/instrumentSamples';
-import { Panel, Segmented, Slider, Toggle } from './controls';
+import { Panel, Slider, Toggle } from './controls';
 
 const ROWS: { key: keyof Volumes; label: string }[] = [
   { key: 'lehra', label: 'Lehra' },
@@ -58,35 +58,16 @@ export function Mixer(props: {
   instrument: LehraInstrument;
   reeds: ReedStops;
   onReeds: (reeds: ReedStops) => void;
-  sound: HarmoniumSound;
   source: LehraSource;
-  onSound: (sound: HarmoniumSound) => void;
 }) {
-  const usesRecordings = props.instrument !== 'harmonium' || props.sound === 'recorded';
-  const note = usesRecordings ? sampleNote(props.instrument, props.source) : null;
+  const note = sampleNote(props.instrument, props.source);
   return (
     <Panel
       title="Mixer"
       className="mixer"
       actions={<Toggle label="Lehra" checked={props.lehraOn} onChange={props.onLehra} hint="L" />}
     >
-      {props.instrument === 'harmonium' && (
-        <>
-          <ReedStopsPicker reeds={props.reeds} onChange={props.onReeds} />
-          <div className="field">
-            <span className="field-label">Harmonium sound</span>
-            <Segmented
-              label="Harmonium sound"
-              value={props.sound}
-              onChange={props.onSound}
-              options={[
-                { value: 'synth', label: 'Synth' },
-                { value: 'recorded', label: 'Recorded' },
-              ]}
-            />
-          </div>
-        </>
-      )}
+      {props.instrument === 'harmonium' && <ReedStopsPicker reeds={props.reeds} onChange={props.onReeds} />}
       {note && (
         <p className="sound-note" role="status">
           {note}

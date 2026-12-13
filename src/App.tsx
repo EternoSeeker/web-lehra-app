@@ -58,7 +58,6 @@ export default function App() {
       tanpuraFirst: settings.tanpuraFirst,
       tanpuraRound: settings.tanpuraRound,
       reeds: settings.reeds,
-      harmoniumSound: settings.harmoniumSound,
       countIn: settings.countIn,
       stopAfter: settings.stopAfter,
       volumes: settings.volumes,
@@ -236,11 +235,7 @@ export default function App() {
               instrument={settings.instrument}
               reeds={settings.reeds}
               onReeds={(reeds) => dispatch({ type: 'patch', patch: { reeds } })}
-              sound={settings.harmoniumSound}
-              source={
-                playing ? frame.lehraSource : settings.instrument === 'harmonium' ? settings.harmoniumSound : 'recorded'
-              }
-              onSound={(harmoniumSound) => dispatch({ type: 'patch', patch: { harmoniumSound } })}
+              source={playing ? frame.lehraSource : 'recorded'}
             />
           </div>
         </main>

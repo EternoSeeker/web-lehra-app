@@ -57,7 +57,8 @@ is git-ignored; never commit it.
 
 ## Harmonium samples (2026-12-05)
 
-- Recorded sound is the default; `public/samples/harmonium/` (about 2 MB) is built
+- Recorded sound only (the Synth button was removed, 2026-12-13; the synth voice
+  is just the fallback). `public/samples/harmonium/` (about 2 MB) is built
   from a CC0 Freesound pack (see `README.md`) and committed to the repo. The app
   and its tests need these files.
 - Built from the 128 kbps public previews. The original WAVs need a Freesound login.

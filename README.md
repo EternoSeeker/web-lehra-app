@@ -5,8 +5,8 @@ the chosen taal, a tanpura drone, a tabla playing the theka, a metronome that
 marks sam, tali and khali, and a large matra display.
 
 The lehra can be played on harmonium, sitar or piano, all from
-recordings. The harmonium also has a voice synthesized in the browser, as an
-alternative and fallback. The tanpura is made of recorded single plucks, strung
+recordings, with a harmonium voice synthesized in the browser as the fallback.
+The tanpura is made of recorded single plucks, strung
 together in the browser. The metronome is synthesized. Any Sa and tempo work.
 
 **Live app:** https://eternoseeker.github.io/web-lehra-app/
