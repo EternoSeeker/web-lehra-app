@@ -33,12 +33,14 @@ describe('lehra data', () => {
   it.each(LEHRAS.map((l) => [l.id, l] as const))('%s fits its taal and raga', (_id, lehra) => {
     const taal = TAALS.find((t) => t.id === lehra.taalId);
     expect(taal, `unknown taal ${lehra.taalId}`).toBeDefined();
-    expect(lehra.beats.length).toBe(taal!.matras);
-    for (const beat of lehra.beats) {
-      for (const tok of parseBeat(beat)) {
-        if (tok.type === 'note') expect(lehra.ragaNotes).toContain(tok.swara);
+    for (const beats of [lehra.beats, ...(lehra.drut ? [lehra.drut.beats] : [])]) {
+      expect(beats.length).toBe(taal!.matras);
+      for (const beat of beats) {
+        for (const tok of parseBeat(beat)) {
+          if (tok.type === 'note') expect(lehra.ragaNotes).toContain(tok.swara);
+        }
       }
+      expect(() => compileLehra(lehra, beats)).not.toThrow();
     }
-    expect(() => compileLehra(lehra)).not.toThrow();
   });
 });

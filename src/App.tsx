@@ -4,6 +4,7 @@ import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
 import { SA_OPTIONS, saFrequency, tablaSaFrequency, tanpuraSaFrequency } from './music/swara';
 import { clampBpm, TapTempo } from './music/tapTempo';
+import { lehraBeats } from './music/sequence';
 import { fromShareQuery, loadSettings, reducer, saveSettings, SHARE_KEYS, toShareQuery } from './state/settings';
 import { useEngine } from './hooks/useEngine';
 import { useFrame } from './hooks/useFrame';
@@ -71,6 +72,9 @@ export default function App() {
   const focus = useFocusMode();
   // The practice view is for reading at a distance, so it keeps the screen awake too.
   useWakeLock(playing || settings.tanpuraOn || focus.on);
+
+  // The notes shown are those being heard, or those the set tempo would play.
+  const shownLehra = { ...lehra, beats: lehraBeats(lehra, frame.samBpm ?? settings.bpm) };
 
   // While the laya trainer runs, the tempo shown follows what is being heard.
   useEffect(() => {
@@ -180,7 +184,7 @@ export default function App() {
             />
             <CycleGrid
               taal={taal}
-              lehra={lehra}
+              lehra={shownLehra}
               beatIndex={frame.beatIndex}
               showNotes={settings.showNotes}
               onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
@@ -258,7 +262,7 @@ export default function App() {
       {focus.on && (
         <FocusView
           taal={taal}
-          lehra={lehra}
+          lehra={shownLehra}
           settings={settings}
           frame={frame}
           playing={playing}

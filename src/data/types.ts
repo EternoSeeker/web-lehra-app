@@ -37,4 +37,6 @@ export interface Lehra {
   /** Swaras allowed in the raga (no octave marks). Used to validate the melody. */
   ragaNotes: string[];
   beats: string[];
+  /** A second form of the melody, played instead from `fromBpm` up. */
+  drut?: { fromBpm: number; beats: string[] };
 }

@@ -2,7 +2,7 @@ import type { Lehra, Taal } from '../data/types';
 import { accentSam } from './accent';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { BOLS, matraWeight } from '../music/bols';
-import { compileLehra, type NoteEvent } from '../music/sequence';
+import { compileLehra, lehraBeats, type NoteEvent } from '../music/sequence';
 import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
 import { Harmonium, type HarmoniumSound, type LehraSource, type ReedStops } from './instruments/harmonium';
@@ -86,7 +86,8 @@ export class LehraEngine {
   private scheduler!: Scheduler;
   private readonly ticker: Ticker;
   private config: EngineConfig;
-  private compiled: NoteEvent[][];
+  /** Note events of each form of the lehra, keyed by its notation. */
+  private compiled!: Map<string[], NoteEvent[][]>;
   /** The first sam, moved forward by a practice-timer reset. */
   private playStart = 0;
   private practiced = 0;
@@ -102,9 +103,14 @@ export class LehraEngine {
 
   constructor(config: EngineConfig) {
     this.config = config;
-    this.compiled = compileLehra(config.lehra);
+    this.compile(config.lehra);
     this.ticker = new Ticker(this.onTick);
     if (config.tablaOn) this.tablaSamples.load();
+  }
+
+  private compile(lehra: Lehra): void {
+    const forms = lehra.drut ? [lehra.beats, lehra.drut.beats] : [lehra.beats];
+    this.compiled = new Map(forms.map((beats) => [beats, compileLehra(lehra, beats)]));
   }
 
   /** Create or resume the AudioContext. Call from a click or key handler. */
@@ -201,7 +207,7 @@ export class LehraEngine {
     this.config = next;
     if (next.tablaOn && !prev.tablaOn) this.tablaSamples.load();
     if (next.tanpuraOn && !prev.tanpuraOn) this.tanpuraStrings?.retry();
-    if (next.lehra !== prev.lehra) this.compiled = compileLehra(next.lehra);
+    if (next.lehra !== prev.lehra) this.compile(next.lehra);
     if (this.ctx) this.applyConfig(next, prev);
   }
 
@@ -215,7 +221,8 @@ export class LehraEngine {
     this.harmonium.setSound(next.harmoniumSound);
     // Silence the old instrument; the new one takes over from the next note.
     if (prev && next.instrument !== prev.instrument) this.lehraVoice.stop(now);
-    const notes = this.compiled.flat().map((ev) => swaraFrequency(next.saHz, ev.semitones));
+    // Both forms, so that crossing into drut finds its notes loaded.
+    const notes = [...this.compiled.values()].flat(2).map((ev) => swaraFrequency(next.saHz, ev.semitones));
     if (next.instrument === 'harmonium') {
       this.lehraVoice = this.harmonium;
       this.harmonium.prepare(notes);
@@ -280,10 +287,12 @@ export class LehraEngine {
   private readonly onBeat = (beat: ScheduledBeat, spb: number): void => {
     const { taal, metronomeOn, tablaOn, lehraOn, saHz, stopAfter } = this.config;
     if (metronomeOn) this.metronome.click(beatInfo(taal, beat.index).kind, beat.time);
+    // Chosen by the tempo at sam, so the melody never changes form mid-cycle.
+    const melody = this.compiled.get(lehraBeats(this.config.lehra, beat.samBpm))!;
     if (isClosingSam(beat, beat.time - this.runStart, stopAfter)) {
       // Sound sam alone, hold it, and schedule nothing further.
       const hold = Math.max(spb, CLOSING_SECONDS);
-      const first = this.compiled[0]?.[0];
+      const first = melody[0]?.[0];
       if (lehraOn && first) {
         accentSam(this.lehraAccent.gain, beat.time, spb);
         this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
@@ -297,7 +306,7 @@ export class LehraEngine {
     if (tablaOn) this.strikeMatra(beat.index, beat.time, spb);
     if (!lehraOn) return;
     if (beat.index === 0) accentSam(this.lehraAccent.gain, beat.time, spb);
-    for (const ev of this.compiled[beat.index] ?? []) {
+    for (const ev of melody[beat.index] ?? []) {
       const length = ev.duration * spb;
       // Lift the key briefly before striking the same swara again.
       const gap = ev.restrike ? Math.min(RESTRIKE_GAP, length * 0.3) : 0;

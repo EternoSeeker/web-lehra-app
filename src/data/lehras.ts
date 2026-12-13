@@ -10,6 +10,8 @@ const ALHAIYA_BILAWAL = ['S', 'R', 'G', 'm', 'P', 'D', 'n', 'N'];
 const BHOOP = ['S', 'R', 'G', 'P', 'D'];
 const JANASAMOHINI = ['S', 'R', 'G', 'P', 'D', 'n'];
 const BHINNA_SHADJ = ['S', 'G', 'm', 'D', 'N'];
+const PILU = ['S', 'R', 'g', 'G', 'm', 'P', 'd', 'D', 'n', 'N'];
+const KEDAR = ['S', 'R', 'G', 'm', 'M', 'P', 'D', 'N'];
 
 export const LEHRAS: Lehra[] = [
   {
@@ -91,6 +93,19 @@ export const LEHRAS: Lehra[] = [
     ],
   },
   {
+    id: 'teental-pilu',
+    taalId: 'teental',
+    name: 'Pilu lehra',
+    raga: 'Pilu',
+    ragaNotes: PILU,
+    beats: [
+      'G', '-', 'G', 'S',
+      'G', 'm', 'D', 'P',
+      'g', '-', 'g', 'R',
+      'S', 'R', '.N', 'S',
+    ],
+  },
+  {
     id: 'rupak-khamaj',
     taalId: 'rupak',
     name: 'Khamaj lehra',
@@ -102,22 +117,7 @@ export const LEHRAS: Lehra[] = [
       'D', 'n',
     ],
   },
-  // Simple original melodies written for this app, not traditional compositions.
-  {
-    id: 'ektaal-yaman',
-    taalId: 'ektaal',
-    name: 'Yaman lehra',
-    raga: 'Yaman',
-    ragaNotes: ['S', 'R', 'G', 'M', 'P', 'D', 'N'],
-    beats: [
-      "S'", '-',
-      'N D', 'P',
-      'M', 'G',
-      'R', 'S',
-      '.N R', 'G',
-      'M D', 'N',
-    ],
-  },
+  // A simple original melody written for this app, not a traditional composition.
   {
     id: 'jhaptaal-kirwani',
     taalId: 'jhaptaal',
@@ -130,6 +130,32 @@ export const LEHRAS: Lehra[] = [
       'g', 'R',
       'S', 'g m', 'P N',
     ],
+  },
+  {
+    id: 'ektaal-kedar',
+    taalId: 'ektaal',
+    name: 'Kedar lehra',
+    raga: 'Kedar',
+    ragaNotes: KEDAR,
+    beats: [
+      "S'", "S'",
+      'D', 'P',
+      'M P', 'D P',
+      'm', 'm',
+      'R', 'S',
+      'M P', 'D N',
+    ],
+    drut: {
+      fromBpm: 160,
+      beats: [
+        "S'", '-',
+        'D', 'P',
+        'm', '-',
+        'R', 'S',
+        'M', 'P',
+        'D', 'N',
+      ],
+    },
   },
 ];
 

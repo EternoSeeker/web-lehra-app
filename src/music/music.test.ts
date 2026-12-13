@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseBeat, parseToken, saFrequency, swaraDisplay, swaraFrequency, tanpuraSaFrequency } from './swara';
 import { beatInfo, layaName, splitRows } from './taal';
-import { compileLehra } from './sequence';
+import { compileLehra, lehraBeats } from './sequence';
 import { TapTempo, clampBpm } from './tapTempo';
 import { getTaal } from '../data/taals';
 import type { Lehra } from '../data/types';
@@ -132,6 +132,17 @@ describe('compileLehra', () => {
 
   it('rejects a lehra that starts with a hold', () => {
     expect(() => compileLehra({ ...lehra, beats: ['-', 'S'] })).toThrow();
+  });
+});
+
+describe('lehraBeats', () => {
+  const lehra: Lehra = { id: 't', taalId: 'x', name: 't', raga: 't', ragaNotes: [], beats: ['S'] };
+
+  it('plays the drut form from its tempo up', () => {
+    const both = { ...lehra, drut: { fromBpm: 160, beats: ['P'] } };
+    expect(lehraBeats(both, 159)).toEqual(['S']);
+    expect(lehraBeats(both, 160)).toEqual(['P']);
+    expect(lehraBeats(lehra, 300)).toEqual(['S']);
   });
 });
 

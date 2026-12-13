@@ -77,6 +77,21 @@ describe('Scheduler', () => {
     expect(beats.slice(2, 5).map((b) => b.bpm)).toEqual([60, 120, 120]);
   });
 
+  it('keeps the tempo at sam on every beat of its avartan', () => {
+    const { s, beats, advance } = setup(60, 3);
+    s.start(0);
+    advance(0.5);
+    s.setBpm(120); // in the middle of the first avartan
+    advance(3);
+    expect(beats.slice(0, 5).map((b) => [b.bpm, b.samBpm])).toEqual([
+      [60, 60],
+      [120, 60],
+      [120, 60],
+      [120, 120],
+      [120, 120],
+    ]);
+  });
+
   it('schedules nothing after a beat that stops it', () => {
     const beats: ScheduledBeat[] = [];
     const s: Scheduler = new Scheduler({

@@ -18,8 +18,8 @@ const IDS = Object.keys(SAMPLE_SETS) as SampledInstrumentId[];
 
 /** Every pitch the shipped lehras play, over all twelve Sa. */
 const lehraNotes = LEHRAS.flatMap((l) =>
-  compileLehra(l)
-    .flat()
+  [l.beats, l.drut?.beats ?? []]
+    .flatMap((beats) => compileLehra(l, beats).flat())
     .flatMap((ev) => Array.from({ length: 12 }, (_, sa) => swaraFrequency(saFrequency(sa), ev.semitones))),
 );
 

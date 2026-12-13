@@ -9,6 +9,8 @@ export interface ScheduledBeat {
   time: number;
   /** Tempo this beat was scheduled at. */
   bpm: number;
+  /** Tempo at this avartan's sam, for choices that last the whole cycle. */
+  samBpm: number;
 }
 
 export interface SchedulerOptions {
@@ -42,6 +44,7 @@ export class Scheduler {
   private nextTime = 0;
   private nextIndex = 0;
   private nextCycle = 0;
+  private samBpm = 0;
   private history: ScheduledBeat[] = [];
   running = false;
 
@@ -92,7 +95,14 @@ export class Scheduler {
     while (this.running && this.nextTime < horizon) {
       const bpm = this.bpmFor?.(this.nextIndex, this.nextCycle);
       if (bpm !== undefined) this.bpm = clampBpm(bpm);
-      const beat: ScheduledBeat = { index: this.nextIndex, cycle: this.nextCycle, time: this.nextTime, bpm: this.bpm };
+      if (this.nextIndex === 0) this.samBpm = this.bpm;
+      const beat: ScheduledBeat = {
+        index: this.nextIndex,
+        cycle: this.nextCycle,
+        time: this.nextTime,
+        bpm: this.bpm,
+        samBpm: this.samBpm,
+      };
       this.history.push(beat);
       if (this.history.length > HISTORY) this.history.shift();
       this.onBeat(beat, this.secondsPerBeat);

@@ -89,15 +89,15 @@ is git-ignored; never commit it.
   version.
 - The panel picture is a CC0 rendering: the owner wants one that needs no
   attribution.
-- Ektaal and its Yaman lehra were added with it. The lehra is a draft written for
-  the app, not yet judged by ear.
+- Ektaal was added with it. Its drafted Yaman lehra has since been removed
+  (2026-12-13); its lehra is now the owner's Kedar.
 - Checked in headless Chrome only (timing, tuning, layout): the app itself has not
   been heard on a real device.
 
 ## Open items
 
-- Offline use was checked in headless Chrome with a preview build only: not on a
-  real phone or Safari, and not on the deployed site.
+- Offline use was checked in headless Chrome, on the deployed site too
+  (2026-12-13): not on a real phone or Safari.
 - Listen on a real phone, Safari and Firefox (only headless Chrome was tested).
 - The riyaz tools (count-in, stop on sam, laya trainer) were checked in headless
   Chrome only: not yet heard.

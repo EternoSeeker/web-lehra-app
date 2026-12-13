@@ -17,15 +17,20 @@ export interface NoteEvent {
   restrike: boolean;
 }
 
+/** The lehra's notation at a tempo: its drut form from `drut.fromBpm` up. */
+export function lehraBeats(lehra: Lehra, bpm: number): string[] {
+  return lehra.drut && bpm >= lehra.drut.fromBpm ? lehra.drut.beats : lehra.beats;
+}
+
 /**
  * Turn a lehra's notation into timed note events. Holds lengthen the
  * previous note; a hold at the very start of the cycle is an error.
  * Returns events grouped by matra so the scheduler can look them up per beat.
  */
-export function compileLehra(lehra: Lehra): NoteEvent[][] {
-  const byBeat: NoteEvent[][] = lehra.beats.map(() => []);
+export function compileLehra(lehra: Lehra, beats: string[] = lehra.beats): NoteEvent[][] {
+  const byBeat: NoteEvent[][] = beats.map(() => []);
   let last: NoteEvent | null = null;
-  lehra.beats.forEach((beat, b) => {
+  beats.forEach((beat, b) => {
     const tokens = parseBeat(beat);
     const step = 1 / tokens.length;
     tokens.forEach((tok, k) => {
