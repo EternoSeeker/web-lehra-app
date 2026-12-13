@@ -16,6 +16,13 @@ npm run tabla:build      # rebuild the tabla strokes (needs ffmpeg)
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
+## Offline
+
+The owner requires the site to work with no connection (2026-12-13). `npm run
+build` writes `dist/sw.js` (`scripts/service-worker.js`), which keeps every built
+file on the device, so anything the app needs must be served by the app itself,
+not loaded from another site. Recorded tanpura is the one exception.
+
 ## Git
 
 - Commit and push only when asked. No `Co-Authored-By` trailer.
@@ -91,6 +98,8 @@ npx vite preview --base /web-lehra-app/   # try the production build; --base is 
 
 ## Open items
 
+- Offline use was checked in headless Chrome with a preview build only: not on a
+  real phone or Safari, and not on the deployed site.
 - Listen on a real phone, Safari and Firefox (only headless Chrome was tested),
   especially G♯ with Ma (E recording raised 4 semitones) and the loop join.
 - The riyaz tools (count-in, stop on sam, laya trainer) were checked in headless

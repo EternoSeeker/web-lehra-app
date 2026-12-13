@@ -24,6 +24,16 @@ npm test         # unit tests
 npm run build    # type-check and build to dist/ (static, host anywhere)
 ```
 
+## Offline use
+
+The built app keeps itself on the device (about 8 MB: the page, fonts and every
+sample), through a service worker. After one visit with a connection it opens and
+plays without one. The **Recorded** tanpura is the exception: it comes from
+another site, so offline the plucked strings play in its place.
+
+A new deploy is fetched in the background during a visit and shows from the next
+load. The dev server has no service worker; to try it, build and preview.
+
 ## Recorded harmonium
 
 Each reed plays a recording of its own key, C2 to D5, from the
