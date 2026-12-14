@@ -24,8 +24,8 @@ const lehraNotes = LEHRAS.flatMap((l) =>
 );
 
 describe('instrument samples', () => {
-  it('lists the harmonium and every sampled instrument', () => {
-    expect(LEHRA_INSTRUMENTS.map((i) => i.id).sort()).toEqual(['harmonium', ...IDS].sort());
+  it('lists the harmonium, the sarangi and every sampled instrument', () => {
+    expect(LEHRA_INSTRUMENTS.map((i) => i.id).sort()).toEqual(['harmonium', 'sarangi', ...IDS].sort());
   });
 
   it('ships every file, in rising order', () => {

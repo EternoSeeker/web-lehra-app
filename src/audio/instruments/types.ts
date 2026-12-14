@@ -1,7 +1,6 @@
 /**
- * A pitched instrument. Synthesized voices implement this now; a sample-based
- * voice (recorded harmonium, sarangi or tanpura) can implement the same
- * interface later and be swapped in without touching the engine.
+ * An instrument that strikes each note by itself. (The sarangi slides from note to
+ * note, so it needs to know the neighbours: see `sarangi.ts`.)
  */
 export interface Instrument {
   /** Connect this to a mixer channel. */

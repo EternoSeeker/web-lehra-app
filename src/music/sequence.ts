@@ -49,3 +49,41 @@ export function compileLehra(lehra: Lehra, beats: string[] = lehra.beats): NoteE
   });
   return byBeat;
 }
+
+/** A note with its neighbours, for an instrument that slides from one to the next. */
+export interface PhraseNote {
+  /** When it starts, in matras after the current one. */
+  at: number;
+  semitones: number;
+  /** Lengths in matras. */
+  length: number;
+  previousLength: number;
+  next: { semitones: number; length: number };
+}
+
+/** The melody around matra `index`. `following` is the melody of the next avartan. */
+function phraseAround(melody: NoteEvent[][], following: NoteEvent[][], index: number): PhraseNote[] {
+  const matras = melody.length;
+  const place = (events: NoteEvent[][], shift: number) =>
+    events.flat().map((ev) => ({ at: ev.beat + ev.offset + shift - index, semitones: ev.semitones, length: ev.duration }));
+  const all = [
+    ...place(melody, -matras),
+    ...place(melody, 0),
+    ...place(following, matras),
+    ...place(following, matras + following.length),
+  ];
+  return all.slice(1, -1).map((note, i) => ({ ...note, previousLength: all[i].length, next: all[i + 2] }));
+}
+
+/** The notes that start after the beginning of matra `index`, up to and including the start of the one after it. */
+export function upcomingNotes(melody: NoteEvent[][], following: NoteEvent[][], index: number): PhraseNote[] {
+  return phraseAround(melody, following, index).filter((n) => n.at > 1e-9 && n.at <= 1 + 1e-9);
+}
+
+/** The note heard at the beginning of matra `index`, and what is left of it from there. */
+export function currentNote(melody: NoteEvent[][], following: NoteEvent[][], index: number): PhraseNote | undefined {
+  const note = phraseAround(melody, following, index)
+    .filter((n) => n.at <= 1e-9)
+    .pop();
+  return note && { ...note, at: 0, length: note.length + note.at };
+}

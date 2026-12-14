@@ -1,15 +1,17 @@
 /**
- * The lehra's instruments besides the harmonium: recordings every few notes,
+ * The lehra's instruments that strike each note: recordings every few notes,
  * built by `scripts/build-instruments.mjs` (CC0, see public/samples/). Each note
  * plays once and dies away.
  */
 import manifest from './instruments.json';
 
 export type SampledInstrumentId = keyof typeof manifest;
-export type LehraInstrument = 'harmonium' | SampledInstrumentId;
+/** The harmonium and the sarangi have voices of their own. */
+export type LehraInstrument = 'harmonium' | 'sarangi' | SampledInstrumentId;
 
 export const LEHRA_INSTRUMENTS: { id: LehraInstrument; name: string; detail: string }[] = [
   { id: 'harmonium', name: 'Harmonium', detail: 'Bass, male and female reeds' },
+  { id: 'sarangi', name: 'Sarangi', detail: 'Bowed, with real slides' },
   { id: 'sitar', name: 'Sitar', detail: 'Plucked' },
   { id: 'piano', name: 'Piano', detail: 'Grand piano' },
 ];

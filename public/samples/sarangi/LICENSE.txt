@@ -1,0 +1,6 @@
+Steady notes and slides cut from sarangi recordings of the Swaralaya lehra player
+(https://swarlaya-music.vercel.app), a project of this app's owner, who holds the
+rights and added them here. No licence for reuse elsewhere is stated.
+
+Processed for this app: cleaned of background noise, tuned, matched in tone and
+joined in phase (scripts/sarangi/), as 80 kbps mono MP3.

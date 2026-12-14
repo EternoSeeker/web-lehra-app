@@ -4,7 +4,7 @@ A browser lehra (nagma) player for tabla and kathak riyaz: a looping melody in
 the chosen taal, a tanpura drone, a tabla playing the theka, a metronome that
 marks sam, tali and khali, and a large matra display.
 
-The lehra can be played on harmonium, sitar or piano, all from
+The lehra can be played on harmonium, sarangi, sitar or piano, all from
 recordings, with a harmonium voice synthesized in the browser as the fallback.
 The tanpura is made of recorded single plucks, strung
 together in the browser. The metronome is synthesized. Any Sa and tempo work.
@@ -25,7 +25,7 @@ npm run build    # type-check and build to dist/ (static, host anywhere)
 
 ## Offline use
 
-The built app keeps itself on the device (about 8 MB: the page, fonts and every
+The built app keeps itself on the device (about 8.5 MB: the page, fonts and every
 sample), through a service worker. After one visit with a connection it opens and
 plays without one.
 
@@ -57,6 +57,33 @@ pack while logged in to Freesound, unzip the WAV files into
 - Notes above D5 (the upper end of the lehra on high Sa, and much of the female
   reed) are one steady top key played faster.
 - The synth plays any note whose recordings have not arrived.
+
+## Sarangi
+
+The sarangi does not strike separate notes: it slides from one to the next. So the
+app holds two kinds of recording, in `public/samples/sarangi/`: a steady, looping
+note for every swara, and real slides for every step that a lehra plays, such as
+Re to Ga. As it plays, the app joins them: steady note, slide, steady note.
+
+They are cut from 14 recordings of the
+[Swaralaya lehra player](https://swarlaya-music.vercel.app/lehra), a project of this
+app's owner. No licence for reuse elsewhere is stated.
+
+```bash
+pip install -r scripts/sarangi/requirements.txt
+npm run sarangi:build   # rebuild the recordings (needs Python, ffmpeg and the sources)
+```
+
+- The build reads the lehras, so **run it after adding or changing one**. `npm test`
+  fails if a lehra uses a note or a step that has no recording. It needs the source
+  recordings in `local-files/local-audio/sarangi/`, which are not in this repo.
+- Each slide starts a little before its matra and reaches the middle on it. Where
+  there are several takes, those short enough for the tempo take turns.
+- For other Sa the recordings are played faster or slower, and a filter keeps the
+  resonance of the instrument's body where it was, so they do not sound sped up.
+- A faint ring of sympathetic strings, tuned to Sa, is added in the app.
+- How it was arrived at, what did not work and what to try next:
+  `reports/Sarangi lehra playbook.md`.
 
 ## Sitar and piano
 
@@ -175,7 +202,7 @@ if the app moves.
   the controls fade out after a few seconds and return on any movement, touch or
   key; **Esc** or Exit leaves. It is an overlay, so it also works where the browser
   has no Fullscreen API (iPhone Safari), and it keeps the screen awake.
-- **Instrument:** harmonium, sitar or piano for the lehra.
+- **Instrument:** harmonium, sarangi, sitar or piano for the lehra.
 - **Harmonium:** choose the reed banks for the lehra (bass, male, female, any
   combination), as with the stops on a hand harmonium.
 - **Mixer:** volume for lehra, tanpura, tabla, metronome and master; lehra on/off.
@@ -253,7 +280,8 @@ drut: { fromBpm: 160, beats: ['S', 'R', 'G', 'M', 'R', 'S'] },
 
 `npm test` checks that every lehra has exactly one entry per matra of its taal,
 uses only notes in `ragaNotes`, and does not start with a hold. The first lehra
-listed for a taal is that taal's default.
+listed for a taal is that taal's default. For the sarangi, also run
+`npm run sarangi:build` (see [Sarangi](#sarangi)).
 
 The Jhaptaal (Tilang) lehra was composed for this app and is not a
 traditional composition.
@@ -271,8 +299,10 @@ traditional composition.
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable
   reed banks slightly out of tune with each other and a small room), the sampled
-  sitar and piano, the plucked tanpura, and metronome clicks. The lehra voices implement the `Instrument` interface (`load`,
-  `noteOn`, `stop`), so another can be added.
+  sitar and piano, the bowed sarangi, the plucked tanpura, and metronome clicks. Voices
+  that strike each note implement the `Instrument` interface (`load`, `noteOn`, `stop`),
+  so another can be added. The sarangi is given each note with its neighbours instead
+  (`play`), because it starts sliding before the beat.
 - `src/components/FocusView.tsx`: the full-screen practice view (`useFocusMode`
   opens it and the browser's full screen; `useIdle` fades its controls).
 - `src/music/`: notation parsing, swara frequencies, taal structure and tap

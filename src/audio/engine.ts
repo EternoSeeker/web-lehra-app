@@ -2,15 +2,15 @@ import type { Lehra, Taal } from '../data/types';
 import { accentSam } from './accent';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { BOLS, matraWeight } from '../music/bols';
-import { compileLehra, lehraBeats, type NoteEvent } from '../music/sequence';
+import { compileLehra, currentNote, lehraBeats, upcomingNotes, type NoteEvent, type PhraseNote } from '../music/sequence';
 import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
 import { beatInfo } from '../music/taal';
 import { Harmonium, type LehraSource, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
 import { SampledInstrument } from './instruments/sampled';
+import { Sarangi } from './instruments/sarangi';
 import { Tabla, TablaSamples, type TablaSource } from './instruments/tabla';
-import type { Instrument } from './instruments/types';
 import { Mixer, type Volumes } from './mixer';
 import type { LehraInstrument } from './samples/instrumentSamples';
 import type { BankStatus } from './samples/sampleBank';
@@ -73,10 +73,11 @@ export class LehraEngine {
   private mixer!: Mixer;
   private harmonium!: Harmonium;
   private sampled!: SampledInstrument;
-  /** Whichever of the two plays the lehra. */
-  private lehraVoice!: Instrument;
+  private sarangi!: Sarangi;
+  /** Whichever of the three plays the lehra. */
+  private lehraVoice!: Harmonium | SampledInstrument | Sarangi;
   private metronome!: Metronome;
-  /** Both lehra voices pass through this, which lifts them on sam. */
+  /** Every lehra voice passes through this, which lifts it on sam. */
   private lehraAccent!: GainNode;
   private tabla!: Tabla;
   private readonly tablaSamples = new TablaSamples();
@@ -124,6 +125,8 @@ export class LehraEngine {
       this.harmonium.output.connect(this.lehraAccent);
       this.sampled = new SampledInstrument(ctx, this.harmonium);
       this.sampled.output.connect(this.lehraAccent);
+      this.sarangi = new Sarangi(ctx, this.harmonium);
+      this.sarangi.output.connect(this.lehraAccent);
       this.lehraVoice = this.harmonium;
       this.metronome = new Metronome(ctx);
       this.metronome.output.connect(this.mixer.channels.metronome);
@@ -160,6 +163,7 @@ export class LehraEngine {
     this.scheduler.setMatras(taal.matras);
     this.harmonium.retry();
     this.sampled.retry();
+    this.sarangi.retry();
     this.tablaSamples.retry();
     let sam = ctx.currentTime + START_DELAY;
     this.counting = null;
@@ -224,6 +228,12 @@ export class LehraEngine {
     if (next.instrument === 'harmonium') {
       this.lehraVoice = this.harmonium;
       this.harmonium.prepare(notes);
+    } else if (next.instrument === 'sarangi') {
+      this.lehraVoice = this.sarangi;
+      this.sarangi.prepare(
+        [...this.compiled.values()].map((melody) => melody.flat().map((ev) => ev.semitones)),
+        next.saHz,
+      );
     } else {
       this.lehraVoice = this.sampled;
       this.sampled.setInstrument(next.instrument);
@@ -293,7 +303,10 @@ export class LehraEngine {
       const first = melody[0]?.[0];
       if (lehraOn && first) {
         accentSam(this.lehraAccent.gain, beat.time, spb);
-        this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
+        if (this.lehraVoice instanceof Sarangi) {
+          this.bowCurrent(melody, melody, beat, spb);
+          this.lehraVoice.release(beat.time + hold);
+        } else this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
       }
       // Sam's own stroke, without any that would follow it in the matra.
       if (tablaOn) this.strikeMatra(0, beat.time, 0);
@@ -304,6 +317,12 @@ export class LehraEngine {
     if (tablaOn) this.strikeMatra(beat.index, beat.time, spb);
     if (!lehraOn) return;
     if (beat.index === 0) accentSam(this.lehraAccent.gain, beat.time, spb);
+    if (this.lehraVoice instanceof Sarangi) {
+      const following = beat.index === taal.matras - 1 ? this.nextMelody(beat.cycle + 1) : melody;
+      this.bowCurrent(melody, following, beat, spb);
+      for (const note of upcomingNotes(melody, following, beat.index)) this.bow(note, beat.time, spb);
+      return;
+    }
     for (const ev of melody[beat.index] ?? []) {
       const length = ev.duration * spb;
       // Lift the key briefly before striking the same swara again.
@@ -311,6 +330,35 @@ export class LehraEngine {
       this.lehraVoice.noteOn(swaraFrequency(saHz, ev.semitones), beat.time + ev.offset * spb, length - gap);
     }
   };
+
+  /**
+   * The sarangi starts sliding to a note before its beat, so each matra's first note
+   * is given to it one matra early. This catches what that misses: the very first
+   * note, the lehra switched on midway, or a change of form that came too late.
+   */
+  private bowCurrent(melody: NoteEvent[][], following: NoteEvent[][], beat: ScheduledBeat, spb: number): void {
+    const note = currentNote(melody, following, beat.index);
+    if (note && this.sarangi.target !== note.semitones) this.bow(note, beat.time, spb);
+  }
+
+  private bow(note: PhraseNote, time: number, spb: number): void {
+    this.sarangi.play(
+      {
+        semitones: note.semitones,
+        time: time + note.at * spb,
+        length: note.length * spb,
+        previousLength: note.previousLength * spb,
+        next: { semitones: note.next.semitones, length: note.next.length * spb },
+      },
+      this.config.saHz,
+    );
+  }
+
+  /** The melody of avartan `cycle`, as far as the tempo is known now. */
+  private nextMelody(cycle: number): NoteEvent[][] {
+    const bpm = (this.trainer && trainerBpm(this.trainer, cycle)) ?? this.config.bpm;
+    return this.compiled.get(lehraBeats(this.config.lehra, bpm))!;
+  }
 
   /** Drop a sam accent that is scheduled or still dying away. */
   private clearAccent(now: number): void {
@@ -357,7 +405,7 @@ export class LehraEngine {
       beat,
       pluck: this.tanpura.on ? this.tanpura.pluckAt(t) : null,
       tanpuraStatus: this.tanpuraStrings.status,
-      lehraSource: this.config.instrument === 'harmonium' ? this.harmonium.source : this.sampled.source,
+      lehraSource: this.lehraVoice.source,
       tablaSource: this.tablaSamples.source,
       practiceSeconds: this.practiced + running,
       countIn: count === null ? null : Math.min(count, c!.beats),

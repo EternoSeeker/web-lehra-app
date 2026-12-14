@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "harmonium:build": "node scripts/build-harmonium.mjs",
     "instruments:build": "node scripts/build-instruments.mjs",
+    "sarangi:build": "python scripts/sarangi/build.py",
     "tabla:build": "node scripts/build-tabla.mjs",
     "images:build": "node scripts/build-images.mjs"
   },

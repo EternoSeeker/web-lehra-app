@@ -12,6 +12,7 @@ npm run build          # type-check and build
 npm run harmonium:build  # rebuild the harmonium samples (needs ffmpeg)
 npm run instruments:build  # rebuild sitar and piano samples (needs ffmpeg)
 npm run tabla:build      # rebuild the tabla strokes (needs ffmpeg)
+npm run sarangi:build    # rebuild the sarangi (Python, ffmpeg, about 10 min); needed when a lehra changes
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
@@ -75,6 +76,22 @@ is git-ignored; never commit it.
   clarinet were set aside for now.
 - Violin and flute were removed (2026-12-13); `local-files/decisions.md` says how
   to restore them.
+
+## Sarangi (2026-12-14)
+
+- **Read `reports/Sarangi lehra playbook.md` before any sarangi work**: what the owner
+  liked and rejected over six listening rounds, why, and how the build works.
+- Cut from 14 recordings of the Swaralaya site, the owner's own project; the owner
+  confirmed the rights on 2026-12-14. The first research report and `research_notes/`
+  are kept uncommitted. The sources are only in
+  `local-files/local-audio/sarangi/` (git-ignored).
+- Steady notes and slides must come from real playing: drawn slides and plainly
+  sped-up notes were rejected by ear.
+- `public/samples/sarangi/` covers only the steps the current lehras play. A new or
+  changed lehra may need a rebuild; `npm test` says so.
+- The owner approved the sixth listening set ("mostly there"), which was a fixed
+  render. The app's version joins the same kind of pieces live and is refined further:
+  checked by measurement in headless Chrome. The owner had it published on 2026-12-14.
 
 ## Tabla (2026-12-12)
 
