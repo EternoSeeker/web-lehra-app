@@ -11,6 +11,7 @@ const BHOOP = ['S', 'R', 'G', 'P', 'D'];
 const JANASAMOHINI = ['S', 'R', 'G', 'P', 'D', 'n'];
 const BHINNA_SHADJ = ['S', 'G', 'm', 'D', 'N'];
 const PILU = ['S', 'R', 'g', 'G', 'm', 'P', 'd', 'D', 'n', 'N'];
+const CHARUKESHI = ['S', 'R', 'G', 'm', 'P', 'd', 'n'];
 const TILANG = ['S', 'G', 'm', 'P', 'n', 'N'];
 const KEDAR = ['S', 'R', 'G', 'm', 'M', 'P', 'D', 'N'];
 
@@ -104,6 +105,19 @@ export const LEHRAS: Lehra[] = [
       'G', 'm', 'd', 'P',
       'g', '-', 'g', 'R',
       'S', 'R', '.N', 'S',
+    ],
+  },
+  {
+    id: 'teental-charukeshi',
+    taalId: 'teental',
+    name: 'Charukeshi lehra',
+    raga: 'Charukeshi',
+    ragaNotes: CHARUKESHI,
+    beats: [
+      "S'", "S'", "R'", "S'",
+      'n', 'd', 'P', 'm',
+      'G', 'R', 'S', 'R',
+      'G', 'm', 'd', 'n',
     ],
   },
   {
