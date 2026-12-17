@@ -87,6 +87,7 @@ button {
 /* ---------- Taal tab ---------- */
 /* Taal and instrument side by side, the lehra across. */
 .phone .taal-selector {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
@@ -349,6 +350,17 @@ button {
 @media (max-width: 360px) {
   .phone .masthead h1 {
     font-size: 1.15rem;
+  }
+  /* Room for "16 matras" and "Harmonium" in half the width. */
+  .phone .taal-selector .dropdown-button {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .phone .taal-selector .dropdown-button .dropdown-name {
+    font-size: 1.05rem;
+  }
+  .phone .taal-selector .dropdown-button .dropdown-meta {
+    font-size: 0.72rem;
   }
   .phone .chips {
     gap: 4px;
