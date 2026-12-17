@@ -9,11 +9,11 @@ export type SampledInstrumentId = keyof typeof manifest;
 /** The harmonium and the sarangi have voices of their own. */
 export type LehraInstrument = 'harmonium' | 'sarangi' | SampledInstrumentId;
 
-export const LEHRA_INSTRUMENTS: { id: LehraInstrument; name: string; detail: string }[] = [
-  { id: 'harmonium', name: 'Harmonium', detail: 'Bass, male and female reeds' },
-  { id: 'sarangi', name: 'Sarangi', detail: 'Bowed, with real slides' },
-  { id: 'sitar', name: 'Sitar', detail: 'Plucked' },
-  { id: 'piano', name: 'Piano', detail: 'Grand piano' },
+export const LEHRA_INSTRUMENTS: { id: LehraInstrument; name: string }[] = [
+  { id: 'harmonium', name: 'Harmonium' },
+  { id: 'sarangi', name: 'Sarangi' },
+  { id: 'sitar', name: 'Sitar' },
+  { id: 'piano', name: 'Piano' },
 ];
 
 export interface InstrumentSample {

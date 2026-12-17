@@ -357,6 +357,14 @@ input[type='range']::-moz-range-thumb {
   grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 12px;
 }
+/* Buttons of one height, whether or not there is a second line. */
+.taal-selector .dropdown {
+  display: flex;
+  flex-direction: column;
+}
+.taal-selector .dropdown-button {
+  flex: 1;
+}
 
 .dropdown {
   position: relative;
@@ -403,10 +411,6 @@ input[type='range']::-moz-range-thumb {
 .dropdown-meta .deva {
   color: inherit;
   font-size: 0.95em;
-}
-.dropdown-meta strong {
-  color: var(--saffron-bright);
-  font-weight: 600;
 }
 
 .dropdown-chevron {

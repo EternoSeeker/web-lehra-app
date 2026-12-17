@@ -19,7 +19,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-desh',
     taalId: 'teental',
-    name: 'Desh lehra',
+    name: 'Desh',
     raga: 'Desh',
     ragaNotes: DESH,
     beats: [
@@ -32,7 +32,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-desh-2',
     taalId: 'teental',
-    name: 'Desh lehra 2',
+    name: 'Desh 2',
     raga: 'Desh',
     ragaNotes: DESH,
     beats: [
@@ -45,7 +45,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-alhaiya-bilawal',
     taalId: 'teental',
-    name: 'Alhaiya Bilawal lehra',
+    name: 'Alhaiya Bilawal',
     raga: 'Alhaiya Bilawal',
     ragaNotes: ALHAIYA_BILAWAL,
     beats: [
@@ -58,7 +58,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-bhoop',
     taalId: 'teental',
-    name: 'Bhoop lehra',
+    name: 'Bhoop',
     raga: 'Bhoop',
     ragaNotes: BHOOP,
     beats: [
@@ -71,7 +71,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-janasamohini',
     taalId: 'teental',
-    name: 'Janasamohini lehra',
+    name: 'Janasamohini',
     raga: 'Janasamohini',
     ragaNotes: JANASAMOHINI,
     beats: [
@@ -84,7 +84,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-bhinna-shadj',
     taalId: 'teental',
-    name: 'Bhinna Shadj lehra',
+    name: 'Bhinna Shadj',
     raga: 'Bhinna Shadj',
     ragaNotes: BHINNA_SHADJ,
     beats: [
@@ -97,7 +97,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-pilu',
     taalId: 'teental',
-    name: 'Pilu lehra',
+    name: 'Pilu',
     raga: 'Pilu',
     ragaNotes: PILU,
     beats: [
@@ -110,7 +110,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'teental-charukeshi',
     taalId: 'teental',
-    name: 'Charukeshi lehra',
+    name: 'Charukeshi',
     raga: 'Charukeshi',
     ragaNotes: CHARUKESHI,
     beats: [
@@ -123,7 +123,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'rupak-khamaj',
     taalId: 'rupak',
-    name: 'Khamaj lehra',
+    name: 'Khamaj',
     raga: 'Khamaj',
     ragaNotes: KHAMAJ,
     beats: [
@@ -136,7 +136,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'jhaptaal-tilang',
     taalId: 'jhaptaal',
-    name: 'Tilang lehra',
+    name: 'Tilang',
     raga: 'Tilang',
     ragaNotes: TILANG,
     beats: [
@@ -158,7 +158,7 @@ export const LEHRAS: Lehra[] = [
   {
     id: 'ektaal-kedar',
     taalId: 'ektaal',
-    name: 'Kedar lehra',
+    name: 'Kedar',
     raga: 'Kedar',
     ragaNotes: KEDAR,
     beats: [

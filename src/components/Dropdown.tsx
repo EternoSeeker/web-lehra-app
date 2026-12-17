@@ -4,13 +4,13 @@ import { listTarget } from './listNav';
 export interface DropdownOption {
   value: string;
   label: string;
-  /** Second line under the label. */
+  /** Second line under the label, if any. */
   meta?: ReactNode;
 }
 
 /**
- * A select whose options carry a name and a detail: on two lines, or on one
- * beside its label when compact. Closed, it is an ordinary button, so the global
+ * A select whose options carry a name and optionally a detail: on two lines, or
+ * on one beside its label when compact. Closed, it is an ordinary button, so the global
  * shortcuts keep working; open, the list takes the keys.
  */
 export function Dropdown(props: {
@@ -94,7 +94,7 @@ export function Dropdown(props: {
       >
         <span className="dropdown-text" id={`${id}-value`}>
           <span className="dropdown-name">{current.label}</span>
-          <span className="dropdown-meta">{current.meta}</span>
+          {current.meta && <span className="dropdown-meta">{current.meta}</span>}
         </span>
         <span className="dropdown-chevron" aria-hidden="true" />
       </button>
@@ -121,7 +121,7 @@ export function Dropdown(props: {
               onClick={() => choose(i)}
             >
               <span className="dropdown-name">{o.label}</span>
-              <span className="dropdown-meta">{o.meta}</span>
+              {o.meta && <span className="dropdown-meta">{o.meta}</span>}
             </li>
           ))}
         </ul>
