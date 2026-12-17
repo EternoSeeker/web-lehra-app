@@ -14,8 +14,6 @@ export interface FrameView {
   tablaSource: TablaSource;
   /** Tempo of the beat being heard. */
   bpm: number | null;
-  /** Tempo at the sam of the avartan being heard. */
-  samBpm: number | null;
   countIn: number | null;
   training: boolean;
 }
@@ -28,7 +26,6 @@ const EMPTY: FrameView = {
   lehraSource: 'recorded',
   tablaSource: 'recorded',
   bpm: null,
-  samBpm: null,
   countIn: null,
   training: false,
 };
@@ -42,7 +39,6 @@ function same(a: FrameView, b: FrameView): boolean {
     a.lehraSource === b.lehraSource &&
     a.tablaSource === b.tablaSource &&
     a.bpm === b.bpm &&
-    a.samBpm === b.samBpm &&
     a.countIn === b.countIn &&
     a.training === b.training
   );
@@ -67,7 +63,6 @@ export function useFrame(engine: LehraEngine, active: boolean, refresh = 0): Fra
         lehraSource: f.lehraSource,
         tablaSource: f.tablaSource,
         bpm: f.beat?.bpm ?? null,
-        samBpm: f.beat?.samBpm ?? null,
         countIn: f.countIn,
         training: f.training,
       };

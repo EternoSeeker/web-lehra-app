@@ -26,8 +26,12 @@ function Stat(props: { label: string; value: string; note?: string; wide?: boole
  * The practice view: the chakra, tempo, avartan count and the rest of what a
  * riyaz needs at arm's length. While playing, the controls fade out after a
  * few seconds and return on any movement, touch or key.
+ *
+ * `passive` is the view an installed phone app shows when left alone: the
+ * display only, and a tap anywhere goes back.
  */
 export function FocusView(props: {
+  passive: boolean;
   taal: Taal;
   lehra: Lehra;
   settings: Settings;
@@ -40,7 +44,6 @@ export function FocusView(props: {
   onTabla: (on: boolean) => void;
   onMetronome: (on: boolean) => void;
   onLehra: (on: boolean) => void;
-  onShowNotes: (on: boolean) => void;
   onExit: () => void;
 }) {
   const { taal, lehra, settings: s, frame } = props;
@@ -67,22 +70,26 @@ export function FocusView(props: {
     <div
       ref={root}
       tabIndex={-1}
-      className={`focus${idle ? ' idle' : ''}`}
+      className={`focus${idle ? ' idle' : ''}${props.passive ? ' passive' : ''}`}
+      // On click, not on touch: a touch would fall through to the button underneath.
+      onClick={props.passive ? props.onExit : undefined}
       role="dialog"
       aria-modal="true"
-      aria-label="Full screen practice view"
+      aria-label={props.passive ? 'Practice view' : 'Full screen practice view'}
     >
-      <div className="focus-bar focus-top">
-        <span className="focus-brand">
-          Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
-        </span>
-        <button type="button" className="focus-exit" onClick={props.onExit} title="Exit full screen (Esc)">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
-          </svg>
-          Exit
-        </button>
-      </div>
+      {!props.passive && (
+        <div className="focus-bar focus-top">
+          <span className="focus-brand">
+            Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
+          </span>
+          <button type="button" className="focus-exit" onClick={props.onExit} title="Exit full screen (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+            </svg>
+            Exit
+          </button>
+        </div>
+      )}
 
       <header className="focus-title">
         <h2>
@@ -117,45 +124,47 @@ export function FocusView(props: {
             </ul>
           )}
 
-          <CycleGrid
-            taal={taal}
-            lehra={lehra}
-            beatIndex={frame.beatIndex}
-            showNotes={s.showNotes}
-            onShowNotes={props.onShowNotes}
-          />
+          <CycleGrid taal={taal} beatIndex={frame.beatIndex} />
         </div>
       </div>
 
-      <div className="focus-bar focus-bottom">
-        <div className="focus-tempo" role="group" aria-label="Tempo">
-          <button type="button" onClick={() => props.onNudge(-5)} aria-label="Slower by 5">−5</button>
-          <button type="button" onClick={() => props.onNudge(-1)} aria-label="Slower by 1">−1</button>
-          <button type="button" className="tap-button" onClick={props.onTap} title="Tap along with the beat (T)">
-            Tap
+      {!props.passive && (
+        <div className="focus-bar focus-bottom">
+          <div className="focus-tempo" role="group" aria-label="Tempo">
+            <button type="button" onClick={() => props.onNudge(-5)} aria-label="Slower by 5">−5</button>
+            <button type="button" onClick={() => props.onNudge(-1)} aria-label="Slower by 1">−1</button>
+            <button type="button" className="tap-button" onClick={props.onTap} title="Tap along with the beat (T)">
+              Tap
+            </button>
+            <button type="button" onClick={() => props.onNudge(1)} aria-label="Faster by 1">+1</button>
+            <button type="button" onClick={() => props.onNudge(5)} aria-label="Faster by 5">+5</button>
+          </div>
+          <button
+            type="button"
+            className={`play-button${props.playing ? ' playing' : ''}`}
+            onClick={props.onToggle}
+            aria-label={props.playing ? 'Stop' : 'Play'}
+            title="Space"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {props.playing ? <rect x="6" y="6" width="12" height="12" rx="1.5" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+            </svg>
+            <span>{props.playing ? 'Stop' : 'Play'}</span>
           </button>
-          <button type="button" onClick={() => props.onNudge(1)} aria-label="Faster by 1">+1</button>
-          <button type="button" onClick={() => props.onNudge(5)} aria-label="Faster by 5">+5</button>
+          <div className="focus-toggles">
+            <Toggle label="Tanpura" checked={s.tanpuraOn} onChange={props.onTanpura} hint="D" />
+            <Toggle label="Tabla" checked={s.tablaOn} onChange={props.onTabla} hint="B" />
+            <Toggle label="Metronome" checked={s.metronomeOn} onChange={props.onMetronome} hint="M" />
+            <Toggle label="Lehra" checked={s.lehraOn} onChange={props.onLehra} hint="L" />
+          </div>
         </div>
-        <button
-          type="button"
-          className={`play-button${props.playing ? ' playing' : ''}`}
-          onClick={props.onToggle}
-          aria-label={props.playing ? 'Stop' : 'Play'}
-          title="Space"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {props.playing ? <rect x="6" y="6" width="12" height="12" rx="1.5" /> : <path d="M8 5.5v13l10.5-6.5z" />}
-          </svg>
-          <span>{props.playing ? 'Stop' : 'Play'}</span>
+      )}
+
+      {props.passive && (
+        <button type="button" className="focus-return">
+          Tap anywhere to return
         </button>
-        <div className="focus-toggles">
-          <Toggle label="Tanpura" checked={s.tanpuraOn} onChange={props.onTanpura} hint="D" />
-          <Toggle label="Tabla" checked={s.tablaOn} onChange={props.onTabla} hint="B" />
-          <Toggle label="Metronome" checked={s.metronomeOn} onChange={props.onMetronome} hint="M" />
-          <Toggle label="Lehra" checked={s.lehraOn} onChange={props.onLehra} hint="L" />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

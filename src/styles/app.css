@@ -702,13 +702,6 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ---------- Cycle grid ---------- */
-.cycle-head {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 6px;
-  font-size: 0.92rem;
-}
-
 .cycle-grid {
   display: grid;
   gap: 12px;
@@ -777,67 +770,6 @@ input[type='range']::-moz-range-thumb {
 .cell-bol {
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-/* Notation: komal underlined, tivra stroke above, octave dots. */
-.sargam {
-  display: inline-flex;
-  gap: 1px;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--ivory);
-  line-height: 1.6;
-}
-.sargam.divided {
-  border-bottom: 1.5px solid var(--gold);
-  border-bottom-left-radius: 8px 6px;
-  border-bottom-right-radius: 8px 6px;
-  padding: 0 3px;
-  font-size: 1.05rem;
-}
-.cell.active .sargam {
-  color: var(--saffron-bright);
-}
-
-.swara {
-  position: relative;
-  min-width: 0.7em;
-  text-align: center;
-}
-.swara.hold {
-  color: var(--dim);
-}
-.swara.komal {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-.swara.tivra::before {
-  content: '';
-  position: absolute;
-  top: 0.05em;
-  left: 50%;
-  width: 2px;
-  height: 0.35em;
-  background: currentColor;
-  transform: translateX(-50%);
-}
-.swara.tar::after,
-.swara.mandra::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translateX(-50%);
-}
-.swara.tar::after {
-  top: 0.05em;
-}
-.swara.mandra::after {
-  bottom: 0.05em;
 }
 
 /* ---------- Tempo ---------- */
@@ -1127,9 +1059,6 @@ kbd {
   }
   .vibhag {
     padding-left: 5px;
-  }
-  .sargam {
-    font-size: 1.05rem;
   }
   .panel {
     --label-col: 76px;
@@ -1421,21 +1350,12 @@ kbd {
 }
 
 /* The theka grid, larger than on the main screen. */
-.focus .cycle-head {
-  margin-bottom: 4px;
-}
 .focus .cell-num {
   font-size: 0.8rem;
 }
 .focus .cell-bol {
   font-size: clamp(1rem, 2vw, 1.5rem);
   color: var(--ivory);
-}
-.focus .sargam {
-  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
-}
-.focus .sargam.divided {
-  font-size: clamp(1.15rem, 2.1vw, 1.6rem);
 }
 .focus .vibhag-mark {
   font-size: 1.15rem;
@@ -1568,9 +1488,6 @@ kbd {
   }
   .focus .cell-bol {
     font-size: 0.9rem;
-  }
-  .focus .sargam {
-    font-size: 1.05rem;
   }
   .focus-bottom {
     padding-block: 10px 8px;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBeat, parseToken, saFrequency, swaraDisplay, swaraFrequency, tanpuraSaFrequency } from './swara';
+import { parseBeat, parseToken, saFrequency, swaraFrequency, tanpuraSaFrequency } from './swara';
 import { beatInfo, layaName, splitRows } from './taal';
 import { compileLehra, lehraBeats } from './sequence';
 import { TapTempo, clampBpm } from './tapTempo';
@@ -25,12 +25,6 @@ describe('swara parsing', () => {
 
   it('splits a matra into several notes', () => {
     expect(parseBeat('g m').map((t) => (t.type === 'note' ? t.swara : '-'))).toEqual(['g', 'm']);
-  });
-
-  it('describes komal and tivra for display', () => {
-    expect(swaraDisplay(parseToken('g'))).toEqual({ letter: 'G', komal: true, tivra: false, octave: 0 });
-    expect(swaraDisplay(parseToken('M'))).toEqual({ letter: 'M', komal: false, tivra: true, octave: 0 });
-    expect(swaraDisplay(parseToken('-'))).toBeNull();
   });
 });
 

@@ -42,6 +42,10 @@ Chrome and similar browsers, and instructions on iPhone and in Firefox. After
 Phones also get their own layout: play and tempo stay at the bottom, above four
 tabs (Taal, Laya & Sa, Sound, Riyaz). Tablets and computers are unchanged.
 
+The installed app already fills the screen, so it has no Full screen button.
+Left untouched for 20 seconds while playing, it shows the practice view by
+itself, without controls; a tap anywhere goes back.
+
 The icons are built from `public/favicon.svg` by `npm run images:build`.
 
 ## Recorded harmonium
@@ -184,8 +188,8 @@ if the app moves.
   with a Kedar lehra that changes to its drut form from 160 BPM; Jhaptaal (10),
   with a Tilang lehra that does the same; and Rupak (7), with one lehra.
 - **Display:** taal chakra with the current matra, bol, sam, tali and khali
-  marks; full-cycle theka with bols, and the lehra's sargam when **Lehra notes**
-  is switched on (off by default); avartan counter; practice timer.
+  marks; full-cycle theka with bols; avartan counter; practice timer. The lehra's
+  notes are not shown.
 - **Laya:** 30–300 BPM by slider, typed value, ±1 or ±5, tap tempo, or ½× / 2×.
   Changes apply while playing.
 - **Sa:** any of the 12 keys (also labelled safed/kali) plus ±50 cents of fine
@@ -208,7 +212,7 @@ if the app moves.
     and first string.
 - **Full screen:** a practice view with the chakra, current matra and bol, tempo
   with its laya name, avartan count (of the limit, when stopping after avartans),
-  practice time, Sa, tanpura, the full theka (with the lehra's notes if wanted) and
+  practice time, Sa, tanpura, the full theka and
   the settings in use (laya trainer, stop on sam, count-in). Play, tempo nudges, tap
   and the tanpura, tabla, metronome and lehra switches stay within reach. While playing,
   the controls fade out after a few seconds and return on any movement, touch or
@@ -306,7 +310,7 @@ traditional composition.
   accuracy and continues in background tabs. Lehra and metronome share this one
   clock.
 - `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
-  each beat into metronome clicks, tabla strokes and lehra notes.
+  each beat into metronome clicks, tabla strokes and lehra notes (sound only).
 - `src/audio/instruments/`: harmonium (looped recordings, or a synthesized
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable

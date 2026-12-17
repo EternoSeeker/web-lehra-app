@@ -16,6 +16,11 @@ npm run sarangi:build    # rebuild the sarangi (Python, ffmpeg, about 10 min); n
 npx vite preview --base /web-lehra-app/   # try the production build; --base is needed
 ```
 
+## Lehra notes
+
+The lehra's notes are not shown anywhere, and there is no switch for them (the
+owner, 2026-12-17). The lehras are still written in swaras in `src/data/lehras.ts`.
+
 ## Offline
 
 The owner requires the site to work with no connection (2026-12-13). `npm run
@@ -118,7 +123,8 @@ is git-ignored; never commit it.
   `reports/Screen-off playback.md` before working on it.
 - The installed app (manifest, install card) and the phone layout (`.app.phone`,
   `src/styles/phone.css`) were checked in headless Chrome only (2026-12-17): not yet
-  installed or used on a real phone, Android or iPhone.
+  installed or used on a real phone, Android or iPhone. That includes the view an
+  installed app shows after 20 s without a touch (`useAwayView`).
 - `npm run images:build` writes the icons, then fails on the link preview card: it
   looks for a `body::before` pattern that `theme.css` no longer has.
 - Offline use was checked in headless Chrome, on the deployed site too

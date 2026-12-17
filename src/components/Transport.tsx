@@ -7,7 +7,8 @@ export function Transport(props: {
   showPlay: boolean;
   practiceSeconds: number;
   onResetPractice: () => void;
-  onFullscreen: () => void;
+  /** Absent where the app already fills the screen (installed on a phone). */
+  onFullscreen?: () => void;
 }) {
   return (
     <div className="transport">
@@ -34,17 +35,19 @@ export function Transport(props: {
           Reset
         </button>
       </div>
-      <button
-        type="button"
-        className="icon-button"
-        onClick={props.onFullscreen}
-        aria-label="Full screen"
-        title="Full screen (F)"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-        </svg>
-      </button>
+      {props.onFullscreen && (
+        <button
+          type="button"
+          className="icon-button"
+          onClick={props.onFullscreen}
+          aria-label="Full screen"
+          title="Full screen (F)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

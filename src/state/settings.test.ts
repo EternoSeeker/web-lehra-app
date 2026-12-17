@@ -84,12 +84,6 @@ describe('settings', () => {
     expect(sanitize({ instrument: 'banjo' as never }).instrument).toBe('harmonium');
   });
 
-  it('hides the lehra notes unless they were switched on', () => {
-    expect(sanitize({}).showNotes).toBe(false);
-    expect(sanitize({ showNotes: true }).showNotes).toBe(true);
-    expect(sanitize({ showNotes: 'yes' as never }).showNotes).toBe(false);
-  });
-
   it('picks a lehra that belongs to the taal', () => {
     const s = sanitize({ taalId: 'jhaptaal', lehraId: 'teental-desh' });
     expect(s.lehraId).toBe('jhaptaal-tilang');

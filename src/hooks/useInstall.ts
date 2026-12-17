@@ -9,14 +9,11 @@ export function useInstall() {
   const standalone = useMediaQuery('(display-mode: standalone)');
   const [open, setOpen] = useState(() => !dismissedRecently());
 
-  const kind = installKind({
-    userAgent: navigator.userAgent,
-    // The screen, not the window: a narrow desktop window is not a phone.
-    phone: touch && Math.min(screen.width, screen.height) <= 600,
-    // Safari on iOS says so in its own way.
-    installed: standalone || (navigator as { standalone?: boolean }).standalone === true,
-    canPrompt: event !== null,
-  });
+  // The screen, not the window: a narrow desktop window is not a phone.
+  const phone = touch && Math.min(screen.width, screen.height) <= 600;
+  // Safari on iOS says so in its own way.
+  const installed = standalone || (navigator as { standalone?: boolean }).standalone === true;
+  const kind = installKind({ userAgent: navigator.userAgent, phone, installed, canPrompt: event !== null });
 
   const dismiss = () => {
     rememberDismissal();
@@ -31,5 +28,13 @@ export function useInstall() {
     installEvents.clear();
   };
 
-  return { kind, open: open && kind !== null, show: () => setOpen(true), dismiss, install };
+  return {
+    kind,
+    /** Running from a phone's home screen. */
+    onHomeScreen: phone && installed,
+    open: open && kind !== null,
+    show: () => setOpen(true),
+    dismiss,
+    install,
+  };
 }

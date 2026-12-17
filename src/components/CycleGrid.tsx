@@ -1,25 +1,11 @@
 import type { CSSProperties } from 'react';
-import type { Lehra, Taal } from '../data/types';
+import type { Taal } from '../data/types';
 import { splitRows, vibhagStarts } from '../music/taal';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { Sargam } from './Sargam';
-import { Toggle } from './controls';
 
-/** The whole avartan: vibhags in balanced rows, each matra with its bol and, if wanted, the lehra's swaras. */
-export function CycleGrid({
-  taal,
-  lehra,
-  beatIndex,
-  showNotes,
-  onShowNotes,
-}: {
-  taal: Taal;
-  lehra: Lehra;
-  beatIndex: number | null;
-  showNotes: boolean;
-  onShowNotes: (on: boolean) => void;
-}) {
-  // On a phone, eight matras in a row do not fit: a divided matra needs ~50px.
+/** The whole avartan: vibhags in balanced rows, each matra with its bol. */
+export function CycleGrid({ taal, beatIndex }: { taal: Taal; beatIndex: number | null }) {
+  // On a phone, eight matras in a row are too tight.
   const phone = useMediaQuery('(max-width: 520px)');
   const narrow = useMediaQuery('(max-width: 560px)');
   const starts = vibhagStarts(taal);
@@ -28,14 +14,7 @@ export function CycleGrid({
   const rows = splitRows(taal.vibhags, phone ? 5 : narrow || longBols ? 8 : 12);
   return (
     <div className="cycle">
-      <div className="cycle-head">
-        <Toggle label="Lehra notes" checked={showNotes} onChange={onShowNotes} />
-      </div>
-      <div
-        className="cycle-grid"
-        role="table"
-        aria-label={showNotes ? `${taal.name} theka and ${lehra.name}` : `${taal.name} theka`}
-      >
+      <div className="cycle-grid" role="table" aria-label={`${taal.name} theka`}>
         {rows.map((row, r) => (
           <div key={r} className="cycle-row">
             {row.map((v) => {
@@ -55,7 +34,6 @@ export function CycleGrid({
                         <div key={i} role="cell" className={`cell${beatIndex === i ? ' active' : ''}`}>
                           <span className="cell-num">{i + 1}</span>
                           <span className="cell-bol">{taal.theka[i]}</span>
-                          {showNotes && <Sargam beat={lehra.beats[i] ?? '-'} />}
                         </div>
                       );
                     })}

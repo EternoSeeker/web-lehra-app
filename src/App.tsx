@@ -4,7 +4,6 @@ import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
 import { SA_OPTIONS, saFrequency, tablaSaFrequency, tanpuraSaFrequency } from './music/swara';
 import { clampBpm, TapTempo } from './music/tapTempo';
-import { lehraBeats } from './music/sequence';
 import { fromShareQuery, loadSettings, reducer, saveSettings, SHARE_KEYS, toShareQuery } from './state/settings';
 import { useEngine } from './hooks/useEngine';
 import { useFrame } from './hooks/useFrame';
@@ -25,6 +24,7 @@ import { RiyazPanel } from './components/RiyazPanel';
 import { FocusView } from './components/FocusView';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useInstall } from './hooks/useInstall';
+import { useAwayView } from './hooks/useAwayView';
 import { InstallPrompt } from './components/InstallPrompt';
 import { PhoneDock, type PhoneTab } from './components/PhoneDock';
 import { Chips } from './components/controls';
@@ -78,9 +78,6 @@ export default function App() {
   const focus = useFocusMode();
   // The practice view is for reading at a distance, so it keeps the screen awake too.
   useWakeLock(playing || settings.tanpuraOn || focus.on);
-
-  // The notes shown are those being heard, or those the set tempo would play.
-  const shownLehra = { ...lehra, beats: lehraBeats(lehra, frame.samBpm ?? settings.bpm) };
 
   // While the laya trainer runs, the tempo shown follows what is being heard.
   useEffect(() => {
@@ -143,6 +140,8 @@ export default function App() {
     window.scrollTo(0, 0);
   };
   const install = useInstall();
+  // Installed on a phone, the practice view comes up by itself instead of from a button.
+  const away = useAwayView(install.onHomeScreen && playing);
 
   // With two columns the riyaz tools sit under the taal, so there is less to scroll.
   const wide = useMediaQuery('(min-width: 901px)');
@@ -167,7 +166,7 @@ export default function App() {
 
   return (
     <>
-      <div className={`app${phone ? ' phone' : ''}`} data-tab={phone ? tab : undefined} inert={focus.on}>
+      <div className={`app${phone ? ' phone' : ''}`} data-tab={phone ? tab : undefined} inert={focus.on || away.on}>
         <header className="masthead">
           <div className="ornament" aria-hidden="true" />
           <h1>
@@ -221,15 +220,9 @@ export default function App() {
                 engine.resetPractice();
                 countReset();
               }}
-              onFullscreen={focus.enter}
+              onFullscreen={install.onHomeScreen ? undefined : focus.enter}
             />
-            <CycleGrid
-              taal={taal}
-              lehra={shownLehra}
-              beatIndex={frame.beatIndex}
-              showNotes={settings.showNotes}
-              onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
-            />
+            <CycleGrid taal={taal} beatIndex={frame.beatIndex} />
           </section>
           {twoColumns && riyaz}
           </div>
@@ -303,10 +296,11 @@ export default function App() {
         )}
       </div>
 
-      {focus.on && (
+      {(focus.on || away.on) && (
         <FocusView
+          passive={away.on}
           taal={taal}
-          lehra={shownLehra}
+          lehra={lehra}
           settings={settings}
           frame={frame}
           playing={playing}
@@ -317,8 +311,7 @@ export default function App() {
           onTabla={setTabla}
           onMetronome={(metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } })}
           onLehra={(lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } })}
-          onShowNotes={(showNotes) => dispatch({ type: 'patch', patch: { showNotes } })}
-          onExit={focus.exit}
+          onExit={away.on ? away.back : focus.exit}
         />
       )}
     </>

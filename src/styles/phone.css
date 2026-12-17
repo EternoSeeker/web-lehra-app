@@ -454,3 +454,76 @@ button {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+
+/* The view an installed app shows when left alone: display only, no scrolling to do. */
+.focus.passive {
+  cursor: pointer;
+}
+.focus-return {
+  align-self: center;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+/* Upright: all of it on one screen. */
+@media (min-height: 521px) and (orientation: portrait) {
+  .focus.passive {
+    gap: 6px;
+  }
+  .focus.passive .focus-main {
+    gap: 10px;
+  }
+  .focus.passive .chakra {
+    width: min(100%, 38dvh, max(180px, 100dvh - 450px));
+    margin-top: 16px;
+  }
+  .focus.passive .chakra-number {
+    font-size: clamp(3rem, 26cqw, 16rem);
+  }
+  .focus.passive .chakra-bol {
+    font-size: clamp(1rem, 7cqw, 3rem);
+  }
+  .focus.passive .focus-side {
+    gap: 10px;
+  }
+  .focus.passive .focus-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .focus.passive .focus-stat {
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .focus.passive .focus-stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+  .focus.passive .focus-stat-value {
+    font-size: 1.25rem;
+  }
+  .focus.passive .focus-stat-note {
+    display: none;
+  }
+  .focus.passive .cycle-grid {
+    gap: 8px;
+  }
+  .focus.passive .vibhag-mark {
+    margin-bottom: 0;
+    font-size: 1rem;
+  }
+  .focus.passive .cell {
+    padding: 3px 2px 4px;
+  }
+  .focus.passive .cell-num {
+    display: none; /* the chakra shows it, large */
+  }
+}
+
+/* Short upright phones: the lehra and instrument line goes, to make room. */
+@media (min-height: 521px) and (max-height: 700px) and (orientation: portrait) {
+  .focus.passive .focus-title p {
+    display: none;
+  }
+}

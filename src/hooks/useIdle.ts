@@ -19,6 +19,7 @@ export function useIdle(enabled: boolean, ms = 3500): boolean {
     return () => {
       window.clearTimeout(timer);
       for (const e of EVENTS) window.removeEventListener(e, wake);
+      setIdle(false); // start afresh when enabled again
     };
   }, [enabled, ms]);
 

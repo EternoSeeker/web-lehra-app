@@ -27,26 +27,6 @@ export function parseBeat(beat: string): Token[] {
   return parts.map(parseToken);
 }
 
-/** How a swara should be drawn in notation. */
-export interface SwaraDisplay {
-  letter: string;
-  komal: boolean;
-  tivra: boolean;
-  octave: number;
-}
-
-export function swaraDisplay(token: Token): SwaraDisplay | null {
-  if (token.type === 'hold') return null;
-  const s = token.swara;
-  const komal = s === 'r' || s === 'g' || s === 'd' || s === 'n';
-  return {
-    letter: s === 'm' || s === 'M' ? 'M' : s.toUpperCase(),
-    komal,
-    tivra: s === 'M',
-    octave: token.octave,
-  };
-}
-
 /** Sa choices. Harmonium players often name keys as safed (white) and kali (black). */
 export const SA_OPTIONS = [
   { name: 'C', label: 'Safed 1' },
