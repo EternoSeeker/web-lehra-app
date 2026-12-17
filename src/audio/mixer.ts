@@ -18,6 +18,9 @@ export const CHANNEL_TRIM: Record<Channel, number> = {
   metronome: 1,
 };
 
+/** The limiter looks this far ahead (seconds), so all sound leaves that much late. */
+export const LIMITER_DELAY = 0.006;
+
 /** Channel gains → master gain → limiter → speakers. */
 export class Mixer {
   readonly channels: Record<Channel, GainNode>;

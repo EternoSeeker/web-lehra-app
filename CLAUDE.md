@@ -119,6 +119,9 @@ is git-ignored; never commit it.
 
 ## Open items
 
+- The chakra's timing against the sound (`src/audio/displayTime.ts`, 2026-12-17) was
+  measured in headless Chrome only, from the browser's own report of audio output:
+  not yet watched on a real phone, a 60 Hz screen, Safari, Firefox or Bluetooth.
 - Playing with the screen off is not handled or tested. Read
   `reports/Screen-off playback.md` before working on it.
 - The installed app (manifest, install card) and the phone layout (`.app.phone`,

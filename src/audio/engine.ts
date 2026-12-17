@@ -1,5 +1,6 @@
 import type { Lehra, Taal } from '../data/types';
 import { accentSam } from './accent';
+import { displayTime } from './displayTime';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { BOLS, matraWeight } from '../music/bols';
 import { compileLehra, currentNote, lehraBeats, upcomingNotes, type NoteEvent, type PhraseNote } from '../music/sequence';
@@ -377,12 +378,6 @@ export class LehraEngine {
     }
   }
 
-  /** Audio-clock time of what is being heard right now (allows for output latency). */
-  private audibleTime(): number {
-    const ctx = this.ctx!;
-    return ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0);
-  }
-
   getFrame(): Frame {
     if (!this.ctx) {
       return {
@@ -396,7 +391,7 @@ export class LehraEngine {
         training: false,
       };
     }
-    const t = this.audibleTime();
+    const t = displayTime(this.ctx, performance.now());
     const running = this.playing ? Math.max(0, Math.min(t, this.closing?.sam ?? t) - this.playStart) : 0;
     const beat = this.playing ? this.scheduler.beatAt(t) : null;
     const c = this.counting;

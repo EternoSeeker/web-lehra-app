@@ -541,6 +541,7 @@ input[type='range']::-moz-range-thumb {
   stroke-dasharray: 3 2;
 }
 .bead.active circle:last-child {
+  transition: none; /* lights on the beat; only the fade out is soft */
   fill: var(--saffron-bright);
   stroke: #fff1cf;
   stroke-width: 2.5;
@@ -758,6 +759,7 @@ input[type='range']::-moz-range-thumb {
   transition: background 0.08s, border-color 0.08s;
 }
 .cell.active {
+  transition: none;
   background: rgba(242, 140, 40, 0.22);
   border-color: var(--saffron);
 }

@@ -311,6 +311,9 @@ traditional composition.
   clock.
 - `src/audio/engine.ts`: owns the `AudioContext`, mixer and instruments; turns
   each beat into metronome clicks, tabla strokes and lehra notes (sound only).
+- `src/audio/displayTime.ts`: which beat the chakra and cycle grid show. It
+  follows the browser's report of what is leaving the device, allows for the
+  limiter's delay and looks one screen frame ahead.
 - `src/audio/instruments/`: harmonium (looped recordings, or a synthesized
   sawtooth-like reed through a band-pass body, after the virtual harmonium at
   playthenote.com, with valve air noise and bellows drift; both have selectable
