@@ -98,6 +98,8 @@ export function Dropdown(props: {
         </span>
         <span className="dropdown-chevron" aria-hidden="true" />
       </button>
+      {/* Seen only on a phone, where the list is a sheet from the bottom. */}
+      {open && <div className="dropdown-backdrop" aria-hidden="true" onClick={close} />}
       {open && (
         <ul
           ref={list}

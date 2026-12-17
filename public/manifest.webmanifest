@@ -1,0 +1,17 @@
+{
+  "name": "Lehra Baithak · लहरा बैठक",
+  "short_name": "Lehra",
+  "description": "Lehra (nagma) player with tanpura, tabla and metronome for tabla and kathak practice.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0614",
+  "theme_color": "#0e0614",
+  "categories": ["music", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

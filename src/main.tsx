@@ -7,6 +7,8 @@ import '@fontsource/mukta/500.css';
 import '@fontsource/mukta/600.css';
 import './styles/theme.css';
 import './styles/app.css';
+import './styles/phone.css';
+import './install';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

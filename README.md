@@ -32,6 +32,18 @@ plays without one.
 A new deploy is fetched in the background during a visit and shows from the next
 load. Only the files that changed are downloaded again. The dev server has no service worker; to try it, build and preview.
 
+## On a phone
+
+The app can be installed to a phone's home screen, where it opens full screen and
+works offline. On a phone it offers this itself: an Install button in Android
+Chrome and similar browsers, and instructions on iPhone and in Firefox. After
+"Not now" it waits two weeks; an Install button stays at the top.
+
+Phones also get their own layout: play and tempo stay at the bottom, above four
+tabs (Taal, Laya & Sa, Sound, Riyaz). Tablets and computers are unchanged.
+
+The icons are built from `public/favicon.svg` by `npm run images:build`.
+
 ## Recorded harmonium
 
 Each reed plays a recording of its own key, C2 to D5, from the

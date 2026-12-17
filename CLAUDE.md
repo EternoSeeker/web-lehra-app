@@ -114,6 +114,13 @@ is git-ignored; never commit it.
 
 ## Open items
 
+- Playing with the screen off is not handled or tested. Read
+  `reports/Screen-off playback.md` before working on it.
+- The installed app (manifest, install card) and the phone layout (`.app.phone`,
+  `src/styles/phone.css`) were checked in headless Chrome only (2026-12-17): not yet
+  installed or used on a real phone, Android or iPhone.
+- `npm run images:build` writes the icons, then fails on the link preview card: it
+  looks for a `body::before` pattern that `theme.css` no longer has.
 - Offline use was checked in headless Chrome, on the deployed site too
   (2026-12-13): not on a real phone or Safari.
 - Listen on a real phone, Safari and Firefox (only headless Chrome was tested).

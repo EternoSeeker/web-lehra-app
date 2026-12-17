@@ -38,6 +38,19 @@ export function Toggle(props: { label: string; checked: boolean; onChange: (on: 
   );
 }
 
+/** On/off buttons in one row: the phone's quick switches. */
+export function Chips(props: { label: string; chips: { label: string; on: boolean; onChange: (on: boolean) => void }[] }) {
+  return (
+    <div className="chips" role="group" aria-label={props.label}>
+      {props.chips.map((c) => (
+        <button key={c.label} type="button" aria-pressed={c.on} onClick={() => c.onChange(!c.on)}>
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Slider(props: {
   label: string;
   value: number;

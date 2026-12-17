@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { getLehra } from './data/lehras';
 import { getTaal } from './data/taals';
 import type { EngineConfig } from './audio/engine';
@@ -24,6 +24,13 @@ import { Mixer } from './components/Mixer';
 import { RiyazPanel } from './components/RiyazPanel';
 import { FocusView } from './components/FocusView';
 import { useMediaQuery } from './hooks/useMediaQuery';
+import { useInstall } from './hooks/useInstall';
+import { InstallPrompt } from './components/InstallPrompt';
+import { PhoneDock, type PhoneTab } from './components/PhoneDock';
+import { Chips } from './components/controls';
+
+/** A phone, upright or on its side. These get their own layout: `.app.phone`. */
+const PHONE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
 
 export default function App() {
   const [settings, dispatch] = useReducer(reducer, undefined, () =>
@@ -128,8 +135,18 @@ export default function App() {
     toggleFullscreen: focus.toggle,
   });
 
+  // On a phone one section shows at a time, with play and tempo always at hand.
+  const phone = useMediaQuery(PHONE);
+  const [tab, setTab] = useState<PhoneTab>('taal');
+  const showTab = (next: PhoneTab) => {
+    setTab(next);
+    window.scrollTo(0, 0);
+  };
+  const install = useInstall();
+
   // With two columns the riyaz tools sit under the taal, so there is less to scroll.
-  const twoColumns = useMediaQuery('(min-width: 901px)');
+  const wide = useMediaQuery('(min-width: 901px)');
+  const twoColumns = wide && !phone;
   const riyaz = (
     <RiyazPanel
       countIn={settings.countIn}
@@ -150,13 +167,18 @@ export default function App() {
 
   return (
     <>
-      <div className="app" inert={focus.on}>
+      <div className={`app${phone ? ' phone' : ''}`} data-tab={phone ? tab : undefined} inert={focus.on}>
         <header className="masthead">
           <div className="ornament" aria-hidden="true" />
           <h1>
             Lehra Baithak <span className="deva" lang="hi">लहरा बैठक</span>
           </h1>
           <p className="tagline">Nagma with tanpura and taal for tabla &amp; kathak riyaz</p>
+          {install.kind && !install.open && (
+            <button type="button" className="install-link" onClick={install.show}>
+              Install
+            </button>
+          )}
         </header>
 
         <main className="layout">
@@ -171,9 +193,29 @@ export default function App() {
               onLehra={(lehraId) => dispatch({ type: 'patch', patch: { lehraId } })}
             />
             <BeatChakra taal={taal} beatIndex={frame.beatIndex} cycle={frame.cycle} countIn={frame.countIn} />
+            {phone && (
+              <Chips
+                label="Sounds"
+                chips={[
+                  { label: 'Tanpura', on: settings.tanpuraOn, onChange: setTanpura },
+                  { label: 'Tabla', on: settings.tablaOn, onChange: setTabla },
+                  {
+                    label: 'Metronome',
+                    on: settings.metronomeOn,
+                    onChange: (metronomeOn) => dispatch({ type: 'patch', patch: { metronomeOn } }),
+                  },
+                  {
+                    label: 'Lehra',
+                    on: settings.lehraOn,
+                    onChange: (lehraOn) => dispatch({ type: 'patch', patch: { lehraOn } }),
+                  },
+                ]}
+              />
+            )}
             <Transport
               playing={playing}
               onToggle={toggle}
+              showPlay={!phone}
               practiceSeconds={frame.practiceSeconds}
               onResetPractice={() => {
                 engine.resetPractice();
@@ -252,6 +294,13 @@ export default function App() {
             ))}
           </dl>
         </footer>
+
+        {install.open && install.kind && !playing && (
+          <InstallPrompt kind={install.kind} onInstall={install.install} onDismiss={install.dismiss} />
+        )}
+        {phone && (
+          <PhoneDock tab={tab} onTab={showTab} playing={playing} onToggle={toggle} bpm={settings.bpm} onNudge={nudgeBpm} />
+        )}
       </div>
 
       {focus.on && (

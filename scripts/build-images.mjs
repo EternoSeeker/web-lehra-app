@@ -1,9 +1,9 @@
-// Builds the favicon fallbacks and the link preview card into public/:
-// favicon.ico and apple-touch-icon.png from favicon.svg, and og-image.jpg.
+// Builds the favicon fallbacks, the app icons and the link preview card into public/:
+// favicon.ico, apple-touch-icon.png and icons/ from favicon.svg, and og-image.jpg.
 // Headless Chrome does the drawing, so Devanagari is shaped as in the app;
 // ffmpeg writes the JPEG. Set CHROME_PATH if Chrome is not found.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -86,6 +86,20 @@ const touch = screenshot(
 );
 writeFileSync(join(root, 'public/apple-touch-icon.png'), scale(touch, 180));
 
+// The installed app's icons (public/manifest.webmanifest). The maskable one is
+// cut to a circle or a squircle by the phone, so its art keeps clear of the edge.
+mkdirSync(join(root, 'public/icons'), { recursive: true });
+for (const size of [192, 512]) writeFileSync(join(root, `public/icons/icon-${size}.png`), scale(plain, size));
+const maskable = screenshot(
+  'maskable',
+  540,
+  540,
+  `<div style="width:540px;height:540px;display:grid;place-items:center;background:#4a1428">
+     <img src="${icon}" width="400" height="400">
+   </div>`,
+);
+writeFileSync(join(root, 'public/icons/icon-maskable-512.png'), scale(maskable, 512));
+
 const font = (family, weight, subset) => {
   const slug = family.toLowerCase();
   const url = dataUrl(`node_modules/@fontsource/${slug}/files/${slug}-${subset}-${weight}-normal.woff2`, 'font/woff2');
@@ -166,4 +180,4 @@ try {
 } catch {
   console.warn(`Could not remove ${work}`);
 }
-console.log('Wrote public/favicon.ico, public/apple-touch-icon.png and public/og-image.jpg');
+console.log('Wrote public/favicon.ico, public/apple-touch-icon.png, public/icons/ and public/og-image.jpg');
