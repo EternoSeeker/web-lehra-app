@@ -1,11 +1,12 @@
 import type { Lehra, Taal } from '../data/types';
 import { accentSam } from './accent';
 import { displayTime } from './displayTime';
+import { keyPress, phraseVelocity, type Following } from './harmoniumPhrasing';
 import { countInBeats, isClosingSam, trainerBpm, type StopAfter, type TrainerPlan } from '../music/practice';
 import { BOLS, matraWeight } from '../music/bols';
 import { compileLehra, currentNote, lehraBeats, upcomingNotes, type NoteEvent, type PhraseNote } from '../music/sequence';
 import { swaraFrequency, tablaSaFrequency, tanpuraSaFrequency } from '../music/swara';
-import { beatInfo } from '../music/taal';
+import { beatInfo, vibhagStarts } from '../music/taal';
 import { Harmonium, type LehraSource, type ReedStops } from './instruments/harmonium';
 import { Metronome } from './instruments/metronome';
 import { TanpuraPlayer, TanpuraStrings, type Pluck, type TanpuraFirst } from './instruments/tanpura';
@@ -98,6 +99,8 @@ export class LehraEngine {
   private trainer: TrainerPlan | null = null;
   /** Set once the closing sam is scheduled. */
   private closing: { sam: number; end: number } | null = null;
+  /** The harmonium's last swara, which the next key is joined to, and how many it has played. */
+  private fingered: { semitones: number | null; count: number } = { semitones: null, count: 0 };
   playing = false;
   /** Called when playback ends by itself, on a closing sam. */
   onFinish: (() => void) | null = null;
@@ -160,6 +163,7 @@ export class LehraEngine {
     const bpm = trainer?.start ?? this.config.bpm;
     this.trainer = trainer;
     this.closing = null;
+    this.fingered = { semitones: null, count: 0 };
     this.scheduler.setBpm(bpm);
     this.scheduler.setMatras(taal.matras);
     this.harmonium.retry();
@@ -223,7 +227,10 @@ export class LehraEngine {
     if (!this.trainer && (!prev || prev.bpm !== next.bpm)) this.scheduler.setBpm(next.bpm);
     this.harmonium.setReeds(next.reeds);
     // Silence the old instrument; the new one takes over from the next note.
-    if (prev && next.instrument !== prev.instrument) this.lehraVoice.stop(now);
+    if (prev && next.instrument !== prev.instrument) {
+      this.lehraVoice.stop(now);
+      this.fingered.semitones = null;
+    }
     // Both forms, so that crossing into drut finds its notes loaded.
     const notes = [...this.compiled.values()].flat(2).map((ev) => swaraFrequency(next.saHz, ev.semitones));
     if (next.instrument === 'harmonium') {
@@ -250,13 +257,17 @@ export class LehraEngine {
       this.trainer = null;
       this.closing = null;
       this.counting = null;
+      this.fingered = { semitones: null, count: 0 };
       this.playStart = Math.min(this.playStart, now + START_DELAY);
       this.runStart = Math.min(this.runStart, now + START_DELAY);
       this.scheduler.setBpm(next.bpm);
       this.scheduler.setMatras(next.taal.matras);
       this.scheduler.start(now + START_DELAY);
     }
-    if (prev && this.playing && !next.lehraOn && prev.lehraOn) this.lehraVoice.stop(now);
+    if (prev && this.playing && !next.lehraOn && prev.lehraOn) {
+      this.lehraVoice.stop(now);
+      this.fingered.semitones = null;
+    }
     if (prev && this.playing && !next.tablaOn && prev.tablaOn) this.tabla.stop(now);
 
     this.applyTanpura(next, now);
@@ -307,6 +318,9 @@ export class LehraEngine {
         if (this.lehraVoice instanceof Sarangi) {
           this.bowCurrent(melody, melody, beat, spb);
           this.lehraVoice.release(beat.time + hold);
+        } else if (this.lehraVoice instanceof Harmonium) {
+          this.lehraVoice.pump(beat.cycle * taal.matras, beat.time, hold);
+          this.finger(melody, first, beat.time, hold, 'none');
         } else this.lehraVoice.noteOn(swaraFrequency(saHz, first.semitones), beat.time, hold);
       }
       // Sam's own stroke, without any that would follow it in the matra.
@@ -324,6 +338,13 @@ export class LehraEngine {
       for (const note of upcomingNotes(melody, following, beat.index)) this.bow(note, beat.time, spb);
       return;
     }
+    if (this.lehraVoice instanceof Harmonium) {
+      this.lehraVoice.pump(beat.cycle * taal.matras + beat.index, beat.time, spb);
+      for (const ev of melody[beat.index] ?? []) {
+        this.finger(melody, ev, beat.time + ev.offset * spb, ev.duration * spb, ev.restrike ? 'same' : 'other');
+      }
+      return;
+    }
     for (const ev of melody[beat.index] ?? []) {
       const length = ev.duration * spb;
       // Lift the key briefly before striking the same swara again.
@@ -331,6 +352,24 @@ export class LehraEngine {
       this.lehraVoice.noteOn(swaraFrequency(saHz, ev.semitones), beat.time + ev.offset * spb, length - gap);
     }
   };
+
+  /** One note of the lehra on the harmonium, joined to the one before and phrased. */
+  private finger(melody: NoteEvent[][], ev: NoteEvent, time: number, length: number, following: Following): void {
+    const { taal, saHz } = this.config;
+    const pitches = melody.flat().map((n) => n.semitones).sort((a, b) => a - b);
+    const velocity = phraseVelocity({
+      beat: ev.beat,
+      offset: ev.offset,
+      matras: taal.matras,
+      vibhagStarts: vibhagStarts(taal),
+      semitones: ev.semitones,
+      median: pitches[pitches.length >> 1],
+      count: this.fingered.count++,
+    });
+    const key = keyPress(length, this.fingered.semitones, ev.semitones, following, velocity);
+    this.fingered.semitones = ev.semitones;
+    this.harmonium.press(swaraFrequency(saHz, ev.semitones), time, key);
+  }
 
   /**
    * The sarangi starts sliding to a note before its beat, so each matra's first note

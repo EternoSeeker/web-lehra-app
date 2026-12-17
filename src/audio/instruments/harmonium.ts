@@ -1,3 +1,4 @@
+import { bellowsGain, type KeyPress } from '../harmoniumPhrasing';
 import { HARMONIUM_DIR, pickSample } from '../samples/harmoniumSamples';
 import { SampleBank } from '../samples/sampleBank';
 import { VoiceSet, type Instrument } from './types';
@@ -92,6 +93,10 @@ const REVERB_WET = 0.16;
 // Brings the samples (-20 dB RMS) level with the synthesized voice.
 const SAMPLE_PEAK = 0.72;
 const SAMPLE_RELEASE_TAU = 0.05;
+/** A joined key starts this far into its recording at most, past the reed's onset. */
+const JOINED_FROM = 0.15;
+/** Points per matra at which the bellows' pressure is set. */
+const BELLOWS_STEPS = 8;
 // The recordings already carry their own box and some room.
 const SAMPLE_WET = 0.09;
 
@@ -211,9 +216,23 @@ export class Harmonium implements Instrument {
   }
 
   noteOn(freq: number, time: number, duration: number, velocity = 1): void {
+    this.press(freq, time, { hold: duration, attack: VALVE_OPEN, release: SAMPLE_RELEASE_TAU, joined: false, velocity });
+  }
+
+  /** Play one key, fingered as the melody around it asks (see `harmoniumPhrasing.ts`). */
+  press(freq: number, time: number, key: KeyPress): void {
     const reeds = this.recordings(freq);
-    if (reeds) this.playRecorded(reeds, time, duration, velocity);
-    else this.playSynth(freq, time, duration, velocity);
+    if (reeds) this.playRecorded(reeds, time, key);
+    else this.playSynth(freq, time, key.hold, key.velocity);
+  }
+
+  /** Work the bellows through the matra that starts at `time`, `matra` matras after the first sam. */
+  pump(matra: number, time: number, spb: number): void {
+    const level = this.output.gain;
+    level.setValueAtTime(bellowsGain(matra), time);
+    for (let i = 1; i <= BELLOWS_STEPS; i++) {
+      level.linearRampToValueAtTime(bellowsGain(matra + i / BELLOWS_STEPS), time + (i / BELLOWS_STEPS) * spb);
+    }
   }
 
   /** A loaded recording for every drawn reed, or null if any is still missing. */
@@ -235,13 +254,13 @@ export class Harmonium implements Instrument {
   }
 
   /** Gain for one key: opens quickly, holds, and closes after `duration`. */
-  private key(to: AudioNode, peak: number, time: number, duration: number, releaseTau: number) {
+  private key(to: AudioNode, peak: number, time: number, duration: number, releaseTau: number, attack = VALVE_OPEN) {
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
     gain.connect(to);
-    const releaseAt = Math.max(time + VALVE_OPEN, time + duration);
+    const releaseAt = Math.max(time + attack, time + duration);
     gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(peak, time + VALVE_OPEN);
+    gain.gain.linearRampToValueAtTime(peak, time + attack);
     gain.gain.setValueAtTime(peak, releaseAt);
     gain.gain.setTargetAtTime(0, releaseAt, releaseTau);
     return { gain, end: releaseAt + releaseTau * 9 };
@@ -250,10 +269,9 @@ export class Harmonium implements Instrument {
   private playRecorded(
     reeds: NonNullable<ReturnType<Harmonium['recordings']>>,
     time: number,
-    duration: number,
-    velocity: number,
+    { hold, attack, release, joined, velocity }: KeyPress,
   ): void {
-    const { gain, end } = this.key(this.sampleInput, SAMPLE_PEAK * velocity, time, duration, SAMPLE_RELEASE_TAU);
+    const { gain, end } = this.key(this.sampleInput, SAMPLE_PEAK * velocity, time, hold, release, attack);
     const sources = reeds.map(({ reed, sample, buffer, rate }) => {
       const source = this.ctx.createBufferSource();
       source.buffer = buffer;
@@ -264,7 +282,7 @@ export class Harmonium implements Instrument {
       const level = this.ctx.createGain();
       level.gain.value = reed.level;
       source.connect(level).connect(gain);
-      source.start(time);
+      source.start(time, joined ? Math.min(JOINED_FROM, sample.loopStart) : 0);
       source.stop(end);
       return source;
     });
@@ -313,5 +331,7 @@ export class Harmonium implements Instrument {
 
   stop(time: number, fadeSeconds = 0.08): void {
     this.voices.stopAll(time, fadeSeconds);
+    this.output.gain.cancelScheduledValues(time);
+    this.output.gain.setTargetAtTime(1, time, 0.02);
   }
 }

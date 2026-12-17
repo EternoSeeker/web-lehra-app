@@ -69,6 +69,10 @@ is git-ignored; never commit it.
   and its tests need these files.
 - Built from the 128 kbps public previews. The original WAVs need a Freesound login.
 - Checked offline only (ffmpeg and Python): not yet heard in any browser.
+- Note flow (2026-12-17): legato, bellows swell and light phrasing
+  (`src/audio/harmoniumPhrasing.ts`). The owner approved it from offline renders and
+  asked for the harmonium only: similar changes tried on the sitar and piano were not
+  taken, so leave those two as they are.
 
 ## Sitar and piano (2026-12-08)
 

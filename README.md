@@ -73,6 +73,10 @@ pack while logged in to Freesound, unzip the WAV files into
 - Notes above D5 (the upper end of the lehra on high Sa, and much of the female
   reed) are one steady top key played faster.
 - The synth plays any note whose recordings have not arrived.
+- It is played with a light legato (`src/audio/harmoniumPhrasing.ts`): each key
+  goes down as the last comes up, a repeated swara is lifted and struck again,
+  the bellows swell and ease about every four matras, and the loudness rises a
+  little into sam, with notes off the matra lighter. No note is moved in time.
 
 ## Sarangi
 
