@@ -4,6 +4,8 @@ import { listTarget } from './listNav';
 export interface DropdownOption {
   value: string;
   label: string;
+  /** Shown before the label; typing a letter still goes by the label. */
+  prefix?: string;
   /** Second line under the label, if any. */
   meta?: ReactNode;
 }
@@ -93,7 +95,9 @@ export function Dropdown(props: {
         }}
       >
         <span className="dropdown-text" id={`${id}-value`}>
-          <span className="dropdown-name">{current.label}</span>
+          <span className="dropdown-name">
+            {current.prefix} {current.label}
+          </span>
           {current.meta && <span className="dropdown-meta">{current.meta}</span>}
         </span>
         <span className="dropdown-chevron" aria-hidden="true" />
@@ -120,7 +124,9 @@ export function Dropdown(props: {
               onPointerMove={() => setActive(i)}
               onClick={() => choose(i)}
             >
-              <span className="dropdown-name">{o.label}</span>
+              <span className="dropdown-name">
+                {o.prefix} {o.label}
+              </span>
               {o.meta && <span className="dropdown-meta">{o.meta}</span>}
             </li>
           ))}

@@ -41,7 +41,7 @@ export function TaalSelector(props: {
         label="Lehra"
         value={props.lehra.id}
         onChange={props.onLehra}
-        options={lehrasForTaal(props.taal.id).map((l) => ({ value: l.id, label: l.name }))}
+        options={lehrasForTaal(props.taal.id).map((l) => ({ value: l.id, prefix: 'Raag', label: l.name }))}
       />
     </div>
   );

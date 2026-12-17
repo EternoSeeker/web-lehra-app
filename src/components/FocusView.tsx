@@ -96,7 +96,7 @@ export function FocusView(props: {
           {taal.name} <span className="deva" lang="hi">{taal.nameDevanagari}</span>
         </h2>
         <p>
-          {lehra.name} · {instrument}
+          Raag {lehra.name} · {instrument}
         </p>
       </header>
 
